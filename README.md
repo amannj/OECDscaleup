@@ -43,6 +43,8 @@ devtools::install_github("amannj/OECDscaleup", build_vignettes = TRUE)
 * [Input data](https://amannj.github.io/OECDscaleup/articles/input-data.html)
   and [Input data for trade](https://amannj.github.io/OECDscaleup/articles/input-trade-data.html):
   every input variable, how it is defined and what the package does with it.
+* [Output tables](https://amannj.github.io/OECDscaleup/articles/output-tables.html):
+  every column of every output table, and the codes the tables use.
 
 In short, with the input files of a country in `input_dir`:
 

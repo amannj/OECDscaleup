@@ -1,0 +1,346 @@
+---
+title: "Output tables"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Output tables}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
+library(OECDscaleup)
+od <- output_dictionary
+oc <- output_codes
+columns <- function(tb) {
+  d <- od[od$table == tb, ]
+  knitr::kable(data.frame(Column = paste0("`", d$column, "`"), Definition = d$definition,
+                          `Needs (input)` = ifelse(d$needs == "", "", paste0("`", gsub(", ", "`, `", d$needs), "`")),
+                          check.names = FALSE))
+}
+codes <- function(field) {
+  d <- oc[oc$field %in% field, ]
+  knitr::kable(data.frame(Code = paste0("`", d$code, "`"), Meaning = d$meaning, Tables = d$tables,
+                          check.names = FALSE))
+}
+file_of <- function(tb) paste0("`", unique(od$file[od$table == tb]), "`")
+```
+
+This article describes every table the package writes: what one row is,
+and what each column holds. The same information is in two package
+datasets, for use in code: `output_dictionary` (`?output_dictionary`, one
+row per column) and `output_codes` (`?output_codes`, one row per code used
+in the tables). A test keeps both in line with what the pipelines write.
+
+The input data are described in `vignette("input-data")` and
+`vignette("input-trade-data")`, and the steps that produce each table in
+`vignette("OECDscaleup")` (Get started).
+
+## How to read the tables
+
+* **Files.** The tables are CSV files in `output_dir`, named
+  `<prefix>_<table>_<CT>.csv`, where `<CT>` is the two-letter country code:
+  `n13_` for the baseline tables (`run_scaleup_pipeline()`), `sa_` for the
+  scaler analysis (`run_scaler_analysis()`) and `n16_` for the trade tables
+  (`run_trade_pipeline()`). Empty cells are missing values.
+* **Rows are cells, never firms.** Each row summarises a group of firms: for
+  example the employment scalers of 2017 in the size class 10-19. The
+  columns `sample`, `category` and `group` say which firms (see
+  [Codes](#codes)).
+* **The growth window.** A scaler is defined by its growth over three
+  years. `t` is the year of a row, the end of that window, and `t-3` its
+  start. A prefix `L3` means the value at t-3 (`L3employment`), `L6` at t-6
+  and `F3` at t+3. Breakdowns are taken at t-3, before the growth, so that
+  a firm's group does not result from its growth.
+* **Units.** Money is in EUR thousand, at current prices. Growth rates and
+  shares are fractions (0.25 = 25 %), except where a column says "in %".
+* **Medians are approximate.** A `median_` column is the mean of the five
+  values in the middle of the distribution (`approx_median()`), so that no
+  single firm's value is published.
+* **Confidentiality.** With `config_scaleup(dominance = TRUE)`, the tables
+  get `dom_<var>` columns: the share of a cell's total held by its largest
+  firms. The package does not suppress any cell: which cells to suppress
+  before the tables leave the institute is the decision of the national
+  statistical institute.
+* **Columns that need optional inputs.** The column "Needs (input)" lists the
+  input variables a column needs beyond the required ones. Without them the
+  column is missing or empty.
+* **Ownership breakdowns.** The breakdowns by independence and foreign
+  ownership at t-3 need the owner of each year. Where the data hold only
+  the current owner, they show ownership at the date of the data instead;
+  `check_inputs()` says which applies (see
+  [Input data: general rules](input-data.html#general-rules)).
+* **Years.** Which years each table covers is explained in Get started.
+
+## Overview
+
+```{r}
+tabs <- unique(od[c("part", "table", "file", "function")])
+one_row <- c(
+  characteristics = "sample, breakdown group, year",
+  transitions = "scaler definition, cohort year, follow-up class, breakdown group",
+  evolutions_p1 = "scaler definition, class before and after, breakdown group",
+  evolutions_p2 = "scaler definition, entrant/incumbent/exiting, breakdown group",
+  contribution_p1 = "year, sample, creation or destruction, variable, breakdown group",
+  contribution_p2 = "year, sample, variable, breakdown group",
+  desc_predictors = "scalers, scaler type, breakdown group, year",
+  regs_predictors = "model term (one regression per model, controls, year, sample and scaler definition)",
+  top_scalers = "top-scaler sample, ranking variant, breakdown group, year",
+  midcap_incidence = "definition, sample, breakdown group, years since entry",
+  midcap_entry = "definition, sample, breakdown group",
+  midcap_by_year = "definition, sample, breakdown group, calendar year",
+  midcap_coverage = "year",
+  midcap_hazard = "model term (one model per definition, scaler type and window)",
+  trade_characteristics_p1 = "sample, breakdown group, year",
+  trade_characteristics_p2 = "sample, breakdown group, year"
+)
+knitr::kable(data.frame(Part = tabs$part, Table = tabs$table, File = paste0("`", tabs$file, "`"),
+                        `One row per` = one_row[tabs$table], `Computed by` = paste0("`", tabs[["function"]], "`"),
+                        check.names = FALSE, row.names = NULL))
+```
+
+## Baseline tables
+
+### characteristics
+
+`r file_of("characteristics")`: who the scalers are. For each sample of
+firms (the scalers of each definition, their comparison groups, micro and
+other SMEs), by breakdown group and year: the number of firms and their
+size, age, productivity, financial ratios and growth (approximate medians
+and means), and the shares of multi-plant, independent, foreign-owned and
+young firms. Firms with fewer than 250 employees at t-3.
+
+```{r}
+columns("characteristics")
+```
+
+### transitions
+
+`r file_of("transitions")`: what happens to scalers after their growth.
+The scalers of a cohort year t (their first year as scalers) are classified
+by how their employment or turnover developed over the next three years, t
+to t+3: high growth again, growing, stable, partial or full reversal (see
+[Persistence classes](#persistence-classes)). Each row classifies one
+variable: the scalers' own variable (`FOLLOW`) or the other one
+(`FOLLOW_othvar`).
+
+```{r}
+columns("transitions")
+```
+
+### evolutions_p1
+
+`r file_of("evolutions_p1")`: the scalers of one cohort year t followed
+before and after their growth: the class of their growth over t-6 to t-3
+(`LEAD`) and over t to t+3 (`FOLLOW`), for their own and the other
+variable, with their total employment and turnover at t-6, t-3, t and t+3.
+Rows with five scalers or fewer are merged.
+
+```{r}
+columns("evolutions_p1")
+```
+
+### evolutions_p2
+
+`r file_of("evolutions_p2")`: the same scalers, split into recent
+entrants, incumbents (in the data at t-6 and t+3) and those exiting before
+t+3.
+
+```{r}
+columns("evolutions_p2")
+```
+
+### contribution_p1
+
+`r file_of("contribution_p1")`: how much each group of firms adds to and
+takes from employment and turnover over three years. For each sample, the
+firms whose employment (or turnover) grew over t-3 to t (creation) and
+those whose employment fell (destruction), with the sum of their changes.
+Entrants count with their whole size, exits with their whole size three
+years earlier. Divided by the totals of the sample `ALL`, the sums give the
+sample's share of job creation and destruction.
+
+```{r}
+columns("contribution_p1")
+```
+
+### contribution_p2
+
+`r file_of("contribution_p2")`: the size of each sample at the start of
+the window (t-3), to which the changes of contribution_p1 compare.
+
+```{r}
+columns("contribution_p2")
+```
+
+### desc_predictors
+
+`r file_of("desc_predictors")`: scalers by type. Each scaler is classified
+by where it stood at t-3 within its NACE division and year: in the top
+quartile for productivity (MFP), capital intensity or the average wage (the
+Strategic types), or in none of them (Transformational, if MFP or gross
+profit grew; Expansionist otherwise). See [Scaler types](#scaler-types).
+
+```{r}
+columns("desc_predictors")
+```
+
+### regs_predictors
+
+`r file_of("regs_predictors")`: which firm characteristics predict scaling.
+Linear probability models of being a scaler in year t (1 or 0), among the
+firms that could be scalers (10 or more and fewer than 250 employees at
+t-3), on dummies for being in the top quartile of the division and year at
+t-3. One row per term of each model; see
+[Regression terms](#regression-terms).
+
+```{r}
+columns("regs_predictors")
+```
+
+## Scaler analysis tables
+
+### top_scalers
+
+`r file_of("top_scalers")`: the fastest-growing scalers. The employment
+(HGE20) and turnover (HGT20) scalers of each year are ranked by three growth
+indices: relative, absolute and Birch-Schreyer growth over t-3 to t. Each
+cut-off (the top 50, the top 1, 5, 10 and 25 %) is described like the
+samples of characteristics, with their share of gross job and turnover
+creation. Every variant is written: with and without requiring the other
+variable to grow too (`joint_growth`).
+
+```{r}
+columns("top_scalers")
+```
+
+### midcap_incidence
+
+`r file_of("midcap_incidence")`: how many scalers grow into mid-caps, and
+when. Firms are followed from t-3, the start of the growth window that
+first makes them scalers (or comparison firms), until they cross into
+mid-cap status, exit or the data end. For each step (year since entry), the
+firms at risk, the crossings and exits, and the cumulative share crossed.
+Three mid-cap definitions (see [Mid-cap definitions](#mid-cap-definitions)).
+
+```{r}
+columns("midcap_incidence")
+```
+
+### midcap_entry
+
+`r file_of("midcap_entry")`: how many firms enter the follow-up, and why
+others are not followed.
+
+```{r}
+columns("midcap_entry")
+```
+
+### midcap_by_year
+
+`r file_of("midcap_by_year")`: the same follow-up by calendar year.
+
+```{r}
+columns("midcap_by_year")
+```
+
+### midcap_coverage
+
+`r file_of("midcap_coverage")`: how complete the financial data are near
+the mid-cap thresholds (turnover and total assets of firms with 100 or more
+employees), which the definitions `small_midcap` and `sme_exit` need.
+
+```{r}
+columns("midcap_coverage")
+```
+
+### midcap_hazard
+
+`r file_of("midcap_hazard")`: are scalers more likely to cross into
+mid-cap status than comparable firms? A discrete-time logit model of
+crossing in a year, on scalers and their comparison group together, with
+firm characteristics of the year before. Two versions: from t-3, and only
+after the growth window (net of the growth that makes a scaler).
+
+```{r}
+columns("midcap_hazard")
+```
+
+## Trade tables (optional)
+
+### trade_characteristics_p1
+
+`r file_of("trade_characteristics_p1")`: scalers and their comparison
+groups, and heavy and light exporting turnover scalers, by exporter status,
+size and age, sector and exporter status, and digital intensity at t-3: the
+statistics of characteristics plus exports, products, destinations and
+importer shares.
+
+```{r}
+columns("trade_characteristics_p1")
+```
+
+### trade_characteristics_p2
+
+`r file_of("trade_characteristics_p2")`: exporting scalers only (firms
+exporting at t), by the breakdowns of characteristics: trade statistics and
+the share of heavy exporters.
+
+```{r}
+columns("trade_characteristics_p2")
+```
+
+## Codes
+
+A code in angle brackets is a pattern: `<scaler>_nonscaler_pool` stands for
+`HGE20_nonscaler_pool`, `HGT10_nonscaler_pool` and so on.
+
+### Scaler definitions
+
+```{r}
+codes("scaler definition")
+```
+
+### Samples
+
+```{r}
+codes("sample")
+```
+
+### Categories
+
+The breakdowns (column `category`) and their groups (column `group`).
+
+```{r}
+codes("category")
+```
+
+### Persistence classes
+
+The classes of `FOLLOW`, `FOLLOW_othvar`, `LEAD` and `LEAD_othvar`. Growth
+is measured over three years: t to t+3 for `FOLLOW`, t-6 to t-3 for `LEAD`.
+
+```{r}
+codes("persistence class")
+```
+
+### Scaler types
+
+```{r}
+codes(c("scaler type", "contribution type"))
+```
+
+### Regression terms
+
+```{r}
+codes("regression term")
+```
+
+### Mid-cap definitions
+
+Money thresholds are nominal, in EUR; the data are firm-level (the legal
+definitions add up linked enterprises).
+
+```{r}
+codes(c("mid-cap definition", "hazard window"))
+```

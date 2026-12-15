@@ -21,7 +21,11 @@ test_that("example_scaleup_data() follows the input format and passes check_inpu
   cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
   rep <- NULL
   utils::capture.output(rep <- check_inputs(cfg, bf, ex$plants_raw, ex$trade_raw, tl3_typology = tl3_typology))
-  expect_false(any(rep$result %in% c("error", "warning")))
+  expect_false(any(rep$result %in% "error"))
+  # the only warnings: ownership is drawn once per firm, so it never changes over time
+  warn <- rep[rep$result %in% "warning", ]
+  expect_setequal(warn$variable, c("independent", "uco"))
+  expect_true(all(warn$check == "over time"))
 })
 
 test_that("the example data produce scalers and run through the build", {

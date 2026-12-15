@@ -666,7 +666,7 @@ build_accounts_core <- function(config,
   }
   if ("typology_UR" %in% names(data)) {
     # the merge brings tl3_typology.dta's own `typology_UR` value label, which encode extends
-    existing <- if (!is.null(tl3_typology)) attr(tl3_typology$typology_UR, "labels") else NULL
+    existing <- if (!is.null(tl3_typology)) attr(tl3_typology[["typology_UR"]], "labels") else NULL
     if (!is.null(existing)) existing <- stats::setNames(as.double(existing), names(existing))
     encode_levels$typology_UR <- stata_encode_levels(data$typology_UR, existing)
   }

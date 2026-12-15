@@ -12,9 +12,11 @@ The development version, on the default branch `ScalerAnalysis`.
   `run_scaler_analysis()`.
 - **Documentation.** The variable dictionary of the input data as a dataset
   (`variable_dictionary`) and two articles on the input variables;
-  `check_inputs()` checks a country's files before a run; a step-by-step
-  walkthrough of the whole analysis on simulated data
-  (`example_scaleup_data()`).
+  `check_inputs()` checks a country's files before a run, including
+  whether ownership is recorded for each year; a step-by-step walkthrough
+  of the whole analysis on simulated data (`example_scaleup_data()`); an
+  article on the output tables, with every column and code
+  (`output_dictionary`, `output_codes`).
 - **Reference data.** The OECD regional typology of the TL2024 territorial
   classification (version of 20 November 2026), with TL2021 still available
   (`config_scaleup(tl_classification = "TL2021")`), and euro exchange rates

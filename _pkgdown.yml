@@ -13,7 +13,7 @@ home:
 
 navbar:
   structure:
-    left: [intro, reference, articles, news]
+    left: [intro, reference, articles, outputs, news]
   components:
     articles:
       text: Input data
@@ -22,6 +22,9 @@ navbar:
         href: articles/input-data.html
       - text: Trade input data (trade_RAW)
         href: articles/input-trade-data.html
+    outputs:
+      text: Output tables
+      href: articles/output-tables.html
 
 articles:
 - title: Getting started
@@ -32,6 +35,10 @@ articles:
   contents:
   - input-data
   - input-trade-data
+- title: Output tables
+  desc: Every column of every output table, and the codes the tables use.
+  contents:
+  - output-tables
 
 reference:
 - title: Configuration and input checks
@@ -68,6 +75,8 @@ reference:
 - title: Data
   contents:
   - variable_dictionary
+  - output_dictionary
+  - output_codes
   - example_scaleup_data
   - tl3_typology
   - exchange_rates

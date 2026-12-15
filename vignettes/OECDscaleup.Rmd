@@ -357,7 +357,8 @@ run_scaler_analysis(cfg)   # step 9
 `run_scaleup_pipeline()` writes the indicator panel
 `accounts_indicators_FR.dta` back to `input_dir` and the tables
 `n13_<table>_FR.csv` to `output_dir`; `run_scaler_analysis()` reads the
-panel and writes `sa_<table>_FR.csv`.
+panel and writes `sa_<table>_FR.csv`. Every column of these tables is
+described in [Output tables](output-tables.html).
 
 ## Optional: trade
 

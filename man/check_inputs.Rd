@@ -65,7 +65,13 @@ after \code{year}; the money unit (turnover per employee, after
 TL3 typology of the declared \code{tl_classification} (and how many are found
 under TL2024 and TL2021), the years of a non-euro country against the
 exchange rates, and which tables are used (the package's, unless files
-in the input folder or arguments replace them);
+in the input folder or arguments replace them); ownership over time:
+whether \code{independent} and \code{foreign_owned} (from \code{uco}) ever change within
+a firm, and in which years. The breakdowns by ownership at t-3
+(\code{L3independent}, \code{L3foreign_owned}) need the owner of each year: a value
+that never changes is probably the owner at the date of the data, copied
+to every year (a warning), and changes bunched in one year point to a
+change of coding or source (a warning);
 \item \code{plants_RAW} and \code{trade_RAW}: firms not in \code{base_financials}; for trade,
 whether exports fit EUR thousand next to turnover (after
 \code{trade_value_unit}).

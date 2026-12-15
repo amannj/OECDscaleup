@@ -137,3 +137,54 @@
 #' @source OECD Scale Up project variable dictionary (Phase 3); the package
 #'   columns from this package's code. Built by `data-raw/variable_dictionary.R`.
 "variable_dictionary"
+
+#' Output dictionary: every column of every output table
+#'
+#' One row per column of the tables the pipelines write
+#' ([run_scaleup_pipeline()], [run_scaler_analysis()], [run_trade_pipeline()]),
+#' with its definition. The codes those tables use (samples, categories,
+#' classes, types, model terms) are in [output_codes]. The article
+#' `vignette("output-tables")` presents both.
+#'
+#' Notation: t is the year of a row, the end of the three-year growth window
+#' t-3 to t; a prefix `L3` means the value at t-3, `L6` at t-6, `F3` at t+3.
+#' Money is in EUR thousand. Medians are approximate (see [approx_median()]).
+#'
+#' @format A data frame with one row per table and column:
+#' \describe{
+#'   \item{table}{The table, e.g. `"characteristics"`.}
+#'   \item{file}{The file written to `output_dir`; `<CT>` is the country code
+#'     of [config_scaleup()].}
+#'   \item{part}{`"Baseline"`, `"Scaler analysis"` or `"Trade (optional)"`.}
+#'   \item{function}{The function that computes the table.}
+#'   \item{column}{The column name; `dom_<var>` stands for one column per
+#'     variable in `dom_vars` (only with `dominance = TRUE`).}
+#'   \item{definition}{What the column holds.}
+#'   \item{needs}{Input variables the column needs beyond the required ones
+#'     (empty if none); without them the column is missing or empty.}
+#' }
+#' @source Built by `data-raw/output_dictionary.R`; a test keeps it in line
+#'   with the columns the pipelines write.
+"output_dictionary"
+
+#' Output codes: the codes used in the output tables
+#'
+#' The values of the code columns of the output tables (see
+#' [output_dictionary]): scaler definitions, samples, categories (breakdowns)
+#' and their groups, persistence classes, scaler types, regression terms and
+#' mid-cap definitions. A code in angle brackets is a pattern, e.g.
+#' `<scaler>_nonscaler_pool` for `HGE20_nonscaler_pool`.
+#'
+#' @format A data frame with one row per field and code:
+#' \describe{
+#'   \item{field}{What the code is: `"scaler definition"`, `"sample"`,
+#'     `"category"`, `"persistence class"`, `"scaler type"`,
+#'     `"contribution type"`, `"regression term"`, `"mid-cap definition"` or
+#'     `"hazard window"`.}
+#'   \item{code}{The code as it appears in the tables.}
+#'   \item{meaning}{What it means.}
+#'   \item{tables}{The tables that use it.}
+#' }
+#' @source Built by `data-raw/output_dictionary.R`; a test checks that every
+#'   code the pipelines write is documented.
+"output_codes"
