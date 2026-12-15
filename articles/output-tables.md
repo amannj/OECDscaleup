@@ -59,7 +59,18 @@ and the steps that produce each table in
   [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
   says which applies (see [Input data: general
   rules](https://amannj.github.io/OECDscaleup/articles/input-data.html#general-rules)).
-- **Years.** Which years each table covers is explained in Get started.
+- **Years.** Most tables cover every year from the fourth year of the
+  data on (a scaler needs the three years t-3 to t). Four tables cover
+  the years set by `config_scaleup(analysis_years = )`. By default,
+  every year the data allow: transitions the cohorts t with data from
+  t-3 to t+3, evolutions those with data from t-6 to t+3, contribution
+  and the predictor regressions every t with data at t-3 and t. With
+  `analysis_years = "original"`, the years of the original design:
+  transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
+  2019-2021, regressions 2014, 2017 and 2020 (see
+  [`?table_years`](https://amannj.github.io/OECDscaleup/reference/table_years.md)).
+  Years such as 2020 and 2021 (COVID-19) are in the tables like any
+  other: how to treat them is left to the analysis.
 
 ## Overview
 
@@ -181,7 +192,8 @@ t+3. Rows with five scalers or fewer are merged.
 
 | Column | Definition | Needs (input) |
 |:---|:---|:---|
-| `LEAD` | How the scalers’ own variable grew over the three years before their growth window, t-6 to t-3 (see ‘Persistence classes’). The scalers are those of one cohort year t (see Get started). |  |
+| `year` | The cohort year t: the scalers of the row are scalers (of definition hg) in t. |  |
+| `LEAD` | How the scalers’ own variable grew over the three years before their growth window, t-6 to t-3 (see ‘Persistence classes’). |  |
 | `LEAD_othvar` | The same for the other variable. |  |
 | `FOLLOW` | What happened to the own variable over the three years after t, t to t+3 (see ‘Persistence classes’). |  |
 | `FOLLOW_othvar` | The same for the other variable. |  |
@@ -208,9 +220,10 @@ before t+3.
 
 | Column | Definition | Needs (input) |
 |:---|:---|:---|
-| `entrant` | 1 = the scalers of the row entered the market recently: not in the data at t-6, and an entry year after 2011. |  |
+| `year` | The cohort year t: the scalers of the row are scalers (of definition hg) in t. |  |
+| `entrant` | 1 = the scalers of the row entered the market recently: not in the data at t-6, and an entry year after t-6. |  |
 | `incumbent` | 1 = the scalers of the row are in the data at t-6 and at t+3. |  |
-| `exiting` | 1 = the scalers of the row are not in the data at t+3 and left it before 2020. |  |
+| `exiting` | 1 = the scalers of the row are not in the data at t+3 (they left it before t+3). |  |
 | `category` | The breakdown of the row (see ‘Categories’); ALL for all firms of the sample. |  |
 | `group` | The group within the breakdown, e.g. ‘size 10-19’ for category L3size_cat (see ‘Categories’). Breakdowns are taken at t-3, the start of the growth window. |  |
 | `hg` | The scaler definition of the row (see ‘Scaler definitions’). |  |
@@ -659,7 +672,7 @@ for `LEAD`.
 | `Partial reversal` | Fell by more than 10 % over t to t+3, but stayed above its level at t-3. | transitions, evolutions |
 | `Full reversal` | Fell back to or below its level at t-3, the start of the growth window. | transitions, evolutions |
 | `Shrinking` | Fell by more than 10 % over the three years (the other variable, and LEAD). | transitions, evolutions |
-| `Entry` | Before: the firm was born after 2011, so it has no earlier growth (LEAD). | evolutions |
+| `Entry` | Before: the firm was born after t-6, so it has no growth over t-6 to t-3 (LEAD). | evolutions |
 | `Missing info` | Growth over the three years unknown, e.g. the firm left the data or a value is missing. | transitions, evolutions |
 | `Acquisition` | The firm exited by acquisition in t to t+2 (needs exit_acq). | transitions, evolutions |
 | `Aggregated` | Rows of evolutions_p1 with 5 scalers or fewer are merged into one row per group, with every class ‘Aggregated’. | evolutions |

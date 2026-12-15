@@ -5,8 +5,8 @@ New analysis, after
 (or
 [`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md)):
 reads the indicators panel those write to `config$input_dir`, preferring
-`trade_accounts_indicators_<country>.dta` (it adds exporter status as a
-breakdown) over `accounts_indicators_<country>.dta`, runs
+`trade_accounts_indicators_<country>` (it adds exporter status as a
+breakdown) over `accounts_indicators_<country>`, `.dta` or `.csv`, runs
 [`compute_top_scalers()`](https://amannj.github.io/OECDscaleup/reference/compute_top_scalers.md)
 twice (without and with `joint_growth`) and
 [`compute_midcap_transitions()`](https://amannj.github.io/OECDscaleup/reference/compute_midcap_transitions.md),

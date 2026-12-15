@@ -60,7 +60,8 @@ passed to every function of the package.</p>
 <span>  dom_num <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  financials_unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  trade_value_unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  tl_classification <span class="op">=</span> <span class="st">"TL2024"</span></span>
+<span>  tl_classification <span class="op">=</span> <span class="st">"TL2024"</span>,</span>
+<span>  analysis_years <span class="op">=</span> <span class="st">"all"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -75,9 +76,10 @@ naming and several country-specific data patches inside
 
 
 <dt id="arg-input-dir">input_dir<a class="anchor" aria-label="anchor" href="#arg-input-dir"></a></dt>
-<dd><p>Folder holding <code>base_financials_&lt;country&gt;.dta</code> (and
-<code>plants_RAW_&lt;country&gt;.dta</code> if available). A <code>tl3_typology.dta</code> or
-<code>exchange_rates.dta</code> there replaces the package's <a href="tl3_typology.html">tl3_typology</a> or
+<dd><p>Folder holding <code>base_financials_&lt;country&gt;</code> (and
+<code>plants_RAW_&lt;country&gt;</code> if available), as <code>.dta</code> files or <code>.csv</code> files
+with a schema (<code><a href="write_input_schema.html">write_input_schema()</a></code>). A <code>tl3_typology</code> or
+<code>exchange_rates</code> file there replaces the package's <a href="tl3_typology.html">tl3_typology</a> or
 <a href="exchange_rates.html">exchange_rates</a>. Must already exist.</p></dd>
 
 
@@ -130,7 +132,7 @@ stops when turnover per employee does not fit EUR thousand after this step.</p><
 
 <dt id="arg-trade-value-unit">trade_value_unit<a class="anchor" aria-label="anchor" href="#arg-trade-value-unit"></a></dt>
 <dd><p>Trade package only: the unit of <code>trade_value</code> in
-<code>trade_RAW_&lt;country&gt;.dta</code>, <code>"EUR"</code> (divided by 1000) or <code>"EUR thousand"</code>.
+<code>trade_RAW_&lt;country&gt;</code>, <code>"EUR"</code> (divided by 1000) or <code>"EUR thousand"</code>.
 <code>NULL</code> (the default) follows the trade package: EUR for PT and HU, EUR
 thousand otherwise (<code>country_patches$trade_values_in_eur</code>).</p></dd>
 
@@ -140,6 +142,16 @@ thousand otherwise (<code>country_patches$trade_values_in_eur</code>).</p></dd>
 codes (<code>region_2d</code>, <code>region_3d</code>): <code>"TL2024"</code> (the default; NUTS 2024 for
 EU countries) or <code>"TL2021"</code> (NUTS 2021). It selects the regional typology
 of <a href="tl3_typology.html">tl3_typology</a>; see <code><a href="../articles/input-data.html">vignette("input-data")</a></code>.</p></dd>
+
+
+<dt id="arg-analysis-years">analysis_years<a class="anchor" aria-label="anchor" href="#arg-analysis-years"></a></dt>
+<dd><p>The years of the tables that cover selected years
+only (transitions, evolutions, contribution, the predictor
+regressions). <code>"all"</code> (the default): every year the data allow, see
+<code><a href="table_years.html">table_years()</a></code>. <code>"original"</code>: the years of the original design
+(transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
+2019-2021, regressions 2014, 2017 and 2020), within the data. Or a
+vector of years, each used where the data allow it.</p></dd>
 
 </dl></div>
     <div class="section level2">

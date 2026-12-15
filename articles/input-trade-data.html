@@ -70,23 +70,25 @@
 <p>OECD project on SME scaling up. For information: <a href="mailto:scaleup@oecd.org" class="email">scaleup@oecd.org</a>, <a href="mailto:juergen.amann@oecd.org" class="email">juergen.amann@oecd.org</a>.</p>
 <p>The trade package (<code><a href="../reference/run_trade_pipeline.html">run_trade_pipeline()</a></code>) adds firm-level
 international trade in goods to the scale-up indicators. It reads the
-same <code>base_financials_&lt;CT&gt;.dta</code> (and, if present,
-<code>plants_RAW_&lt;CT&gt;.dta</code>, <code>tl3_typology.dta</code>,
-<code>exchange_rates.dta</code>) as the scale-up pipeline, described in
+same <code>base_financials_&lt;CT&gt;</code> (and, if present,
+<code>plants_RAW_&lt;CT&gt;</code>, <code>tl3_typology</code>,
+<code>exchange_rates</code>) as the scale-up pipeline, described in
 <code><a href="../articles/input-data.html">vignette("input-data")</a></code>, plus one trade file. The same
 information is in the package dataset <code>variable_dictionary</code>
 (<code><a href="../reference/variable_dictionary.html">?variable_dictionary</a></code>). <code>check_inputs(cfg)</code> also
-checks <code>trade_RAW_&lt;CT&gt;.dta</code> when it is in
+checks <code>trade_RAW_&lt;CT&gt;</code> when it is in
 <code>input_dir</code>.</p>
 <div class="section level2">
 <h2 id="file">File<a class="anchor" aria-label="anchor" href="#file"></a>
 </h2>
-<p><code>trade_RAW_&lt;CT&gt;.dta</code> in
-<code>config$input_dir</code>, where <code>&lt;CT&gt;</code> is the
-two-letter country code given to <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>. It holds
-transaction-level international trade in goods statistics (ITGS): one
-row per firm, year, flow (import or export), destination country and
-8-digit CN product.</p>
+<p><code>trade_RAW_&lt;CT&gt;.dta</code>, or
+<code>trade_RAW_&lt;CT&gt;.csv</code> with its schema (see <a href="input-data.html#csv-files">Input data: CSV files</a>;
+<code>prod_code</code> and <code>code_destin</code> are
+<code>string</code>), in <code>config$input_dir</code>, where
+<code>&lt;CT&gt;</code> is the two-letter country code given to
+<code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>. It holds transaction-level international
+trade in goods statistics (ITGS): one row per firm, year, flow (import
+or export), destination country and 8-digit CN product.</p>
 </div>
 <div class="section level2">
 <h2 id="general-rules">General rules<a class="anchor" aria-label="anchor" href="#general-rules"></a>

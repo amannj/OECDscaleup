@@ -4,16 +4,14 @@ inputs from config$input_dir, runs build_accounts_indicators() followed
 by the four independent downstream stages (compute_characteristics(),
 compute_persistence(), compute_contribution(), compute_predictors()),
 and writes every output CSV to config$output_dir plus the intermediate
-accounts_indicators_&amp;lt;country&amp;gt;.dta back to config$input_dir (as the
-source PDF documents it - used for the manual confidentiality-check
-worked example)."><meta property="og:description" content="Reads the raw
+panel accounts_indicators_&amp;lt;country&amp;gt; back to config$input_dir, in the
+format of base_financials (.dta, or .csv with its schema)."><meta property="og:description" content="Reads the raw
 inputs from config$input_dir, runs build_accounts_indicators() followed
 by the four independent downstream stages (compute_characteristics(),
 compute_persistence(), compute_contribution(), compute_predictors()),
 and writes every output CSV to config$output_dir plus the intermediate
-accounts_indicators_&amp;lt;country&amp;gt;.dta back to config$input_dir (as the
-source PDF documents it - used for the manual confidentiality-check
-worked example)."></head><body>
+panel accounts_indicators_&amp;lt;country&amp;gt; back to config$input_dir, in the
+format of base_financials (.dta, or .csv with its schema)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -60,9 +58,8 @@ inputs from <code>config$input_dir</code>, runs <code><a href="build_accounts_in
 by the four independent downstream stages (<code><a href="compute_characteristics.html">compute_characteristics()</a></code>,
 <code><a href="compute_persistence.html">compute_persistence()</a></code>, <code><a href="compute_contribution.html">compute_contribution()</a></code>, <code><a href="compute_predictors.html">compute_predictors()</a></code>),
 and writes every output CSV to <code>config$output_dir</code> plus the intermediate
-<code>accounts_indicators_&lt;country&gt;.dta</code> back to <code>config$input_dir</code> (as the
-source PDF documents it - used for the manual confidentiality-check
-worked example).</p>
+panel <code>accounts_indicators_&lt;country&gt;</code> back to <code>config$input_dir</code>, in the
+format of <code>base_financials</code> (<code>.dta</code>, or <code>.csv</code> with its schema).</p>
     </div>
 
     <div class="section level2">
@@ -92,7 +89,10 @@ Call the pure functions directly if you already have the inputs loaded in
 R.</p>
 <p>The regional typology and the exchange rates are the package's
 <a href="tl3_typology.html">tl3_typology</a> (for <code>config$tl_classification</code>) and <a href="exchange_rates.html">exchange_rates</a>,
-unless <code>tl3_typology.dta</code> or <code>exchange_rates.dta</code> is in <code>config$input_dir</code>.</p>
+unless a <code>tl3_typology</code> or <code>exchange_rates</code> file is in <code>config$input_dir</code>.</p>
+<p>Each input may be a Stata <code>.dta</code> file or a <code>.csv</code> file with a schema of
+its column types (see <code><a href="write_input_schema.html">write_input_schema()</a></code>); a file in both formats
+stops the run.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -124,6 +124,11 @@ cfg <- config_scaleup(
 - `tl_classification` declares the OECD territorial classification of
   the region codes: `"TL2024"` (the default; NUTS 2024 for EU countries)
   or `"TL2021"` (NUTS 2021).
+- `analysis_years` sets the years of the tables that cover selected
+  years (transitions, evolutions, contribution, the predictor
+  regressions): by default every year the data allow; `"original"` gives
+  the years of the original design (see
+  [`?table_years`](https://amannj.github.io/OECDscaleup/reference/table_years.md)).
 
 The package ships its reference data: the OECD regional typology used
 for the urban/rural breakdown and the euro exchange rates of the
@@ -261,12 +266,15 @@ central values, so that no single firm’s value is published.
 [`compute_persistence()`](https://amannj.github.io/OECDscaleup/reference/compute_persistence.md)
 follows scalers over time:
 
-- **transitions**: firms that scaled in 2014-2016, classified by what
-  happened in the three years after (`FOLLOW`: high growth again,
-  growing, stable, partial or full reversal, acquisition, missing
-  information);
-- **evolutions**: firms that scaled in 2017, classified by the three
-  years before (`LEAD`) and after.
+- **transitions**: the firms that scaled for the first time in a year t,
+  classified by what happened in the three years after (`FOLLOW`: high
+  growth again, growing, stable, partial or full reversal, acquisition,
+  missing information). Every year t with data from t-3 to t+3: here
+  2013-2019;
+- **evolutions**: the firms that were scalers in a year t, classified by
+  the three years before their growth window (`LEAD`, t-6 to t-3) and
+  the three years after. Every year t with data from t-6 to t+3: here
+  2016-2019.
 
 ``` r
 
@@ -295,7 +303,7 @@ knitr::kable(x)
 [`compute_contribution()`](https://amannj.github.io/OECDscaleup/reference/compute_contribution.md)
 splits the change in employment and turnover from t-3 to t into creation
 (firms that grew) and destruction (firms that shrank), by group of
-firms, for the years 2014, 2017 and 2019-2021.
+firms, for every year t with data at t-3 (here 2013-2022).
 
 ``` r
 
@@ -320,8 +328,8 @@ knitr::kable(jobs[jobs$sample %in% c("ALL", "HGE20", "nonHGE20", "entrants"), ])
 classifies scalers by their position at t-3 among the firms of their
 sector and year (top quartile of productivity, capital intensity or
 wages, …) and estimates linear probability models of scaling on these
-predictors. It needs `added_value`, `tangible_fixed_assets` and
-`labour_costs`.
+predictors, one set per year t (every year with data at t-3). It needs
+`added_value`, `tangible_fixed_assets` and `labour_costs`.
 
 ``` r
 
@@ -335,30 +343,18 @@ table(pr$desc_predictors$type[pr$desc_predictors$category == "ALL"])
 #>       Strategic (labour)        Strategic (mixed) Strategic (productivity)         Transformational 
 #>                      116                      117                      116                      120
 reg <- pr$regs_predictors
-knitr::kable(reg[reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
-                 c("model", "controls", "indepvar", "b", "se", "obs")], digits = 3)
+knitr::kable(reg[reg$year == 2017 & reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
+                 c("year", "model", "controls", "indepvar", "b", "se", "obs")], digits = 3)
 ```
 
-| model | controls | indepvar           |      b |    se | obs |
-|------:|:---------|:-------------------|-------:|------:|----:|
-|     1 | no       | L3q4_MFP_d         |  0.001 | 0.019 | 641 |
-|     1 | yes      | L3q4_MFP_d         | -0.006 | 0.019 | 641 |
-|     3 | no       | L3q4_avg_wage_d    | -0.009 | 0.017 | 738 |
-|     3 | no       | L3q4_phys_assets_d | -0.007 | 0.017 | 738 |
-|     3 | yes      | L3q4_avg_wage_d    | -0.010 | 0.017 | 738 |
-|     3 | yes      | L3q4_phys_assets_d | -0.010 | 0.017 | 738 |
-|     1 | no       | L3q4_MFP_d         | -0.011 | 0.020 | 430 |
-|     1 | yes      | L3q4_MFP_d         | -0.013 | 0.020 | 430 |
-|     3 | no       | L3q4_avg_wage_d    |  0.000 | 0.017 | 600 |
-|     3 | no       | L3q4_phys_assets_d | -0.008 | 0.016 | 600 |
-|     3 | yes      | L3q4_avg_wage_d    |  0.001 | 0.018 | 600 |
-|     3 | yes      | L3q4_phys_assets_d | -0.006 | 0.017 | 600 |
-|     1 | no       | L3q4_MFP_d         | -0.019 | 0.024 | 362 |
-|     1 | yes      | L3q4_MFP_d         | -0.014 | 0.024 | 362 |
-|     3 | no       | L3q4_avg_wage_d    | -0.006 | 0.025 | 420 |
-|     3 | no       | L3q4_phys_assets_d | -0.023 | 0.023 | 420 |
-|     3 | yes      | L3q4_avg_wage_d    | -0.011 | 0.026 | 420 |
-|     3 | yes      | L3q4_phys_assets_d | -0.023 | 0.024 | 420 |
+| year | model | controls | indepvar           |      b |    se | obs |
+|-----:|------:|:---------|:-------------------|-------:|------:|----:|
+| 2017 |     1 | no       | L3q4_MFP_d         | -0.011 | 0.020 | 430 |
+| 2017 |     1 | yes      | L3q4_MFP_d         | -0.013 | 0.020 | 430 |
+| 2017 |     3 | no       | L3q4_avg_wage_d    |  0.000 | 0.017 | 600 |
+| 2017 |     3 | no       | L3q4_phys_assets_d | -0.008 | 0.016 | 600 |
+| 2017 |     3 | yes      | L3q4_avg_wage_d    |  0.001 | 0.018 | 600 |
+| 2017 |     3 | yes      | L3q4_phys_assets_d | -0.006 | 0.017 | 600 |
 
 The `L3q4_*` terms are dummies for the top quartile at t-3;
 `desc_predictors` describes the scalers of each type, `regs_predictors`
@@ -476,11 +472,13 @@ statistical institute; the package reports the statistics needed for it.
 
 ## Step 11: Running everything from files
 
-In production, the input files are `.dta` files in `input_dir`, named as
-in
-[`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md).
+In production, the input files are in `input_dir`, named as in
+[`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md):
+Stata `.dta` files, or CSV files, each with a schema of its column types
+that `write_input_schema(cfg)` drafts (see [Input data: CSV
+files](https://amannj.github.io/OECDscaleup/articles/input-data.html#csv-files)).
 The regional typology and the exchange rates come from the package. With
-the example data:
+the example data, as `.dta` files:
 
 ``` r
 
@@ -497,7 +495,8 @@ run_scaler_analysis(cfg)   # step 9
 
 [`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
 writes the indicator panel `accounts_indicators_FR.dta` back to
-`input_dir` and the tables `n13_<table>_FR.csv` to `output_dir`;
+`input_dir` (`.csv` when the inputs are CSV files) and the tables
+`n13_<table>_FR.csv` to `output_dir`;
 [`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md)
 reads the panel and writes `sa_<table>_FR.csv`. Every column of these
 tables is described in [Output

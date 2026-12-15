@@ -6,20 +6,23 @@ OECD project on SME scaling up. For information: <scaleup@oecd.org>,
 The trade package
 ([`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md))
 adds firm-level international trade in goods to the scale-up indicators.
-It reads the same `base_financials_<CT>.dta` (and, if present,
-`plants_RAW_<CT>.dta`, `tl3_typology.dta`, `exchange_rates.dta`) as the
-scale-up pipeline, described in
+It reads the same `base_financials_<CT>` (and, if present,
+`plants_RAW_<CT>`, `tl3_typology`, `exchange_rates`) as the scale-up
+pipeline, described in
 [`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md),
 plus one trade file. The same information is in the package dataset
 `variable_dictionary`
 ([`?variable_dictionary`](https://amannj.github.io/OECDscaleup/reference/variable_dictionary.md)).
-`check_inputs(cfg)` also checks `trade_RAW_<CT>.dta` when it is in
+`check_inputs(cfg)` also checks `trade_RAW_<CT>` when it is in
 `input_dir`.
 
 ## File
 
-`trade_RAW_<CT>.dta` in `config$input_dir`, where `<CT>` is the
-two-letter country code given to
+`trade_RAW_<CT>.dta`, or `trade_RAW_<CT>.csv` with its schema (see
+[Input data: CSV
+files](https://amannj.github.io/OECDscaleup/articles/input-data.html#csv-files);
+`prod_code` and `code_destin` are `string`), in `config$input_dir`,
+where `<CT>` is the two-letter country code given to
 [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 It holds transaction-level international trade in goods statistics
 (ITGS): one row per firm, year, flow (import or export), destination

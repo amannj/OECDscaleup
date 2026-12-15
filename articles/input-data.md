@@ -22,23 +22,61 @@ with the OECD team.
 
 ## Files
 
-The pipeline reads its inputs from `config$input_dir`, as `.dta` files.
-`<CT>` is the two-letter country code given to
+The pipeline reads its inputs from `config$input_dir`. Each file may be
+a Stata `.dta` file or a CSV file with a schema (see [CSV
+files](#csv-files) below): the package reads what it gets. `<CT>` is the
+two-letter country code given to
 [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
 | File | Content | Needed |
 |----|----|----|
-| `base_financials_<CT>.dta` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
-| `plants_RAW_<CT>.dta` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
-| `tl3_typology.dta` | OECD regional typology of TL3 regions | not needed: replaces the package’s `tl3_typology` |
-| `exchange_rates.dta` | Annual average euro exchange rates | not needed: replaces the package’s `exchange_rates` |
+| `base_financials_<CT>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
+| `plants_RAW_<CT>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
+| `tl3_typology.dta` or `.csv` | OECD regional typology of TL3 regions | not needed: replaces the package’s `tl3_typology` |
+| `exchange_rates.dta` or `.csv` | Annual average euro exchange rates | not needed: replaces the package’s `exchange_rates` |
 
 The regional typology and the exchange rates ship with the package (see
-[Reference data](#reference-data) below). A `tl3_typology.dta` or
-`exchange_rates.dta` in the input folder replaces them; remove such
+[Reference data](#reference-data) below). A `tl3_typology` or
+`exchange_rates` file in the input folder replaces them; remove such
 files from earlier rounds to use the package’s current tables.
 [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
 says which tables are used.
+
+The pipeline writes the indicator panel `accounts_indicators_<CT>` back
+to the input folder, in the format of `base_financials`.
+
+### CSV files
+
+A file in both formats stops the run: keep one. A CSV file comes with a
+**schema**, a small CSV file next to it named `<file>_schema.csv` (for
+example `base_financials_FR_schema.csv`), with one row per column of the
+data file and two columns:
+
+| variable    | type      |
+|-------------|-----------|
+| `idf`       | `numeric` |
+| `region_2d` | `string`  |
+| …           | …         |
+
+The type is `numeric`, `integer` or `string`. The package reads each
+column with its type, so codes keep their letters and leading zeros (as
+`string`) and numbers are numbers. `write_input_schema(cfg)` writes a
+schema for each file, as a template: with the columns of the CSV file if
+it is already there (types from this dictionary, and `string` for
+columns the dictionary does not have, with a message to check them),
+otherwise with the variables of this dictionary.
+
+The CSV files themselves are **comma-separated**, use a **decimal
+point** and no thousands separator, are encoded in **UTF-8**, and write
+missing values as an empty field, `.` or `NA` (so a country code “NA”
+for Namibia reads as missing).
+[`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
+reports a file in both formats, a missing schema, columns not in the
+schema (and schema rows without a column), and numeric columns with
+values that are not numbers (for example a decimal comma), with the
+number of rows only. Numbers are read exactly, so a CSV file gives the
+same results as a `.dta` file with the same values stored in double
+precision.
 
 ## General rules
 

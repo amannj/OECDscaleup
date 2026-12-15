@@ -102,10 +102,13 @@ errors, warnings and notes.</p>
     <p>The report holds counts, shares and years only, never firm records or
 values, so it can be shared, e.g. with the OECD team.</p>
 <p>With <code>base_financials = NULL</code> (the default) the files are read from
-<code>config$input_dir</code>, as the pipelines read them: <code>base_financials_&lt;CT&gt;.dta</code>
-and, where they exist, <code>plants_RAW_&lt;CT&gt;.dta</code>, <code>trade_RAW_&lt;CT&gt;.dta</code>,
-<code>tl3_typology.dta</code> and <code>exchange_rates.dta</code> (only the columns the checks
-need). Otherwise the data frames given are checked, as the pure functions
+<code>config$input_dir</code>, as the pipelines read them: <code>base_financials_&lt;CT&gt;</code>
+and, where they exist, <code>plants_RAW_&lt;CT&gt;</code>, <code>trade_RAW_&lt;CT&gt;</code>,
+<code>tl3_typology</code> and <code>exchange_rates</code>, each a <code>.dta</code> or a <code>.csv</code> file with
+its schema (see <code><a href="write_input_schema.html">write_input_schema()</a></code>; only the columns the checks need).
+A file in both formats, a CSV file without a schema or with a column not
+in it, and values that do not fit their type are errors. Otherwise the
+data frames given are checked, as the pure functions
 (<code><a href="build_accounts_indicators.html">build_accounts_indicators()</a></code>, <code><a href="build_trade_accounts_indicators.html">build_trade_accounts_indicators()</a></code>) take
 them.</p>
 <p>Checks:</p><ul><li><p>every variable of the dictionary: present, of the right type, not all

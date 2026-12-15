@@ -83,9 +83,11 @@ records, so it can be shared with the OECD team.</p>
 <div class="section level2">
 <h2 id="files">Files<a class="anchor" aria-label="anchor" href="#files"></a>
 </h2>
-<p>The pipeline reads its inputs from <code>config$input_dir</code>, as
-<code>.dta</code> files. <code>&lt;CT&gt;</code> is the two-letter
-country code given to <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>.</p>
+<p>The pipeline reads its inputs from <code>config$input_dir</code>.
+Each file may be a Stata <code>.dta</code> file or a CSV file with a
+schema (see <a href="#csv-files">CSV files</a> below): the package reads
+what it gets. <code>&lt;CT&gt;</code> is the two-letter country code
+given to <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -99,25 +101,34 @@ country code given to <code><a href="../reference/config_scaleup.html">config_sc
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>base_financials_&lt;CT&gt;.dta</code></td>
+<td>
+<code>base_financials_&lt;CT&gt;.dta</code> or
+<code>.csv</code>
+</td>
 <td>Firm-level panel: one row per firm and year, basic variables with a
 standard naming structure and no derived indices (growth rates and the
 like)</td>
 <td>always</td>
 </tr>
 <tr class="even">
-<td><code>plants_RAW_&lt;CT&gt;.dta</code></td>
+<td>
+<code>plants_RAW_&lt;CT&gt;.dta</code> or <code>.csv</code>
+</td>
 <td>Establishment-level data: one row per plant and year</td>
 <td>optional (gives <code>multiplant</code>)</td>
 </tr>
 <tr class="odd">
-<td><code>tl3_typology.dta</code></td>
+<td>
+<code>tl3_typology.dta</code> or <code>.csv</code>
+</td>
 <td>OECD regional typology of TL3 regions</td>
 <td>not needed: replaces the package’s <code>tl3_typology</code>
 </td>
 </tr>
 <tr class="even">
-<td><code>exchange_rates.dta</code></td>
+<td>
+<code>exchange_rates.dta</code> or <code>.csv</code>
+</td>
 <td>Annual average euro exchange rates</td>
 <td>not needed: replaces the package’s <code>exchange_rates</code>
 </td>
@@ -126,10 +137,61 @@ like)</td>
 </table>
 <p>The regional typology and the exchange rates ship with the package
 (see <a href="#reference-data">Reference data</a> below). A
-<code>tl3_typology.dta</code> or <code>exchange_rates.dta</code> in the
+<code>tl3_typology</code> or <code>exchange_rates</code> file in the
 input folder replaces them; remove such files from earlier rounds to use
 the package’s current tables. <code><a href="../reference/check_inputs.html">check_inputs()</a></code> says which
 tables are used.</p>
+<p>The pipeline writes the indicator panel
+<code>accounts_indicators_&lt;CT&gt;</code> back to the input folder, in
+the format of <code>base_financials</code>.</p>
+<div class="section level3">
+<h3 id="csv-files">CSV files<a class="anchor" aria-label="anchor" href="#csv-files"></a>
+</h3>
+<p>A file in both formats stops the run: keep one. A CSV file comes with
+a <strong>schema</strong>, a small CSV file next to it named
+<code>&lt;file&gt;_schema.csv</code> (for example
+<code>base_financials_FR_schema.csv</code>), with one row per column of
+the data file and two columns:</p>
+<table class="table">
+<thead><tr class="header">
+<th>variable</th>
+<th>type</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>idf</code></td>
+<td><code>numeric</code></td>
+</tr>
+<tr class="even">
+<td><code>region_2d</code></td>
+<td><code>string</code></td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+</tr>
+</tbody>
+</table>
+<p>The type is <code>numeric</code>, <code>integer</code> or
+<code>string</code>. The package reads each column with its type, so
+codes keep their letters and leading zeros (as <code>string</code>) and
+numbers are numbers. <code>write_input_schema(cfg)</code> writes a
+schema for each file, as a template: with the columns of the CSV file if
+it is already there (types from this dictionary, and <code>string</code>
+for columns the dictionary does not have, with a message to check them),
+otherwise with the variables of this dictionary.</p>
+<p>The CSV files themselves are <strong>comma-separated</strong>, use a
+<strong>decimal point</strong> and no thousands separator, are encoded
+in <strong>UTF-8</strong>, and write missing values as an empty field,
+<code>.</code> or <code>NA</code> (so a country code “NA” for Namibia
+reads as missing). <code><a href="../reference/check_inputs.html">check_inputs()</a></code> reports a file in both
+formats, a missing schema, columns not in the schema (and schema rows
+without a column), and numeric columns with values that are not numbers
+(for example a decimal comma), with the number of rows only. Numbers are
+read exactly, so a CSV file gives the same results as a
+<code>.dta</code> file with the same values stored in double
+precision.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="general-rules">General rules<a class="anchor" aria-label="anchor" href="#general-rules"></a>

@@ -1,11 +1,14 @@
 # Growth trajectories before/after a scaling event ("transitions" and "evolutions")
 
-Computes two related classification schemes: **transitions** (2014-2016
-scaler cohorts, follow-up only) and **evolutions** (2017 cohort, both
-lead-up and follow-up, further split by entrant/incumbent/exiting
-status). Iterates over 8 `(hgstub, def)` HGF-definition combinations,
-each starting fresh from `accounts_indicators` — nothing computed for
-one combination carries into the next.
+Computes two related classification schemes: **transitions** (scaler
+cohorts followed for three years) and **evolutions** (scaler cohorts
+followed from six years before to three years after, further split by
+entrant/incumbent/exiting status). The cohorts are set by
+`config_scaleup(analysis_years = )`, see
+[`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md).
+Iterates over 8 `(hgstub, def)` HGF-definition combinations, each
+starting fresh from `accounts_indicators` — nothing computed for one
+combination carries into the next.
 
 ## Usage
 

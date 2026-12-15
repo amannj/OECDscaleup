@@ -62,7 +62,7 @@ library(OECDscaleup)
 
 cfg <- config_scaleup(
   country = "FR",
-  input_dir = "path/to/input",   # base_financials_FR.dta, ...
+  input_dir = "path/to/input",   # base_financials_FR.dta or .csv, ...
   output_dir = "path/to/output",
   nace_revision = "2"            # the NACE revision of the sector codes: "2" or "2.1"
 )
@@ -108,8 +108,12 @@ CC0 1.0 Universal (public domain dedication) — see
 
 - [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)
   : Build a Scale-Up pipeline configuration
+- [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md)
+  : The years each table covers
 - [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
   : Check the input data against the variable dictionary
+- [`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md)
+  : Write a schema for CSV input files
 - [`country_patches`](https://amannj.github.io/OECDscaleup/reference/country_patches.md)
   : Country-specific data patches
 

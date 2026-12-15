@@ -17,7 +17,8 @@ config_scaleup(
   dom_num = 2,
   financials_unit = NULL,
   trade_value_unit = NULL,
-  tl_classification = "TL2024"
+  tl_classification = "TL2024",
+  analysis_years = "all"
 )
 ```
 
@@ -32,9 +33,10 @@ config_scaleup(
 
 - input_dir:
 
-  Folder holding `base_financials_<country>.dta` (and
-  `plants_RAW_<country>.dta` if available). A `tl3_typology.dta` or
-  `exchange_rates.dta` there replaces the package's
+  Folder holding `base_financials_<country>` (and `plants_RAW_<country>`
+  if available), as `.dta` files or `.csv` files with a schema
+  ([`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md)).
+  A `tl3_typology` or `exchange_rates` file there replaces the package's
   [tl3_typology](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)
   or
   [exchange_rates](https://amannj.github.io/OECDscaleup/reference/exchange_rates.md).
@@ -89,10 +91,9 @@ config_scaleup(
 - trade_value_unit:
 
   Trade package only: the unit of `trade_value` in
-  `trade_RAW_<country>.dta`, `"EUR"` (divided by 1000) or
-  `"EUR thousand"`. `NULL` (the default) follows the trade package: EUR
-  for PT and HU, EUR thousand otherwise
-  (`country_patches$trade_values_in_eur`).
+  `trade_RAW_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
+  `NULL` (the default) follows the trade package: EUR for PT and HU, EUR
+  thousand otherwise (`country_patches$trade_values_in_eur`).
 
 - tl_classification:
 
@@ -102,6 +103,17 @@ config_scaleup(
   [tl3_typology](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md);
   see
   [`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md).
+
+- analysis_years:
+
+  The years of the tables that cover selected years only (transitions,
+  evolutions, contribution, the predictor regressions). `"all"` (the
+  default): every year the data allow, see
+  [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md).
+  `"original"`: the years of the original design (transitions 2014-2016,
+  evolutions 2017, contribution 2014, 2017 and 2019-2021, regressions
+  2014, 2017 and 2020), within the data. Or a vector of years, each used
+  where the data allow it.
 
 ## Value
 

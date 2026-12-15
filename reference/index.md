@@ -4,8 +4,12 @@
 
 - [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)
   : Build a Scale-Up pipeline configuration
+- [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md)
+  : The years each table covers
 - [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
   : Check the input data against the variable dictionary
+- [`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md)
+  : Write a schema for CSV input files
 - [`country_patches`](https://amannj.github.io/OECDscaleup/reference/country_patches.md)
   : Country-specific data patches
 

@@ -8,9 +8,8 @@ followed by the four independent downstream stages
 [`compute_contribution()`](https://amannj.github.io/OECDscaleup/reference/compute_contribution.md),
 [`compute_predictors()`](https://amannj.github.io/OECDscaleup/reference/compute_predictors.md)),
 and writes every output CSV to `config$output_dir` plus the intermediate
-`accounts_indicators_<country>.dta` back to `config$input_dir` (as the
-source PDF documents it - used for the manual confidentiality-check
-worked example).
+panel `accounts_indicators_<country>` back to `config$input_dir`, in the
+format of `base_financials` (`.dta`, or `.csv` with its schema).
 
 ## Usage
 
@@ -41,5 +40,10 @@ The regional typology and the exchange rates are the package's
 [tl3_typology](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)
 (for `config$tl_classification`) and
 [exchange_rates](https://amannj.github.io/OECDscaleup/reference/exchange_rates.md),
-unless `tl3_typology.dta` or `exchange_rates.dta` is in
+unless a `tl3_typology` or `exchange_rates` file is in
 `config$input_dir`.
+
+Each input may be a Stata `.dta` file or a `.csv` file with a schema of
+its column types (see
+[`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md));
+a file in both formats stops the run.

@@ -61,11 +61,15 @@ The report holds counts, shares and years only, never firm records or
 values, so it can be shared, e.g. with the OECD team.
 
 With `base_financials = NULL` (the default) the files are read from
-`config$input_dir`, as the pipelines read them:
-`base_financials_<CT>.dta` and, where they exist, `plants_RAW_<CT>.dta`,
-`trade_RAW_<CT>.dta`, `tl3_typology.dta` and `exchange_rates.dta` (only
-the columns the checks need). Otherwise the data frames given are
-checked, as the pure functions
+`config$input_dir`, as the pipelines read them: `base_financials_<CT>`
+and, where they exist, `plants_RAW_<CT>`, `trade_RAW_<CT>`,
+`tl3_typology` and `exchange_rates`, each a `.dta` or a `.csv` file with
+its schema (see
+[`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md);
+only the columns the checks need). A file in both formats, a CSV file
+without a schema or with a column not in it, and values that do not fit
+their type are errors. Otherwise the data frames given are checked, as
+the pure functions
 ([`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md),
 [`build_trade_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_trade_accounts_indicators.md))
 take them.

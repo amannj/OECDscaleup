@@ -31,6 +31,7 @@
 <url><loc>https://amannj.github.io/OECDscaleup/reference/cut_stata.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/decode_category.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/dominance_share.html</loc></url>
+<url><loc>https://amannj.github.io/OECDscaleup/reference/evolution_cohort.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/exchange_rates.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/first_occurrence_flag.html</loc></url>
@@ -53,10 +54,12 @@
 <url><loc>https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/stata_num.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/stata_replace.html</loc></url>
+<url><loc>https://amannj.github.io/OECDscaleup/reference/table_years.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/tl3_typology.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/value_labels.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/variable_dictionary.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/winsorize_both.html</loc></url>
 <url><loc>https://amannj.github.io/OECDscaleup/reference/winsorize_upper.html</loc></url>
+<url><loc>https://amannj.github.io/OECDscaleup/reference/write_input_schema.html</loc></url>
 </urlset>
 

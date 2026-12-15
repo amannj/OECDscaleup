@@ -132,8 +132,19 @@ date of the data instead; <code><a href="../reference/check_inputs.html">check_i
 (see <a href="input-data.html#general-rules">Input data: general
 rules</a>).</li>
 <li>
-<strong>Years.</strong> Which years each table covers is explained
-in Get started.</li>
+<strong>Years.</strong> Most tables cover every year from the fourth
+year of the data on (a scaler needs the three years t-3 to t). Four
+tables cover the years set by
+<code>config_scaleup(analysis_years = )</code>. By default, every year
+the data allow: transitions the cohorts t with data from t-3 to t+3,
+evolutions those with data from t-6 to t+3, contribution and the
+predictor regressions every t with data at t-3 and t. With
+<code>analysis_years = "original"</code>, the years of the original
+design: transitions 2014-2016, evolutions 2017, contribution 2014, 2017
+and 2019-2021, regressions 2014, 2017 and 2020 (see
+<code><a href="../reference/table_years.html">?table_years</a></code>). Years such as 2020 and 2021 (COVID-19) are
+in the tables like any other: how to treat them is left to the
+analysis.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -822,108 +833,113 @@ scalers or fewer are merged.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left"><code>LEAD</code></td>
-<td align="left">How the scalers’ own variable grew over the three years
-before their growth window, t-6 to t-3 (see ‘Persistence classes’). The
-scalers are those of one cohort year t (see Get started).</td>
+<td align="left"><code>year</code></td>
+<td align="left">The cohort year t: the scalers of the row are scalers
+(of definition hg) in t.</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
+<td align="left"><code>LEAD</code></td>
+<td align="left">How the scalers’ own variable grew over the three years
+before their growth window, t-6 to t-3 (see ‘Persistence classes’).</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
 <td align="left"><code>LEAD_othvar</code></td>
 <td align="left">The same for the other variable.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>FOLLOW</code></td>
 <td align="left">What happened to the own variable over the three years
 after t, t to t+3 (see ‘Persistence classes’).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>FOLLOW_othvar</code></td>
 <td align="left">The same for the other variable.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>category</code></td>
 <td align="left">The breakdown of the row (see ‘Categories’); ALL for
 all firms of the sample.</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>group</code></td>
 <td align="left">The group within the breakdown, e.g. ‘size 10-19’ for
 category L3size_cat (see ‘Categories’). Breakdowns are taken at t-3, the
 start of the growth window.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>hg</code></td>
 <td align="left">The scaler definition of the row (see ‘Scaler
 definitions’).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>N_scalers</code></td>
 <td align="left">Number of scalers in the row.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>avgN_years_gr</code></td>
 <td align="left">Mean over the scalers of the number of years in the
 data in which their own variable grew by more than 10 % on the year
 before.</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>L6employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t-6
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>L3employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t-3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>F3employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t+3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>L6turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t-6
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>L3turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t-3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>F3turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t+3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>dom_&lt;var&gt;</code></td>
 <td align="left">Dominance statistic of the row (only with
 config_scaleup(dominance = TRUE)): the share of the row’s total of <var>
@@ -955,103 +971,109 @@ those exiting before t+3.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left"><code>entrant</code></td>
-<td align="left">1 = the scalers of the row entered the market recently:
-not in the data at t-6, and an entry year after 2011.</td>
+<td align="left"><code>year</code></td>
+<td align="left">The cohort year t: the scalers of the row are scalers
+(of definition hg) in t.</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
+<td align="left"><code>entrant</code></td>
+<td align="left">1 = the scalers of the row entered the market recently:
+not in the data at t-6, and an entry year after t-6.</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
 <td align="left"><code>incumbent</code></td>
 <td align="left">1 = the scalers of the row are in the data at t-6 and
 at t+3.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>exiting</code></td>
 <td align="left">1 = the scalers of the row are not in the data at t+3
-and left it before 2020.</td>
+(they left it before t+3).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>category</code></td>
 <td align="left">The breakdown of the row (see ‘Categories’); ALL for
 all firms of the sample.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>group</code></td>
 <td align="left">The group within the breakdown, e.g. ‘size 10-19’ for
 category L3size_cat (see ‘Categories’). Breakdowns are taken at t-3, the
 start of the growth window.</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>hg</code></td>
 <td align="left">The scaler definition of the row (see ‘Scaler
 definitions’).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>N_scalers</code></td>
 <td align="left">Number of scalers in the row.</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>avgN_years_gr</code></td>
 <td align="left">Mean over the scalers of the number of years in the
 data in which their own variable grew by more than 10 % on the year
 before.</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>L6employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t-6
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>L3employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t-3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>F3employment</code></td>
 <td align="left">Sum of employment over the scalers of the row at t+3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>L6turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t-6
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>L3turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t-3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>F3turnover</code></td>
 <td align="left">Sum of turnover over the scalers of the row at t+3
 (missing values count as 0).</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>dom_&lt;var&gt;</code></td>
 <td align="left">Dominance statistic of the row (only with
 config_scaleup(dominance = TRUE)): the share of the row’s total of <var>
@@ -3371,8 +3393,8 @@ variable, and LEAD).</td>
 </tr>
 <tr class="even">
 <td align="left"><code>Entry</code></td>
-<td align="left">Before: the firm was born after 2011, so it has no
-earlier growth (LEAD).</td>
+<td align="left">Before: the firm was born after t-6, so it has no
+growth over t-6 to t-3 (LEAD).</td>
 <td align="left">evolutions</td>
 </tr>
 <tr class="odd">

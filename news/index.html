@@ -51,6 +51,10 @@
 <li>
 <strong>Reference data.</strong> The OECD regional typology of the TL2024 territorial classification (version of 20 November 2026), with TL2021 still available (<code>config_scaleup(tl_classification = "TL2021")</code>), and euro exchange rates for 2008-2025 ship with the package and are used unless files in the input folder replace them. See the versions in <code><a href="../articles/input-data.html">vignette("input-data")</a></code>.</li>
 <li>
+<strong>Analysis years follow the data.</strong> Transitions, evolutions, contribution and the predictor regressions cover every year the data allow, instead of the years fixed in the original design; <code>config_scaleup(analysis_years = "original")</code> keeps those years (<code><a href="../reference/table_years.html">table_years()</a></code> lists them). The evolution tables get a <code>year</code> column, the cohort.</li>
+<li>
+<strong>Input files in .dta or .csv.</strong> Each input file may be a Stata <code>.dta</code> file or a CSV file with a schema of its column types (<code><a href="../reference/write_input_schema.html">write_input_schema()</a></code> drafts it); the indicator panel is written in the format of the inputs.</li>
+<li>
 <strong>Performance.</strong> A panel of 8 million firm-years runs in about 15 minutes with under 20 GB of memory.</li>
 <li>
 <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code> now requires <code>nace_revision</code>, the NACE revision of the sector codes (<code>"2"</code> or <code>"2.1"</code>).</li>
