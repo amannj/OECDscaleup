@@ -26,7 +26,7 @@ run_scaler_analysis <- function(config) {
     rlang::abort(sprintf("No indicators panel in %s: run run_scaleup_pipeline() first.", config$input_dir),
                  class = "OECDscaleup_data_error")
   }
-  ai <- haven::read_dta(found[1])
+  ai <- from_stata_accounts(haven::read_dta(found[1]))
 
   top <- dplyr::bind_rows(
     compute_top_scalers(config, ai, joint_growth = FALSE),

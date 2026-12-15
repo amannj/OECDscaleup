@@ -747,3 +747,26 @@ as_stata_accounts <- function(data) {
   }
   data
 }
+
+#' Read back the string categories of a stored indicators panel
+#'
+#' The inverse of the first loop of `as_stata_accounts()`: the categories that
+#' are strings in [build_accounts_indicators()] (sector, size-age, A38
+#' industry, region, region-sector, urban/rural type, sector-exporter group)
+#' are stored as labelled codes in the .dta panel and become their label text
+#' again, so the tables computed from the file carry the same group labels as
+#' those computed in memory.
+#'
+#' @param data A panel read with `haven::read_dta()`.
+#' @return `data` with those columns as character.
+#' @noRd
+from_stata_accounts <- function(data) {
+  for (v in c("sector_1d", "size_age", "ind_a38", "reg_techgrad", "region_2d", "typology_UR", "sector_exporter")) {
+    for (col in intersect(c(v, paste0("L3", v)), names(data))) {
+      if (inherits(data[[col]], "haven_labelled")) {
+        data[[col]] <- as.character(haven::as_factor(data[[col]], levels = "default"))
+      }
+    }
+  }
+  data
+}
