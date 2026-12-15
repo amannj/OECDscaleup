@@ -14,7 +14,9 @@ The development version, on the default branch `ScalerAnalysis`.
   (`variable_dictionary`) and two articles on the input variables;
   `check_inputs()` checks a country's files before a run, including
   whether ownership is recorded for each year; a step-by-step walkthrough
-  of the whole analysis on simulated data (`example_scaleup_data()`); an
+  of the whole analysis on simulated data (`example_scaleup_data()`), for
+  readers new to the package, that explains every table and sample, with a
+  diagram of the workflow; an
   article on the output tables, with every column and code
   (`output_dictionary`, `output_codes`).
 - **Reference data.** The OECD regional typology of the TL2024 territorial
@@ -27,8 +29,8 @@ The development version, on the default branch `ScalerAnalysis`.
   the years fixed in the original design; `config_scaleup(analysis_years =
   "original")` keeps those years (`table_years()` lists them). The
   evolution tables get a `year` column, the cohort.
-- **Input files in .dta or .csv.** Each input file may be a Stata `.dta`
-  file or a CSV file with a schema of its column types
+- **Input files in .dta or .csv.** Each input file may be a `.dta` file
+  or a CSV file with a schema of its column types
   (`write_input_schema()` drafts it); the indicator panel is written in the
   format of the inputs.
 - **Performance.** A panel of 8 million firm-years runs in about 15 minutes

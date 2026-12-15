@@ -53,7 +53,7 @@ OECD team.
 ## Files
 
 The pipeline reads its inputs from `config$input_dir`. Each file may be a
-Stata `.dta` file or a CSV file with a schema (see
+`.dta` file or a CSV file with a schema (see
 [CSV files](#csv-files) below): the package reads what it gets. `<CT>` is
 the two-letter country code given to `config_scaleup()`.
 

@@ -19,13 +19,17 @@ The firm-level data never leave the national statistical institute that
 holds them: the package produces aggregate tables, with the statistics
 needed to check them for confidentiality before they are shared. It covers:
 
-* **the baseline**: a firm-year panel of indicators, and tables on the
-  characteristics of scalers, what happens before and after scaling, their
-  contribution to job and turnover creation, and the predictors of scaling;
+* **the baseline**: a set of variables that describe each firm in each
+  year and mark the scalers among them, and from these, tables on who the
+  scalers are, how they grow before and after scaling, how much they
+  contribute to job and turnover creation, and which firm characteristics
+  predict scaling;
 * **the scaler analysis**: the fastest-growing scalers, and scalers that
   grow into mid-caps;
 * **trade** (optional): exporters, importers and exporting scalers, from
   firm-level trade in goods.
+
+<img src="man/figures/workflow.svg" alt="The OECDscaleup workflow: input files, configuration, input checks, indicator panel, then the baseline tables, the scaler analysis and the optional trade extension, and finally the output tables with their confidentiality statistics." width="100%"/>
 
 ## Installation
 

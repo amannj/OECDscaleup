@@ -10,6 +10,33 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 options(width = 100)
+
+# Data frames printed in this article are shown as formatted tables (gt);
+# in R they are ordinary data frames.
+show_table <- function(x, decimals = 2) {
+  x <- as.data.frame(x)
+  is_num <- vapply(x, is.numeric, logical(1))
+  is_frac <- vapply(x, function(v) is.double(v) && any(v != round(v), na.rm = TRUE), logical(1))
+  code_like <- grepl("year|^idf$|^model$|^step$", names(x))  # printed as they are
+  small <- vapply(x, function(v) is.numeric(v) && all(abs(v) < 0.1, na.rm = TRUE), logical(1))
+  tab <- gt::gt(x)
+  # whole numbers (counts): thousands separators
+  if (any(is_num & !is_frac & !code_like)) {
+    tab <- gt::fmt_number(tab, columns = names(x)[is_num & !is_frac & !code_like], decimals = 0)
+  }
+  # fractions: 2 decimals, or 3 significant digits for values below 0.1
+  if (any(is_frac & !small)) {
+    tab <- gt::fmt_number(tab, columns = names(x)[is_frac & !small], decimals = decimals)
+  }
+  if (any(is_frac & small)) {
+    tab <- gt::fmt_number(tab, columns = names(x)[is_frac & small], n_sigfig = 3)
+  }
+  tab <- gt::sub_missing(tab, missing_text = "")
+  gt::tab_options(tab, table.align = "left", table.font.size = "90%", data_row.padding = gt::px(3))
+}
+knitr::opts_chunk$set(render = function(x, ...) {
+  if (is.data.frame(x)) knitr::knit_print(show_table(x)) else knitr::knit_print(x, ...)
+})
 ```
 
 > **Development version.** OECDscaleup is under active development, so
@@ -18,27 +45,18 @@ options(width = 100)
 > or to scaleup@oecd.org. Use synthetic data in a report (for example from
 > `example_scaleup_data()`), never confidential firm data.
 
-## What OECDscaleup does
-
 OECDscaleup computes indicators on high-growth firms ("scalers") from
 national firm-level microdata, for the OECD Scale Up project, part of the
 OECD's work to understand SMEs and their potential to scale up (see
 [Helping SMEs scale up](https://www.oecd.org/en/about/programmes/helping-smes-scale-up.html)).
-It builds on previous OECD routines written in Stata. The firm-level data never leave the
-national statistical institute that holds them: the package produces
-aggregate tables, with the statistics needed to check them for
+It builds on previous OECD routines written in Stata. The firm-level data
+never leave the national statistical institute that holds them: the package
+produces aggregate tables, with the statistics needed to check them for
 confidentiality before they are shared.
 
-It has three parts:
-
-* **the baseline**: a firm-year panel of indicators, and from it tables on
-  the characteristics of scalers, what happens before and after scaling,
-  their contribution to job and turnover creation, and the predictors of
-  scaling;
-* **the scaler analysis**: the fastest-growing scalers, and scalers that
-  grow into mid-caps;
-* **trade** (optional): exporters, importers and exporting scalers, from
-  firm-level trade in goods.
+This article runs the whole analysis on simulated data, step by step, and
+explains every table it produces. No prior knowledge of the package or of
+the earlier routines is needed.
 
 ## Installation
 
@@ -53,71 +71,109 @@ devtools::install_github("amannj/OECDscaleup", build_vignettes = TRUE)
 library(OECDscaleup)
 ```
 
-## The workflow at a glance
+## The workflow
 
-This article goes through the whole analysis on fabricated data:
+### At a glance {.unnumbered}
 
-1. [Example data](#step-1-example-data)
-2. [Configuration](#step-2-configuration)
-3. [Check the inputs](#step-3-check-the-inputs)
-4. [The indicator panel](#step-4-the-indicator-panel)
-5. [Characteristics of scalers](#step-5-characteristics-of-scalers)
-6. [Before and after scaling](#step-6-before-and-after-scaling)
-7. [Contribution to job and turnover creation](#step-7-contribution-to-job-and-turnover-creation)
-8. [Predictors of scaling](#step-8-predictors-of-scaling)
-9. [The scaler analysis](#step-9-the-scaler-analysis)
-10. [Confidentiality](#step-10-confidentiality)
-11. [Running everything from files](#step-11-running-everything-from-files)
-12. [Optional: trade](#optional-trade)
+```{r, echo = FALSE, out.width = "100%", fig.alt = "The OECDscaleup workflow: input files, configuration, input checks, indicator panel, then the baseline tables, the scaler analysis and the optional trade extension, and finally the output tables with their confidentiality statistics."}
+knitr::include_graphics("../man/figures/workflow.svg")
+```
 
-Steps 4 to 9 are functions that take data frames and return data frames.
-In production a country runs them from its files in one go (step 11). The
-input variables are described in `vignette("input-data")` and
-`vignette("input-trade-data")`.
+* **Example data** simulates the input files, so that every step below can
+  be run.
+* **1. Configuration** records the settings of a country's data (country,
+  folders, industry and regional classifications, money unit) and passes
+  them to every later step.
+* **2. Check the inputs** compares the input data with what the package
+  expects, before anything is computed.
+* **3. The indicator panel** cleans the data and derives every firm-level
+  variable the tables use, among them the flags that mark scalers.
+* **4. Characteristics of scalers** describes the scalers and the firms
+  they are compared with.
+* **5. Before and after scaling** follows scalers over the three years
+  before and after their growth.
+* **6. Contribution to job and turnover creation** measures how much of
+  the jobs and turnover created come from scalers and other groups of
+  firms.
+* **7. Predictors of scaling** relates scaling to where a firm stood in its
+  sector three years earlier.
+* **8. Top scalers** describes the fastest-growing scalers.
+* **9. Scalers to mid-caps** follows scalers until they grow out of the SME
+  category.
+* **10. Confidentiality checks** explains the statistics in every table
+  that decide which cells can be published.
+* **Putting it all together** runs everything from the input files, as a
+  country does in production.
+* **Extensions** adds firm-level trade in goods (optional).
 
-## Step 1: Example data
+Steps 3 to 9 are functions that take data frames and return data frames;
+the tables they return are the output tables, written to CSV files in
+production. Every column of every output table is described in
+[Output tables](output-tables.html), and every input variable in
+[Input data](input-data.html) and [Input data for trade](input-trade-data.html).
+
+### Example data {.unnumbered}
 
 `example_scaleup_data()` simulates the input files: a panel of firms with
 entries, exits, high-growth episodes and a few firms that grow past 250
-employees, plus plants and trade flows. **The data are random: none of the
-numbers below mean anything.**
+employees, plus their plants and trade flows. **The data are simulated to
+show how the package works; the results below have no economic meaning.**
 
 ```{r}
 ex <- example_scaleup_data(n_firms = 3000, years = 2010:2022, seed = 1)
-sapply(ex, nrow)
-head(ex$base_financials[, 1:10])
+sapply(ex, nrow)  # number of rows of each input file
+head(ex$base_financials[, 1:8])
 ```
 
-`base_financials` is the firm-level panel (one row per firm and year);
-`plants_raw` lists each firm's plants, and `trade_raw` its trade flows (used
-in the optional trade part). Money is in EUR thousand.
+* `base_financials` is the firm-level panel: one row per firm and year,
+  with the firm identifier `idf`, the `year`, employment, turnover, the
+  other financial variables, the sector and region codes and the
+  ownership variables. Money is in EUR thousand.
+* `plants_raw` lists each firm's plants (used for the multi-plant
+  variable).
+* `trade_raw` lists each firm's exports and imports of goods (used only in
+  the trade extension).
 
-## Step 2: Configuration
+### 1. Configuration
 
-Every function takes a configuration from `config_scaleup()`:
+`config_scaleup()` creates the configuration, here called `cfg`. It
+records the settings of the country's data, and every later step takes it
+as its first argument.
 
 ```{r}
 cfg <- config_scaleup(
-  country = "FR",
-  input_dir = tempdir(),  # where the input files are (used in step 11)
-  output_dir = tempdir(), # where the output tables go
-  nace_revision = "2"     # NACE revision of the sector codes: "2" or "2.1"
+  country = "FR",          # 2-letter country code: names the files
+  input_dir = tempdir(),   # folder of the input files (used when running from files)
+  output_dir = tempdir(),  # folder the output tables are written to
+  nace_revision = "2"      # NACE revision of the sector codes: "2" or "2.1"
 )
+cfg
 ```
 
-* `nace_revision` is required. A panel that switches from NACE Rev. 2 to
-  Rev. 2.1 also gives `nace_rev21_from`, the first Rev. 2.1 year.
-* `financials_unit = "EUR"` declares money variables in euros instead of
-  EUR thousand; the build then divides them by 1000.
-* `dominance = TRUE` adds the dominance statistics for the confidentiality
-  checks (step 10).
-* `tl_classification` declares the OECD territorial classification of the
-  region codes: `"TL2024"` (the default; NUTS 2024 for EU countries) or
-  `"TL2021"` (NUTS 2021).
-* `analysis_years` sets the years of the tables that cover selected years
-  (transitions, evolutions, contribution, the predictor regressions): by
-  default every year the data allow; `"original"` gives the years of the
-  original design (see `?table_years`).
+**The settings must describe the data correctly.** They decide how firms
+are assigned to sectors and regions and how money is read, so a wrong
+setting changes the scaler statistics without any error. That is why the
+next step checks the data against them.
+
+* **Industry classification.** `nace_revision` (required) is the NACE
+  revision of the sector codes: `"2"` (NACE Rev. 2) or `"2.1"` (NACE
+  Rev. 2.1, used for statistics from reference year 2025). A panel coded in
+  Rev. 2 up to some year and in Rev. 2.1 after gives `nace_revision = "2"`
+  and `nace_rev21_from`, the first year in Rev. 2.1.
+* **Subnational territorial classification.** `tl_classification` is the
+  OECD territorial classification of the region codes: `"TL2024"` (the
+  default; NUTS 2024 in EU countries) or `"TL2021"` (NUTS 2021). It selects
+  the regional typology used for the urban/rural breakdown.
+* **Money unit.** `financials_unit` is the unit of the money variables:
+  `"EUR thousand"`, as the variable dictionary asks, or `"EUR"`, which the
+  package divides by 1000.
+* **Analysis years.** `analysis_years` sets the years of the tables that
+  need data before and after a year (steps 5 to 7). The default, `"all"`,
+  computes every year the data allow; `"original"` restricts them to the
+  years of the original design; a vector of years selects those years.
+  `table_years()` shows which years a panel gives (see step 5).
+* **Confidentiality statistics.** `dominance = TRUE` adds the dominance
+  statistics to every table (step 10).
 
 The package ships its reference data: the OECD regional typology used for
 the urban/rural breakdown and the euro exchange rates of the non-euro
@@ -126,286 +182,607 @@ table TL2024 of 20 November 2026 (TL2024 and TL2021) and exchange rates for
 2008-2025.** The versions by package version are listed in
 [Input data: reference data](input-data.html#reference-data).
 
-## Step 3: Check the inputs
+### 2. Check the inputs
 
-`check_inputs()` compares the data with the variable dictionary before
-anything is computed. It lists errors (what would stop the build), warnings
-(what looks wrong or will be lost) and notes (what the build will do to the
-data). The report holds counts and shares only, so it can be shared.
+`check_inputs()` compares the data with the variable dictionary (the
+dataset `variable_dictionary`, described in [Input data](input-data.html))
+before anything is computed. Its report holds counts and shares only, so
+it can be shared with the OECD.
 
 ```{r}
 chk <- check_inputs(cfg, ex$base_financials, ex$plants_raw, ex$trade_raw)
 ```
 
-No errors here. The two warnings concern ownership: the example draws
-`independent` and `uco` once per firm, so they never change over time, as
-in data that hold only the current owner. The tables that break results
-down by ownership three years earlier then show ownership at the date of
-the data instead (see
-[Input data: general rules](input-data.html#general-rules)); with real
-data, ask the data provider for the owner of each year. The notes list the
-optional variables the example does not have, and the firms in agriculture
-and finance, which the analysis leaves out.
+Each finding has one of three levels:
 
-## Step 4: The indicator panel
+* **error**: the build would stop or give wrong results, for example a
+  required variable is missing or the sector codes do not fit the declared
+  NACE revision. Fix the data or the configuration first.
+* **warning**: the build runs, but some results will be wrong or
+  incomplete, for example values that will be dropped. Read each warning
+  and decide whether to fix the data.
+* **note**: what the build will do to the data, for example the firms left
+  out of the analysis or the optional variables that are missing (the
+  outputs that need them stay empty).
 
-`build_accounts_indicators()` cleans the panel and derives every indicator
+There are no errors here. The two warnings concern ownership: the example
+draws `independent` and `uco` (the country of the ultimate owner) once per
+firm, so they never change over time. Real data can look like this when
+the data hold only the current owner, copied to every year. The tables
+that break results down by ownership three years earlier then show
+ownership at the date of the data instead, so a firm bought after it grew
+shows as group-owned before it grew. With such data, ask the data provider
+for the owner of each year (see
+[Input data: general rules](input-data.html#general-rules)). The notes
+list the optional variables the example does not have, and the firms in
+agriculture and finance, which the analysis leaves out.
+
+### 3. The indicator panel
+
+`build_accounts_indicators()` cleans the panel and derives every variable
 the tables use: growth rates, the scaler flags, size, age and sector
-classes, productivity and financial ratios.
+classes, productivity and financial ratios. Its result, here called
+`indicators`, is again a panel with one row per firm and year.
 
 ```{r}
-ai <- build_accounts_indicators(cfg, ex$base_financials, ex$plants_raw)
-dim(ai)
+indicators <- build_accounts_indicators(cfg, ex$base_financials, ex$plants_raw)
+dim(indicators)  # number of firm-years (rows) and of variables (columns)
+range(indicators$year)
 ```
 
-The scaler flags compare year *t* with year *t-3*:
+**Scaler flags.** A scaler is a firm that grew fast over three years. The
+flags are variables of the panel: in the row of year *t*, a flag is 1 if
+the firm grew fast from *t-3* to *t*, 0 if it did not, and missing if the
+growth cannot be computed (the firm or its value is missing in *t* or in
+*t-3*). Growth is the average annual growth rate over the three years,
+(value at *t* / value at *t-3*)^(1/3) - 1.
 
-| Flag | A firm with at least 10 employees at t-3 whose ... |
+| Flag | Definition |
 |---|---|
-| `HGE20`, `HGE10` | employment grew by more than 20 % (10 %) a year on average from t-3 to t |
-| `HGT20`, `HGT10` | turnover grew by more than 20 % (10 %) a year on average |
-| `HGB20`, `HGB10` | employment and turnover both did |
-| `HGET20`, `HGET10` | employment or turnover did |
-| `MHGE20`, `MHGT20` | the same, for micro firms (fewer than 10 employees at t-3) |
+| `HGE20` | Employment scalers: firms with at least 10 employees at t-3 whose employment grew by more than 20 % a year on average, from t-3 to t. |
+| `HGT20` | Turnover scalers: firms with at least 10 employees at t-3 whose turnover grew by more than 20 % a year on average, from t-3 to t (in national currency in non-euro countries). |
+| `HGB20` | Firms with at least 10 employees at t-3 whose employment and whose turnover both grew by more than 20 % a year on average, from t-3 to t (`HGE20` and `HGT20`). |
+| `HGET20` | Firms with at least 10 employees at t-3 whose employment or whose turnover grew by more than 20 % a year on average, from t-3 to t (`HGE20` or `HGT20`). |
+| `HGE10`, `HGT10`, `HGB10`, `HGET10` | The same with growth of more than 10 % a year. |
+| `MHGE20`, `MHGT20` | Micro scalers: firms with more than 0 and fewer than 10 employees at t-3 whose employment (turnover) grew by more than 20 % a year on average, from t-3 to t. |
 
-Each flag is compared with its pool (`HGE_pool`, `HGT_pool`, ...): the
-firms with at least 10 employees at t-3 whose growth is known. Breakdowns
-use the firm's situation at t-3 (variables starting with `L3`): size class,
-age class, sector group, region, urban or rural region, independence,
-multi-plant and foreign ownership.
+The 10-employee threshold avoids counting very small firms that grow fast
+from a low base (one to three employees is +44 % a year). Firms with fewer
+than 10 employees at t-3 get 0 in `HGE20`, so a share of scalers must be
+computed within the firms that could have scaled.
 
-The share of employment scalers among the firms that could have scaled:
+**Pools.** These firms are marked by the pool variables:
+
+* `HGE_pool` = 1 when employment is known at t-3 and at t and the firm had
+  at least 10 employees at t-3: the firms that could have become employment
+  scalers. It is 0 when both values are known but the firm had fewer than
+  10 employees at t-3, and missing when the value at t or at t-3 is
+  missing.
+* `HGT_pool` is the same for turnover: 1 when turnover is known at t-3 and
+  at t and the firm had at least 10 employees at t-3; 0 when both turnover
+  values are known but the firm had fewer than 10 employees at t-3 or its
+  employment at t-3 is unknown; missing when turnover at t or at t-3 is
+  missing.
+* `HGET_pool` = 1 when the firm is in either pool.
+
+The share of employment scalers among the firms that could have scaled, by
+year (in %):
 
 ```{r}
-pool <- ai[ai$HGE_pool %in% 1, ]
-round(100 * tapply(pool$HGE20, pool$year, mean), 1)
+pool <- indicators[indicators$HGE_pool %in% 1, ]        # the firms that could have scaled
+round(100 * tapply(pool$HGE20, pool$year, mean), 1)     # share of scalers by year t
 ```
 
-## Step 5: Characteristics of scalers
+The first three years have no value: growth from t-3 to t needs three
+earlier years of data.
 
-`compute_characteristics()` describes the scalers and the non-scalers of
-their pool, by year and breakdown: the number of firms, medians and means of
-size, growth, productivity and financial ratios at t-3 and at t, and shares
-(young, independent, multi-plant, foreign-owned).
+**Breakdowns.** The tables break results down by the firm's situation at
+the start of the growth window. The variables start with `L3`, for "lagged
+three years": `L3size_cat` is the size class at t-3, in the row of year t.
+
+| Breakdown | Classes |
+|---|---|
+| `L3size_cat` | Size class by employment at t-3: 0-9, 10-19, 20-49, 50-99, 100-249, 250 and more employees. |
+| `L3age_cat` | Age class at t-3: young (0-5 years), medium-age (6-10), mature (11 and more). |
+| `L3tech_grad` | Sector group at t-3, from the NACE division: medium-high tech manufacturing, medium-low tech manufacturing and extractive industries, advanced services, other tradable services, education, social and health, construction, other non-tradable services. |
+| `L3region_2d` | TL2 region at t-3 (the NUTS 2 region in EU countries). |
+| `L3typology_UR` | Urban/rural type of the TL3 region at t-3 (OECD access-to-cities typology): large metropolitan, metropolitan, near a metropolitan area, with or near a small-medium city, remote. |
+| `L3independent` | Independent firm or affiliate of a business group at t-3. |
+| `L3foreign_owned` | Foreign-owned at t-3 (ultimate owner in another country) or not. |
+| `L3multiplant` | More than one plant at t-3, or not. |
+
+Some tables add finer breakdowns (industry, region by sector group, small
+firms by age); [Output tables: codes](output-tables.html) lists them all.
+
+**Ownership breakdowns.** `L3independent` and `L3foreign_owned` show
+ownership at t-3 only when the data record the owner of each year. When
+`check_inputs()` warns that ownership never changes, or changes mostly in
+one year, read them as ownership at the date of the data, or as not
+comparable across that year. This applies to every table below that uses
+them.
+
+### 4. Characteristics of scalers
+
+`compute_characteristics()` describes the scalers and the firms they are
+compared with, by year and breakdown.
 
 ```{r}
-ch <- compute_characteristics(cfg, ai)
-x <- ch[ch$year == 2019 & ch$category == "ALL" &
-          ch$sample %in% c("HGE20", "HGE20_nonscaler_pool"),
-        c("sample", "firm_count", "median_L3employment", "median_employment",
-          "median_employment_growth3y", "L3share_young")]
-knitr::kable(x, digits = 2)
+characteristics <- compute_characteristics(cfg, indicators)
+head(characteristics[, 1:8])
+ncol(characteristics)  # number of columns
 ```
 
-Rows are cells: `sample` is the group of firms, `category` and `group` the
-breakdown (`ALL` for all firms; for example `L3size_cat` and a size class).
-The medians are approximate medians, the average of the five central values,
-so that no single firm's value is published.
+**A row** is one cell of the table: a group of firms (`sample`) in a year
+(`year`, the end of the growth window t-3 to t), within one breakdown
+(`category`, for example `L3size_cat`) and one of its classes (`group`, for
+example `size 10-19`). `category = "ALL"` is the row without a breakdown.
+The main samples are:
 
-## Step 6: Before and after scaling
+* `HGE20` (and every other flag of step 3): the scalers of that
+  definition, with 10 to 249 employees at t-3;
+* `HGE20_nonscaler_pool`: the firms of the pool that are not scalers, the
+  comparison group;
+* `f_HGET20`: the firms in their first year as a scaler;
+* `micro` and `non_micro_sme`: firms with fewer than 10, and with 10 or
+  more, employees at t-3.
 
-`compute_persistence()` follows scalers over time:
+**The columns** come in families:
 
-* **transitions**: the firms that scaled for the first time in a year t,
-  classified by what happened in the three years after (`FOLLOW`: high
-  growth again, growing, stable, partial or full reversal, acquisition,
-  missing information). Every year t with data from t-3 to t+3: here
-  2013-2019;
-* **evolutions**: the firms that were scalers in a year t, classified by
-  the three years before their growth window (`LEAD`, t-6 to t-3) and the
-  three years after. Every year t with data from t-6 to t+3: here
-  2016-2019.
+* `firm_count`: the number of firms in the row;
+* `median_L3employment`: the median of employment at t-3; every
+  `median_L3...` column is a median at t-3, the start of the growth window;
+* `median_employment`: the same at t;
+* `median_employment_growth3y`: the median of growth from t-3 to t, and
+  `median_employment_futgrowth` of growth from t to t+1 (what happens
+  after);
+* `mean_...`: means of the growth rates;
+* `share_...` and `L3share_...`: shares of firms (0 to 1) at t and at t-3,
+  for example `L3share_young` (firms 0 to 5 years old at t-3) and
+  `share_acquisition` (firms whose growth came from buying other firms).
+
+The medians are **approximate medians**: the mean of the five middle
+values. A true median is the value of one firm and could reveal it; the
+mean of five values does not.
+
+The scalers compared with their pool in 2019, all firms:
 
 ```{r}
-pe <- compute_persistence(cfg, ai)
-names(pe)
-tr <- pe$transitions
+x <- characteristics[characteristics$year == 2019 & characteristics$category == "ALL" &
+                       characteristics$sample %in% c("HGE20", "HGE20_nonscaler_pool"),
+                     c("sample", "firm_count", "median_L3employment", "median_employment",
+                       "median_employment_growth3y", "L3share_young")]
+x
+```
+
+The ownership shares and breakdowns follow the note of step 3.
+
+### 5. Before and after scaling
+
+`compute_persistence()` follows scalers over time. It returns three
+tables:
+
+```{r}
+persistence <- compute_persistence(cfg, indicators)
+names(persistence)
+```
+
+* **`transitions`**: the firms that became scalers for the first time in
+  a year t (the cohort of t), classified by what happened to them in the
+  three years after, t to t+3.
+* **`evolutions_p1`**: the firms that are scalers in a year t, classified
+  by how they grew in the three years before their growth window (t-6 to
+  t-3, the column `LEAD`) and in the three years after (t to t+3,
+  `FOLLOW`).
+* **`evolutions_p2`**: the same scalers, split into entrants (born after
+  t-6), incumbents (in the data from t-6 to t+3) and exiting firms (gone
+  before t+3).
+
+**Which years.** A cohort needs data on both sides: transitions need the
+years t-3 to t+3, evolutions t-6 to t+3. With data for 2010-2022, that
+gives:
+
+```{r}
+table_years(cfg, 2010, 2022, "transitions")
+table_years(cfg, 2010, 2022, "evolutions")
+```
+
+**The classes.** `FOLLOW` classifies the variable that made the firm a
+scaler (employment for `HGE20`), `FOLLOW_othvar` the other one (turnover
+for `HGE20`):
+
+| Class | Meaning |
+|---|---|
+| HG again | A scaler of the same definition again at t+3 (for `FOLLOW_othvar`: of the other variable's definition). |
+| Growing | Grew by more than 10 % from t to t+3, without high growth. |
+| Stable | Changed by between -10 % and +10 % from t to t+3. |
+| Partial reversal | Fell by more than 10 % from t to t+3, but stayed above its level at t-3. |
+| Full reversal | Fell back to or below its level at t-3, the start of the growth window. |
+| Shrinking | Fell by more than 10 % (for `FOLLOW_othvar` and `LEAD`, which have no reversal classes). |
+| Acquisition | The firm exited by being acquired in t to t+2 (needs the input variable `exit_acq`). |
+| Missing info | Growth unknown, for example because the firm left the data or a value is missing. |
+
+`LEAD` uses HG (already high growth from t-6 to t-3), Growing, Stable,
+Shrinking, Missing info, and Entry (born after t-6, so it has no growth
+before). In `evolutions_p1`, rows with five scalers or fewer are merged
+into one row per group, with every class "Aggregated".
+
+**The columns.** `hg` is the scaler definition, `N_scalers` the number of
+scalers in the row, and `L3employment`, `employment`, `F3employment` the
+sum of their employment at t-3, t and t+3 (`L6...` at t-6 in the
+evolutions; the same for turnover). `avgN_years_gr` is the mean number of
+years in which the scalers' variable grew by more than 10 % on the year
+before.
+
+What happened after scaling to the employment scalers of the 2014 cohort:
+
+```{r}
+tr <- persistence$transitions
 x <- tr[tr$hg == "HGE20" & tr$category == "ALL" & tr$year == 2014 &
-          !is.na(tr$FOLLOW) & is.na(tr$FOLLOW_othvar), c("year", "FOLLOW", "N_scalers")]
-knitr::kable(x)
+          !is.na(tr$FOLLOW), c("year", "FOLLOW", "N_scalers", "employment", "F3employment")]
+x
 ```
 
-`FOLLOW_othvar` classifies the same firms by the other variable (turnover
-for employment scalers).
+### 6. Contribution to job and turnover creation
 
-## Step 7: Contribution to job and turnover creation
-
-`compute_contribution()` splits the change in employment and turnover from
-t-3 to t into creation (firms that grew) and destruction (firms that
-shrank), by group of firms, for every year t with data at t-3 (here
-2013-2022).
+`compute_contribution()` splits the change in employment and turnover
+from t-3 to t into **creation** (the firms that grew) and **destruction**
+(the firms that shrank or did not change), for several groups of firms, in
+every year t with data at t-3:
 
 ```{r}
-co <- compute_contribution(cfg, ai)
-p1 <- co$contribution_p1
+contribution <- compute_contribution(cfg, indicators)
+names(contribution)
+table_years(cfg, 2010, 2022, "contribution")
+```
+
+**The samples** are the groups of firms. Size and scaler status are taken
+at t-3:
+
+| Sample | Firms |
+|---|---|
+| `ALL` | All firms in the data at t-3 or at t. |
+| `micro` | Fewer than 10 employees at t-3. |
+| `non_micro_SMEs` | 10 to 249 employees at t-3. |
+| `HGE20`, `HGT20`, `HGET20` (and the 10 % versions) | The scalers of the definition, with 10 to 249 employees at t-3. |
+| `nonHGE20`, `nonHGT20`, `nonHGET20` (and the 10 % versions) | The firms of the pool that are not scalers, with 10 to 249 employees at t-3. |
+| `entrants` | Firms that entered the market in t-2, t-1 or t. |
+| `exiting` | Firms that left the data in t-2, t-1 or t. |
+
+**The samples overlap and do not add up to `ALL`.** `HGE20` and `nonHGE20`
+together are the firms with 10 to 249 employees at t-3 whose growth is
+known: firms with fewer than 10 or with 250 or more employees are in
+neither. A scaler is also in `non_micro_SMEs`, and entrants and exiting
+firms are in `ALL`. Compare each sample with `ALL`, not with the sum of
+the samples.
+
+**The columns.** In `contribution_p1`, a row is a sample, a year, a
+breakdown group, a `type` (creation or destruction) and a `variable`
+(employment or turnover):
+
+* `N_firms`: the number of firms of the sample with a change of that type;
+* `S3sum`: the sum of their changes from t-3 to t, positive for creation,
+  negative for destruction. An entrant counts with its whole value at t,
+  a firm that left with minus its value at t-3;
+* `L3sum`: the sum of their values at t-3.
+
+`contribution_p2` gives, per sample, the number of firms and `L3sum`
+without the split into creation and destruction: the size of each sample
+at the start of the window.
+
+The share of the jobs created from 2016 to 2019 by each sample (`S3sum`
+over the creation of all firms):
+
+```{r}
+p1 <- contribution$contribution_p1
 jobs <- p1[p1$year == 2019 & p1$category == "ALL" & p1$type == "creation" &
              p1$variable == "employment", c("sample", "N_firms", "S3sum")]
 jobs$share_of_creation <- round(100 * jobs$S3sum / jobs$S3sum[jobs$sample == "ALL"], 1)
-knitr::kable(jobs[jobs$sample %in% c("ALL", "HGE20", "nonHGE20", "entrants"), ])
+jobs[jobs$sample %in% c("ALL", "HGE20", "nonHGE20", "micro", "entrants"), ]
 ```
 
-## Step 8: Predictors of scaling
+### 7. Predictors of scaling
 
-`compute_predictors()` classifies scalers by their position at t-3 among
-the firms of their sector and year (top quartile of productivity, capital
-intensity or wages, ...) and estimates linear probability models of scaling
-on these predictors, one set per year t (every year with data at t-3). It needs `added_value`, `tangible_fixed_assets` and
-`labour_costs`.
+`compute_predictors()` asks which firms become scalers, from where they
+stood in their sector three years earlier. It needs the input variables
+`added_value`, `tangible_fixed_assets` and `labour_costs`, and returns two
+tables.
+
+**`desc_predictors`** classifies the scalers into types, by comparing each
+firm at t-3 with the other firms of its NACE division (two-digit sector) in
+the same year. The types describe the firm; the sector only defines the
+comparison group.
+
+| Type | The scaler at t-3 ... |
+|---|---|
+| Strategic (productivity) | is in the top quartile (top 25 %) of its division and year for multi-factor productivity (MFP), and not for the other two. |
+| Strategic (capital) | is in the top quartile for capital intensity (tangible fixed assets over turnover) only. |
+| Strategic (labour) | is in the top quartile for the average wage only. |
+| Strategic (mixed) | is in the top quartile for more than one of the three. |
+| Transformational | is in none of the top quartiles, but its MFP or its gross profit (value added minus labour costs) grew from t-3 to t. |
+| Expansionist | is in none of the top quartiles, and neither its MFP nor its gross profit grew. |
+| Missing info | has a quartile or the MFP growth unknown, and none of its known quartiles is the top one. |
+| <50 year-sector N | is in a division and year with fewer than 50 firms with the value, too few to form quartiles. |
+
+A row gives the number of scalers of a type (`N_firms`), their share among
+the classified scalers (`Perc`, in %; empty for Missing info and
+<50 year-sector N) and medians of their size and growth. `scalertype` is
+the scaler definition (`f_` marks a firm's first year as a scaler).
+
+**`regs_predictors`** holds regressions of being a scaler in t on these
+positions at t-3. They are **linear probability models**: ordinary least
+squares of a 0/1 variable, with standard errors robust to
+heteroskedasticity. A coefficient is therefore directly a change in the
+probability of being a scaler (0.02 = 2 percentage points); there are no
+log odds to convert. The estimation sample is the firms that could have
+become scalers (10 to 249 employees at t-3, growth known).
+
+* `model` 1: MFP at t-3 in the top quartile of the division and year
+  (`L3q4_MFP_d`); model 2: MFP growth from t-3 to t in the top quartile
+  (`q4_MFP_gr_d`); model 3: the average wage and capital intensity at t-3
+  in the top quartile (`L3q4_avg_wage_d`, `L3q4_phys_assets_d`);
+* `controls` = yes adds the age class, size class and region at t-3;
+* `sample`: all firms, young firms, small firms (fewer than 50 employees),
+  or one sector group; `depvar`: the scaler definition;
+* `b` (coefficient), `se` (standard error), `t`, `pval`, `lb95` and `ub95`
+  (the 95 % confidence interval), `obs` (number of firms) and `mean_depvar`
+  (the share of scalers in the estimation).
+
+Regressions are estimated for every year t with data at t-3.
 
 ```{r}
-pr <- compute_predictors(cfg, ai)
-names(pr)
-table(pr$desc_predictors$type[pr$desc_predictors$category == "ALL"])
-reg <- pr$regs_predictors
-knitr::kable(reg[reg$year == 2017 & reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
-                 c("year", "model", "controls", "indepvar", "b", "se", "obs")], digits = 3)
+predictors <- compute_predictors(cfg, indicators)
+names(predictors)
+desc <- predictors$desc_predictors
+x <- desc[desc$year == 2019 & desc$category == "ALL" & desc$scalertype == "HGE20",
+          c("year", "scalertype", "type", "N_firms", "Perc")]
+x
+reg <- predictors$regs_predictors
+x <- reg[reg$year == 2017 & reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
+         c("year", "model", "controls", "indepvar", "b", "se", "obs", "mean_depvar")]
+x
 ```
 
-The `L3q4_*` terms are dummies for the top quartile at t-3; `desc_predictors`
-describes the scalers of each type, `regs_predictors` holds every
-coefficient of every model.
+Every coefficient of every model is in the table, the controls included
+(their codes are listed in [Output tables](output-tables.html)).
 
-## Step 9: The scaler analysis
+### 8. Top scalers
 
-The scaler analysis looks more closely at the scalers of step 4.
+`compute_top_scalers()` looks at the fastest-growing scalers. **Which firms
+are ranked:** each year, all employment scalers (`HGE20`) of the country
+with 10 to 249 employees at t-3 whose growth was not driven by an
+acquisition; the same, separately, for the turnover scalers (`HGT20`). The
+ranking is national and per year. The breakdowns then describe where the
+top scalers are; they are not re-ranked within each group.
 
-**Top scalers.** `compute_top_scalers()` ranks the employment (`HGE20`) and
-turnover (`HGT20`) scalers of each year on three measures of growth from t-3
-to t: relative growth (`rel`), absolute growth (`abs`) and the
-Birch-Schreyer index (`bs`, a mix of both). It keeps the top 50 and the top
-1, 5, 10 and 25 % and describes each group in the format of step 5, with
-its share in job and turnover creation.
+Scalers are ranked on three indices of growth from t-3 to t (x is
+employment or turnover):
+
+* `rel`, relative growth: x(t) / x(t-3) - 1, which favours small firms;
+* `abs`, absolute growth: x(t) - x(t-3), which favours large firms;
+* `bs`, the Birch-Schreyer index: (x(t) - x(t-3)) × x(t) / x(t-3), a mix of
+  the two.
+
+Ties on one index are broken by the other two; firms still tied share a
+rank, so all firms tied at a cut-off are kept. The cut-offs are the top 50
+firms (`top50`) and the top 1, 5, 10 and 25 % of the ranked scalers (`p1`,
+`p5`, `p10`, `p25`). The sample names combine them,
+`<scaler>_<index>_<cut-off>`: `HGE20_abs_p10` is the 10 % of employment
+scalers with the largest absolute growth. `HGE20_ranked` is the whole
+ranked set, the base of the cut-offs.
+
+The columns are those of step 4, plus `n_ranked` (scalers ranked that
+year), `rank_cutoff` (the last rank kept) and `share_creation_employment`
+and `share_creation_turnover`: the share of the jobs (turnover) created by
+all firms of the year and group that the row's firms created.
+`joint_growth = TRUE` ranks only the scalers whose other variable also grew
+(turnover for employment scalers); the file version writes both.
 
 ```{r}
-top <- compute_top_scalers(cfg, ai)
+top <- compute_top_scalers(cfg, indicators)
 x <- top[top$year == 2019 & top$category == "ALL" &
            top$sample %in% c("HGE20_ranked", "HGE20_abs_p25", "HGE20_abs_p10"),
-         c("sample", "firm_count", "median_L3employment", "median_employment",
-           "share_creation_employment")]
-knitr::kable(x, digits = 2)
+         c("sample", "n_ranked", "rank_cutoff", "firm_count", "median_L3employment",
+           "median_employment", "share_creation_employment")]
+x
 ```
 
-`HGE20_ranked` are all the ranked scalers, `HGE20_abs_p10` the top 10 % by
-absolute growth. `joint_growth = TRUE` also requires the other variable
-(turnover for employment scalers) to grow.
+The ownership breakdowns follow the note of step 3.
 
-**Scalers to mid-caps.** `compute_midcap_transitions()` follows scalers, the
-non-scalers of their pool and the top scalers from the start of their growth
-period (t-3), and records when they cross out of the SME category, with
-exit as a competing outcome. Three definitions are reported side by side:
+### 9. Scalers to mid-caps
 
-* `small_midcap`: EU small mid-cap (Recommendation (EU) 2025/1099:
-  under 750 persons and turnover up to EUR 150 m or balance sheet up to
-  EUR 129 m); firms that jump past these ceilings are counted separately as
-  "to large";
-* `sme_exit`: leaving the EU SME category, up to 3,000 employees;
-* `employment_250`: reaching 250 employees, the definition that does not
-  need financial data.
+`compute_midcap_transitions()` follows firms until they grow out of the
+SME category. Three definitions of the step out are reported side by side:
+
+| Definition | Mid-cap | Large |
+|---|---|---|
+| `employment_250` | 250 or more employees. Needs no financial data. | 3,000 or more employees. |
+| `sme_exit` | Leaving the EU SME category (Recommendation 2003/361/EC): 250 or more employees, or turnover above EUR 50 m and balance sheet (total assets) above EUR 43 m. | 3,000 or more employees. |
+| `small_midcap` | EU small mid-cap (Recommendation (EU) 2025/1099): above the SME ceilings, with fewer than 750 employees and turnover of at most EUR 150 m or a balance sheet of at most EUR 129 m. | Above those ceilings. |
+
+**Who is followed.** Three groups, each from the start of its growth window:
+the scalers (`HGE20`, `HGT20`) from t-3 of their first year as a scaler,
+the firms of their pool that are not scalers (from t-3 of their first year
+in the pool), and the top scalers of step 8. A firm enters the **risk
+set** at t-3 if it is an SME then (10 to 249 employees and within the SME
+ceilings); firms already above, or whose status cannot be decided, are
+counted but not followed.
+
+**What counts.** A **crossing** is the first year in which the firm is
+above SME status and is so again in the next year (two consecutive years,
+so that a one-year spike does not count). A crossing straight past the
+mid-cap band counts as "to large". A firm that leaves the data before
+crossing has **exited**: a competing outcome, since it can no longer cross.
+A firm still followed when the data end is **censored**. **Nothing is
+imputed:** a year in which the available values cannot decide the status
+(for example turnover above EUR 50 m, fewer than 250 employees, no balance
+sheet) has a missing status, and a crossing can neither start nor be
+confirmed in it.
+
+The five tables:
+
+* `incidence`: by step (years since entry at t-3: step 1 is t-2, step 3
+  is t, step 4 is t+1), the firms at risk, crossings, exits and censored
+  firms, and the **cumulative incidence**: `cif_mid` is the share of the
+  entering firms that have crossed into mid-cap status by that step,
+  counting exits as a competing outcome (Aalen-Johansen); `cif_large` and
+  `cif_exit` the same for "to large" and for exits. Read `cif_mid` at step
+  5 as "x % of the firms crossed within five years of the start of their
+  growth window";
+* `entry`: the firms entering the risk set and those not followed, by
+  reason;
+* `by_year`: the same events by calendar year, with the followed firms
+  whose status is missing;
+* `coverage`: per year, the firms with 100 or more employees and how many
+  of them have both turnover and total assets, the data the first two
+  definitions need near the thresholds;
+* `hazard`: a **logit** model of crossing in a year, on the scalers and
+  their pool together. `scaler` = 1 marks the scalers. `odds_ratio` is
+  exp(b), the factor by which the odds of crossing change; `ame_scaler` is
+  the average marginal effect, the change in the yearly probability of
+  crossing when `scaler` goes from 0 to 1. The model is estimated over two
+  windows: `from_t-3`, every year from entry, and `after_window`, only the
+  years after the growth window (from t+1) of the firms that had not
+  crossed by t, so that the scaler effect is net of the growth that makes a
+  firm a scaler.
 
 ```{r}
-mc <- compute_midcap_transitions(cfg, ai)
-names(mc)
-inc <- mc$incidence
+midcaps <- compute_midcap_transitions(cfg, indicators)
+names(midcaps)
+inc <- midcaps$incidence
 x <- inc[inc$definition == "employment_250" & inc$category == "ALL" & inc$step == 5 &
            inc$sample %in% c("HGE20", "HGE20_nonscaler_pool"),
          c("sample", "step", "at_risk", "cif_mid", "cif_exit")]
-knitr::kable(x, digits = 3)
+x
+hz <- midcaps$hazard
+x <- hz[hz$term == "scaler" & hz$definition == "employment_250",
+        c("sample", "window", "odds_ratio", "ame_scaler", "pval", "firms", "events")]
+x
 ```
 
-`cif_mid` is the cumulative share of firms that have crossed by that many
-years after entry, `cif_exit` the share that exited first. The other tables
-give the entries into the risk set (`entry`), crossings by calendar year
-(`by_year`), the coverage of the financial data (`coverage`), and a hazard
-model of crossing, with scalers compared with their pool (`hazard`):
+Every variant (definitions, windows, top-scaler samples) is written, so the
+choice among them is left to the analysis. The `L3independent` breakdown
+follows the note of step 3.
+
+### 10. Confidentiality checks
+
+Before the tables leave the national statistical institute, it decides
+which cells can be published. The package gives it two kinds of
+statistics:
+
+* **Approximate medians** (step 4): no median in any table is the value of
+  a single firm.
+* **Dominance statistics**: with `dominance = TRUE` in the configuration,
+  every table gets `dom_<var>` columns (by default for employment and
+  turnover). They support the **(n, k) dominance rule** of statistical
+  disclosure control: a cell is sensitive when its n largest firms hold
+  more than k % of its total, since the total then reveals roughly what
+  those firms report. `dom_employment` is the share of the cell's
+  employment held by its `dom_num` largest firms (n = 2 by default). It
+  has nothing to do with market dominance.
+
+`dominance_share()` computes the statistic for one cell, here the
+employment of the 2019 employment scalers:
 
 ```{r}
-hz <- mc$hazard
-knitr::kable(hz[hz$term == "scaler" & hz$definition == "employment_250",
-                c("sample", "window", "odds_ratio", "pval", "firms", "events")], digits = 3)
+emp_2019 <- indicators$employment[indicators$year == 2019 & indicators$HGE20 %in% 1]
+dominance_share(emp_2019, top_n = 2)  # share held by the 2 largest firms
 ```
 
-Every variant (cut-offs, growth measures, definitions, the hazard from t-3
-and after the growth period) is written, so the choice among them is left
-to the analysis.
+**Cells are not suppressed automatically.** Which cells to suppress, with
+which n and k, is the decision of the national statistical institute; the
+package reports the statistics needed for it.
 
-## Step 10: Confidentiality
+## Putting it all together {.unnumbered}
 
-The tables hold aggregates only, and medians are approximate (step 5). With
-`dominance = TRUE` in the configuration, each table also gets `dom_<var>`
-columns: the share of a cell's total held by its largest `dom_num` firms,
-the statistic of the dominance rule. `dominance_share()` computes it for one
-cell:
+In production, a country runs everything from its files. The input files
+are in `input_dir`, named as in [Input data](input-data.html):
+`base_financials_<CT>` and `plants_RAW_<CT>`, where `<CT>` is the country
+code. Each can be a `.dta` file or a CSV file. A CSV file comes with
+a schema file, `<file>_schema.csv`, that gives the type of each column, so
+that codes stay text and numbers stay numbers; `write_input_schema(cfg)`
+drafts it (see [Input data: CSV files](input-data.html#csv-files)). The
+regional typology and the exchange rates come from the package.
 
-```{r}
-emp_2019 <- ai$employment[ai$year == 2019 & ai$HGE20 %in% 1]
-dominance_share(emp_2019, top_n = 2)
-```
-
-**Cells are not blanked automatically.** Which cells to suppress before the
-tables leave the institute is the decision of the national statistical
-institute; the package reports the statistics needed for it.
-
-## Step 11: Running everything from files
-
-In production, the input files are in `input_dir`, named as in
-`vignette("input-data")`: Stata `.dta` files, or CSV files, each with a
-schema of its column types that `write_input_schema(cfg)` drafts (see
-[Input data: CSV files](input-data.html#csv-files)). The regional typology
-and the exchange rates come from the package. With the example data, as
-`.dta` files:
+With the example data, as CSV files:
 
 ```{r, eval = FALSE}
 dir <- "path/to/input"
-haven::write_dta(ex$base_financials, file.path(dir, "base_financials_FR.dta"))
-haven::write_dta(ex$plants_raw, file.path(dir, "plants_RAW_FR.dta"))
+write.csv(ex$base_financials, file.path(dir, "base_financials_FR.csv"), row.names = FALSE)
+write.csv(ex$plants_raw, file.path(dir, "plants_RAW_FR.csv"), row.names = FALSE)
 
 cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = "path/to/output",
                       nace_revision = "2")
-check_inputs(cfg)          # step 3
-run_scaleup_pipeline(cfg)  # steps 4 to 8
-run_scaler_analysis(cfg)   # step 9
+write_input_schema(cfg, c("base_financials", "plants_RAW"))  # drafts the two schema files
+check_inputs(cfg)          # step 2: read the report before going on
+run_scaleup_pipeline(cfg)  # steps 3 to 7
+run_scaler_analysis(cfg)   # steps 8 and 9
 ```
 
-`run_scaleup_pipeline()` writes the indicator panel
-`accounts_indicators_FR.dta` back to `input_dir` (`.csv` when the inputs
-are CSV files) and the tables
-`n13_<table>_FR.csv` to `output_dir`; `run_scaler_analysis()` reads the
-panel and writes `sa_<table>_FR.csv`. Every column of these tables is
-described in [Output tables](output-tables.html).
+Check the drafted schema files before running: they give each column the
+type the variable dictionary expects, and the country corrects any column
+its data hold differently.
 
-## Optional: trade
+| Function | Reads | Writes |
+|---|---|---|
+| `check_inputs()` | the input files | nothing (a report on screen) |
+| `run_scaleup_pipeline()` | `base_financials_<CT>`, `plants_RAW_<CT>` | `accounts_indicators_<CT>` (the indicator panel, in `input_dir`, in the format of the inputs); `n13_characteristics_<CT>.csv`, `n13_transitions_<CT>.csv`, `n13_evolutions_p1_<CT>.csv`, `n13_evolutions_p2_<CT>.csv`, `n13_contribution_p1_<CT>.csv`, `n13_contribution_p2_<CT>.csv`, `n13_desc_predictors_<CT>.csv`, `n13_regs_predictors_<CT>.csv` (in `output_dir`) |
+| `run_scaler_analysis()` | `accounts_indicators_<CT>` (or the trade panel, if it exists) | `sa_top_scalers_<CT>.csv`, `sa_midcap_incidence_<CT>.csv`, `sa_midcap_entry_<CT>.csv`, `sa_midcap_by_year_<CT>.csv`, `sa_midcap_coverage_<CT>.csv`, `sa_midcap_hazard_<CT>.csv` |
 
-The trade part adds firm-level trade in goods: the transaction-level file
-`trade_RAW_<CT>.dta` (see `vignette("input-trade-data")`) is summed per
-firm and year and merged onto the panel.
+Every column of these tables is described in
+[Output tables](output-tables.html).
+
+## Extensions {.unnumbered}
+
+### Trade (optional) {.unnumbered}
+
+The trade extension adds firm-level trade in goods. Its input is the
+transaction-level file `trade_RAW_<CT>` (see
+[Input data for trade](input-trade-data.html)): one row per firm, year,
+flow (export or import), partner country and product. The package sums it
+per firm and year and merges it onto the panel, giving the exporter and
+importer status, export values, the number of exported products and of
+destination countries.
 
 ```{r}
-tai <- build_trade_accounts_indicators(cfg, ex$base_financials, ex$trade_raw, ex$plants_raw)
-round(100 * tapply(tai$exporter, tai$year, mean, na.rm = TRUE), 1)
+trade_indicators <- build_trade_accounts_indicators(cfg, ex$base_financials, ex$trade_raw,
+                                                    ex$plants_raw)
+round(100 * tapply(trade_indicators$exporter, trade_indicators$year, mean, na.rm = TRUE), 1)
 ```
 
-Among the turnover scalers, `HGX20` marks the heavy exporting scalers,
-whose export growth is at least half of the turnover growth that makes a
-scaler, and `HGNX20` the light exporting ones.
-`compute_trade_characteristics()` describes them in the format of step 5:
+The last line gives the share of exporters by year, in %. Among the
+turnover scalers, `HGX20` marks the **heavy exporting scalers**: firms
+whose exports grew from t-3 to t by at least half the turnover growth that
+makes a turnover scaler. `HGNX20` marks the **light exporting scalers**,
+whose exports grew less. `compute_trade_characteristics()` describes them
+in the format of step 4, in two tables: `p1` with the columns of step 4
+plus the trade variables, `p2` with the trade variables only, for the
+exporting scalers.
 
 ```{r}
-tc <- compute_trade_characteristics(cfg, tai)
-x <- tc$p2[tc$p2$year == 2019 & tc$p2$category == "ALL",
-           c("sample", "firm_count", "median_exp_value", "share_HGX")]
-knitr::kable(x, digits = 2)
+trade_characteristics <- compute_trade_characteristics(cfg, trade_indicators)
+p2 <- trade_characteristics$p2
+x <- p2[p2$year == 2019 & p2$category == "ALL",
+        c("sample", "firm_count", "median_exp_value", "share_HGX")]
+x
 ```
 
-From files, `run_trade_pipeline(cfg)` does the same with
-`trade_RAW_FR.dta` in `input_dir` and writes
-`trade_accounts_indicators_FR.dta` and `n16_trade_characteristics_*.csv`.
-When that panel exists, `run_scaler_analysis()` uses it and adds the
-exporter breakdown.
+`median_exp_value` is the approximate median of exports (EUR thousand) and
+`share_HGX` the share of heavy exporters. From files,
+`run_trade_pipeline(cfg)` does the same with `trade_RAW_<CT>` in
+`input_dir`, and writes the trade panel `trade_accounts_indicators_<CT>`
+and `n16_trade_characteristics_p1_<CT>.csv` and
+`n16_trade_characteristics_p2_<CT>.csv`. When the trade panel exists,
+`run_scaler_analysis()` uses it and adds the exporter breakdown to the top
+scalers and the mid-caps. The ownership breakdowns follow the note of
+step 3.
 
 ## Where to look next
 
-* `vignette("input-data")` and `vignette("input-trade-data")`: every input
-  variable, also as the dataset `variable_dictionary`.
+* [Input data](input-data.html) and [Input data for trade](input-trade-data.html):
+  every input variable, also as the dataset `variable_dictionary`.
+* [Output tables](output-tables.html): every column of every output table
+  and every code, also as the datasets `output_dictionary` and
+  `output_codes`.
 * The [function reference](https://amannj.github.io/OECDscaleup/reference/index.html)
-  for every argument and output column.
+  for every argument.
 * The [changelog](https://amannj.github.io/OECDscaleup/news/index.html).

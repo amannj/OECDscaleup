@@ -27,6 +27,7 @@ Imports:
     vroom
 Suggests:
     testthat (>= 3.0.0),
+    gt,
     knitr,
     rmarkdown
 Config/testthat/edition: 3
