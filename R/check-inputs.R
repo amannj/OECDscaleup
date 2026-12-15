@@ -30,7 +30,13 @@
 #'   TL3 typology of the declared `tl_classification` (and how many are found
 #'   under TL2024 and TL2021), the years of a non-euro country against the
 #'   exchange rates, and which tables are used (the package's, unless files
-#'   in the input folder or arguments replace them);
+#'   in the input folder or arguments replace them); ownership over time:
+#'   whether `independent` and `foreign_owned` (from `uco`) ever change within
+#'   a firm, and in which years. The breakdowns by ownership at t-3
+#'   (`L3independent`, `L3foreign_owned`) need the owner of each year: a value
+#'   that never changes is probably the owner at the date of the data, copied
+#'   to every year (a warning), and changes bunched in one year point to a
+#'   change of coding or source (a warning);
 #' * `plants_RAW` and `trade_RAW`: firms not in `base_financials`; for trade,
 #'   whether exports fit EUR thousand next to turnover (after
 #'   `trade_value_unit`).
@@ -99,6 +105,7 @@ check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trad
   bf <- plain(base_financials)
   rep <- rbind(rep, check_variables(bf, "base_financials"))
   check_base_panel(bf, config, add, tl3_typology, exchange_rates, ref_name)
+  check_ownership(bf, config, add)
   if (!is.null(plants_raw)) {
     pl <- plain(plants_raw)
     rep <- rbind(rep, check_variables(pl, "plants_RAW"))
@@ -398,6 +405,91 @@ check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_
                                  paste(gap, collapse = ", "), src)
         else sprintf("%s cover every year.", src))
   }
+}
+
+# Ownership recorded over time. The breakdowns L3independent / L3foreign_owned read ownership three
+# years back, so they need the owner of each year. Two patterns make them misleading: a value that
+# never changes within any firm (the owner at the date of the data, copied to every year), and
+# changes bunched in one year (a change of coding or source).
+check_ownership <- function(bf, config, add) {
+  if (!all(c("idf", "year") %in% names(bf)) || !is.numeric(bf$idf) || !is.numeric(bf$year)) return(invisible())
+  vars <- list()
+  if (has_column(bf, "independent") && is.numeric(bf$independent)) vars$independent <- as.double(bf$independent)
+  if (has_column(bf, "uco") && is.character(bf$uco)) {
+    fo <- as.double(!bf$uco %in% config$country)
+    fo[is_missing_value(bf$uco)] <- NA
+    vars$uco <- fo
+  }
+  P1 <- "nice-to-have, first order"
+  for (v in names(vars)) {
+    lab <- if (v == "uco") "foreign_owned (from uco)" else "independent"
+    bd <- if (v == "uco") "L3foreign_owned" else "L3independent"
+    as_owned <- if (v == "uco") "foreign-owned" else "part of a group"
+    s <- ownership_variation(as.double(bf$idf), as.double(bf$year), vars[[v]])
+    if (s$firms2 < 30) {
+      add("base_financials", v, "over time", "note",
+          sprintf("%s: too few firms with a value in two or more years to check whether it changes over time (%d).",
+                  lab, s$firms2), P1)
+    } else if (s$changed == 0) {
+      add("base_financials", v, "over time", "warning",
+          sprintf("%s never changes within a firm (%s firms with a value in two or more years): probably the owner at the date of the data, copied to every year. The breakdowns by ownership at t-3 (%s) then show ownership at that date, not at t-3: a firm bought after it grew counts as %s before it grew.",
+                  lab, format(s$firms2, big.mark = ","), bd, as_owned), P1)
+    } else if (!is.null(s$break_year)) {
+      add("base_financials", v, "over time", "warning",
+          sprintf("%s: %s of the year-on-year changes fall in %d (%s of firms that year, %s in a typical other year): probably a change of coding or source in %d. The breakdowns by ownership at t-3 (%s) are not comparable across it.",
+                  lab, pct(s$break_changes, s$changes), s$break_year, pct1(s$break_rate), pct1(s$median_rate),
+                  s$break_year, bd), P1)
+    } else {
+      add("base_financials", v, "over time", "ok",
+          sprintf("%s changes within %s of the firms with a value in two or more years%s.",
+                  lab, pct(s$changed, s$firms2),
+                  if (length(s$rates)) sprintf("; year-on-year change rate %s to %s by year", pct1(min(s$rates)), pct1(max(s$rates)))
+                  else ""), P1)
+    }
+  }
+}
+pct1 <- function(x) sprintf("%s %%", format(round(100 * x, 2), nsmall = 2))
+
+# How a firm-level variable changes over time: firms with a value in 2+ years, firms whose value ever
+# changes, and the year-on-year change rate by year (consecutive years, value known in both). A year is
+# a break when it holds at least half of all changes and its rate is at least 2 % and 10 times the
+# median rate of the other years (years with at least 30 firm pairs). A change of owner concerns far
+# fewer firms in a normal year, so a few real takeovers in a small panel do not count as a break.
+ownership_variation <- function(id, year, x) {
+  ok <- !is.na(x) & !is.na(id) & !is.na(year)
+  id <- id[ok]; year <- year[ok]; x <- x[ok]
+  o <- order(id, year)
+  id <- id[o]; year <- year[o]; x <- x[o]
+  n <- length(id)
+  out <- list(firms2 = 0L, changed = 0L, changes = 0L, rates = numeric(), break_year = NULL)
+  if (n < 2) return(out)
+  same <- c(FALSE, id[-1] == id[-n])
+  diff <- same & c(FALSE, x[-1] != x[-n])
+  runs <- rle(id)
+  out$firms2 <- sum(runs$lengths >= 2)
+  out$changed <- length(unique(id[diff]))
+  pair <- same & c(FALSE, year[-1] - year[-n] == 1)
+  yr <- year[pair]
+  ch <- diff[pair]
+  out$changes <- sum(ch)
+  if (!length(yr)) return(out)
+  npair <- tapply(ch, yr, length)
+  rate <- tapply(ch, yr, mean)
+  nch <- tapply(ch, yr, sum)
+  keep <- npair >= 30
+  out$rates <- if (any(keep)) as.numeric(rate[keep]) else as.numeric(rate)
+  if (sum(keep) >= 3 && out$changes > 0) {
+    r <- rate[keep]; k <- nch[keep]
+    top <- which.max(r)
+    med <- stats::median(r[-top])
+    if (k[top] >= 0.5 * out$changes && r[top] >= 0.02 && r[top] >= 10 * med) {
+      out$break_year <- as.integer(names(r)[top])
+      out$break_rate <- as.numeric(r[top])
+      out$break_changes <- as.numeric(k[top])
+      out$median_rate <- med
+    }
+  }
+  out
 }
 
 check_linked_firms <- function(data, bf, dataset, add, what, by_year = FALSE) {

@@ -22,6 +22,7 @@ NACE_DEF <- "core sector, %s, NACE Rev. 2 or Rev. 2.1 (or ISIC Rev. 4); not ISIC
 NACE_NOTE <- "Declare the revision in config_scaleup(nace_revision = ); a panel that switches from Rev. 2 to Rev. 2.1 also gives nace_rev21_from (the first Rev. 2.1 year)."
 BF <- "base_financials"
 TL_NOTE <- "Declare the classification in config_scaleup(tl_classification = ): \"TL2024\" (the default; NUTS 2024 for EU countries) or \"TL2021\" (NUTS 2021)."
+OWN_NOTE <- "Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time."
 
 rows <- list(
   # ---- base_financials ---------------------------------------------------------
@@ -131,12 +132,12 @@ rows <- list(
   v(BF, "independent", "affiliation status", "numeric", NICE1, "optional",
     "Breakdown (L3independent) and share of independent firms in the characteristics and persistence tables; a breakdown and a regressor in compute_predictors(). Scaler analysis: a breakdown and a covariate of the mid-cap hazard model (the EU definitions add up linked enterprises, the data are firm-level).",
     coding = "1 = independent, 0 = affiliate", source = "EuroGroups register",
-    notes = "An independent company is not part of a domestic or foreign business group, i.e. its ultimate owner is not another company or a business entity owning several companies. Countries typically follow slightly different approaches in defining this variable."),
+    notes = paste("An independent company is not part of a domestic or foreign business group, i.e. its ultimate owner is not another company or a business entity owning several companies. Countries typically follow slightly different approaches in defining this variable.", OWN_NOTE)),
   v(BF, "uco", "country in which the ultimate owner of the business group is headquartered (ultimate country of ownership)",
     "string", NICE1, "optional",
     "foreign_owned = 1 when uco is a country other than the country of the data (config_scaleup(country = )); a breakdown and a share in the tables.",
     source = "IFATS",
-    notes = "Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS)."),
+    notes = paste("Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS).", OWN_NOTE)),
 
   # ---- plants_RAW ------------------------------------------------------------------
   v("plants_RAW", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",

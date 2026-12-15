@@ -133,9 +133,15 @@ data). The report holds counts and shares only, so it can be shared.
 chk <- check_inputs(cfg, ex$base_financials, ex$plants_raw, ex$trade_raw)
 ```
 
-No errors or warnings here. The notes list the optional variables the
-example does not have, and the firms in agriculture and finance, which the
-analysis leaves out.
+No errors here. The two warnings concern ownership: the example draws
+`independent` and `uco` once per firm, so they never change over time, as
+in data that hold only the current owner. The tables that break results
+down by ownership three years earlier then show ownership at the date of
+the data instead (see
+[Input data: general rules](input-data.html#general-rules)); with real
+data, ask the data provider for the owner of each year. The notes list the
+optional variables the example does not have, and the firms in agriculture
+and finance, which the analysis leaves out.
 
 ## Step 4: The indicator panel
 

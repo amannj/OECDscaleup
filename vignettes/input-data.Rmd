@@ -96,6 +96,18 @@ says which tables are used.
    `check_inputs()` reports how many of the region codes are found in each.
 5. **`year`** is the calendar year the data refer to, not the year the
    accounts were filed. A firm appears at most once per year.
+6. **Ownership is recorded for each year.** `independent` and `uco` hold
+   the owner of the firm in that year. Several tables break the results
+   down by ownership three years earlier, at the start of the growth
+   window (for example, the share of scalers that were foreign-owned at
+   t-3). Some data sources only hold the current owner and copy it to every
+   year. Then a firm bought by a foreign group after it grew shows as
+   foreign-owned before it grew, and the breakdown mixes up cause and
+   effect: fast-growing firms are bought, rather than owned firms growing
+   fast. `check_inputs()` reports whether these values ever change within
+   a firm (a warning if they never do) and whether the changes bunch up in
+   one year (a warning: probably a change of coding or source, so the
+   years before and after are not comparable).
 
 ## Priorities
 

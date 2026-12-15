@@ -141,6 +141,46 @@ test_that("plants and trade records are linked to base_financials", {
   expect_equal(results(rep[rep$dataset == "plants_RAW", ], "idp", "presence"), "error")
 })
 
+test_that("ownership over time: snapshot, break year and plausible changes", {
+  # 200 firms over 2012-2021
+  own <- function() {
+    d <- data.frame(idf = rep(1:200, each = 10), year = rep(2012:2021, 200), sector_1d = "C", sector_2d = 26,
+                    sector_3d = 262, region_2d = "FR10", birth_year = 2005, stringsAsFactors = FALSE)
+    d$employment <- 20
+    d$turnover <- 2000
+    d$independent <- as.integer(d$idf %% 4 != 0)
+    d$uco <- ifelse(d$idf %% 10 == 0, "DE", "FR")
+    d
+  }
+  over_time <- function(rep, v) rep[rep$variable == v & rep$check == "over time", ]
+  # a snapshot: the same value in every year of every firm
+  rep <- quiet_check(cfg_ci(), own())
+  expect_equal(over_time(rep, "independent")$result, "warning")
+  expect_match(over_time(rep, "independent")$detail, "never changes within a firm \\(200 firms")
+  expect_match(over_time(rep, "uco")$detail, "foreign_owned \\(from uco\\) never changes")
+  # a break: 60 firms join a group in 2020, nothing else changes
+  d <- own()
+  d$independent[d$idf %in% 1:60 & d$year >= 2020] <- 0L
+  d$independent[d$idf %% 4 == 0] <- 0L
+  r <- over_time(quiet_check(cfg_ci(), d), "independent")
+  expect_equal(r$result, "warning")
+  expect_match(r$detail, "fall in 2020")
+  # plausible changes: a few firms each year
+  d <- own()
+  for (y in 2013:2021) d$independent[d$idf == (y - 2012) * 3 & d$year >= y] <- 0L
+  d$uco[d$idf %in% c(5, 15, 25) & d$year >= 2016] <- "US"
+  d$uco[d$idf %in% c(35, 45) & d$year >= 2018] <- "US"
+  rep <- quiet_check(cfg_ci(), d)
+  expect_equal(over_time(rep, "independent")$result, "ok")
+  expect_match(over_time(rep, "independent")$detail, "changes within")
+  expect_equal(over_time(rep, "uco")$result, "ok")
+  # too few firms to tell, and a missing uco is not a change
+  d <- own()[own()$idf <= 10, ]
+  expect_equal(over_time(quiet_check(cfg_ci(), d), "independent")$result, "note")
+  d <- own(); d$uco[d$year == 2015] <- "."
+  expect_equal(over_time(quiet_check(cfg_ci(), d), "uco")$result, "warning")
+})
+
 test_that("check_inputs() reads the files of input_dir", {
   dir <- local_test_dir()
   cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = dir, nace_revision = "2")
