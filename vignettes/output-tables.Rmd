@@ -10,17 +10,19 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
 library(OECDscaleup)
+source("article-style.R")
+text_table <- function(df) article_table(df, words = FALSE, md = names(df), full_width = TRUE)
 od <- output_dictionary
 oc <- output_codes
 columns <- function(tb) {
   d <- od[od$table == tb, ]
-  knitr::kable(data.frame(Column = paste0("`", d$column, "`"), Definition = d$definition,
+  text_table(data.frame(Column = paste0("`", d$column, "`"), Definition = d$definition,
                           `Needs (input)` = ifelse(d$needs == "", "", paste0("`", gsub(", ", "`, `", d$needs), "`")),
                           check.names = FALSE))
 }
 codes <- function(field) {
   d <- oc[oc$field %in% field, ]
-  knitr::kable(data.frame(Code = paste0("`", d$code, "`"), Meaning = d$meaning, Tables = d$tables,
+  text_table(data.frame(Code = paste0("`", d$code, "`"), Meaning = d$meaning, Tables = d$tables,
                           check.names = FALSE))
 }
 file_of <- function(tb) paste0("`", unique(od$file[od$table == tb]), "`")
@@ -104,7 +106,7 @@ one_row <- c(
   trade_characteristics_p1 = "sample, breakdown group, year",
   trade_characteristics_p2 = "sample, breakdown group, year"
 )
-knitr::kable(data.frame(Part = tabs$part, Table = tabs$table, File = paste0("`", tabs$file, "`"),
+text_table(data.frame(Part = tabs$part, Table = tabs$table, File = paste0("`", tabs$file, "`"),
                         `One row per` = one_row[tabs$table], `Computed by` = paste0("`", tabs[["function"]], "`"),
                         check.names = FALSE, row.names = NULL))
 ```

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-labelledby="cs-title cs-desc" font-family="Helvetica, Arial, sans-serif">
+  <title id="cs-title">Which firms are in which contribution sample</title>
+  <desc id="cs-desc">The samples by employment at t-3. ALL covers every firm, including entrants that were not yet in the data at t-3. micro covers firms with fewer than 10 employees, non_micro_SMEs firms with 10 to 249. HGE20 and nonHGE20 split the firms with 10 to 249 employees whose growth is known. entrants are the firms not in the data at t-3; exiting firms were in the data at t-3, at any size, and left by t. The samples overlap and do not add up to ALL.</desc>
+  <style>
+    .h { font-size: 14px; font-weight: bold; fill: #7a7a7a; }
+    .l { font-size: 15px; fill: #7a7a7a; font-family: Menlo, Consolas, monospace; }
+    .b { font-size: 14.5px; fill: #1a1a1a; }
+    .n { font-size: 14px; fill: #7a7a7a; }
+  </style>
+
+  <!-- columns: entrants 150-260, <10 260-380, 10-249 380-600, 250+ 600-710 -->
+  <text class="h" x="205" y="22" text-anchor="middle">not in the data</text>
+  <text class="h" x="205" y="38" text-anchor="middle">at t-3</text>
+  <text class="h" x="320" y="38" text-anchor="middle">fewer than 10</text>
+  <text class="h" x="490" y="38" text-anchor="middle">10 to 249</text>
+  <text class="h" x="655" y="38" text-anchor="middle">250 or more</text>
+  <text class="h" x="485" y="16" text-anchor="middle">employees at t-3</text>
+  <g stroke="#7a7a7a" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="260" y1="46" x2="260" y2="330"/>
+    <line x1="380" y1="46" x2="380" y2="330"/>
+    <line x1="600" y1="46" x2="600" y2="330"/>
+  </g>
+
+  <!-- ALL -->
+  <text class="l" x="140" y="76" text-anchor="end">ALL</text>
+  <rect x="152" y="58" width="556" height="28" rx="5" fill="#e3ecf8" stroke="#2f5c9a" stroke-width="1.5"/>
+  <text class="b" x="430" y="77" text-anchor="middle">every firm in the data at t-3 or at t</text>
+
+  <!-- micro -->
+  <text class="l" x="140" y="116" text-anchor="end">micro</text>
+  <rect x="262" y="98" width="116" height="28" rx="5" fill="#eeeeee" stroke="#7a7a7a" stroke-width="1.5"/>
+
+  <!-- non_micro_SMEs -->
+  <text class="l" x="140" y="156" text-anchor="end">non_micro_SMEs</text>
+  <rect x="382" y="138" width="216" height="28" rx="5" fill="#eeeeee" stroke="#7a7a7a" stroke-width="1.5"/>
+
+  <!-- HGE20 / nonHGE20 -->
+  <text class="l" x="140" y="196" text-anchor="end">HGE20</text>
+  <rect x="382" y="178" width="216" height="28" rx="5" fill="#e4f3e7" stroke="#2e7d46" stroke-width="1.5"/>
+  <text class="b" x="490" y="197" text-anchor="middle">scalers (growth known)</text>
+  <text class="l" x="140" y="236" text-anchor="end">nonHGE20</text>
+  <rect x="382" y="218" width="216" height="28" rx="5" fill="#fdf1dc" stroke="#b7791f" stroke-width="1.5"/>
+  <text class="b" x="490" y="237" text-anchor="middle">not scalers (growth known)</text>
+
+  <!-- entrants -->
+  <text class="l" x="140" y="276" text-anchor="end">entrants</text>
+  <rect x="152" y="258" width="106" height="28" rx="5" fill="#eeeeee" stroke="#7a7a7a" stroke-width="1.5"/>
+  <text class="b" x="205" y="277" text-anchor="middle">entered t-2..t</text>
+  <!-- exiting -->
+  <text class="l" x="140" y="316" text-anchor="end">exiting</text>
+  <rect x="262" y="298" width="446" height="28" rx="5" fill="none" stroke="#7a7a7a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="n" x="485" y="317" text-anchor="middle">left the data in t-2..t, at any size</text>
+</svg>

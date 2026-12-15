@@ -10,6 +10,8 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
 library(OECDscaleup)
+source("article-style.R")
+text_table <- function(df) article_table(df, words = FALSE, md = names(df), full_width = TRUE)
 d <- variable_dictionary[variable_dictionary$dataset == "trade_RAW", ]
 blank <- function(x) ifelse(is.na(x), "", x)
 ```
@@ -58,7 +60,7 @@ one is missing.
 
 ```{r}
 coding <- ifelse(d$coding == "", d$format, paste0(d$format, "; ", d$coding))
-knitr::kable(data.frame(
+text_table(data.frame(
   Variable = paste0("`", d$variable, "`"), Priority = d$priority, Definition = d$definition,
   `Format and coding` = coding, Source = d$source, Notes = blank(d$notes), check.names = FALSE
 ))
@@ -67,7 +69,7 @@ knitr::kable(data.frame(
 ## What the package does with it
 
 ```{r}
-knitr::kable(data.frame(
+text_table(data.frame(
   Variable = paste0("`", d$variable, "`"), `The package needs it` = d$package_requirement,
   `What the package does with it` = d$package_use, check.names = FALSE
 ))

@@ -10,13 +10,16 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
 library(OECDscaleup)
+source("article-style.R")
+# a text table in the shared style: every column may hold markdown (code in backticks)
+text_table <- function(df) article_table(df, words = FALSE, md = names(df), full_width = TRUE)
 dict <- variable_dictionary
 na_blank <- function(x) ifelse(is.na(x) | x == "", "", x)
 supply_table <- function(ds) {
   d <- dict[dict$dataset == ds, ]
   coding <- ifelse(d$coding == "", d$format, paste0(d$format, "; ", d$coding))
   src <- ifelse(d$sbs_code == "", d$source, paste0(d$source, " (", d$sbs_code, ")"))
-  knitr::kable(data.frame(
+  text_table(data.frame(
     Variable = paste0("`", d$variable, "`"), Priority = d$priority, Definition = d$definition,
     `Format and coding` = coding, `Source (SBS code)` = na_blank(src), Notes = na_blank(d$notes),
     check.names = FALSE
@@ -27,7 +30,7 @@ use_table <- function(ds) {
   flags <- paste0(ifelse(d$money, "money variable", ""),
                   ifelse(d$money & d$negatives_missing, "; ", ""),
                   ifelse(d$negatives_missing, "negatives set to missing", ""))
-  knitr::kable(data.frame(
+  text_table(data.frame(
     Variable = paste0("`", d$variable, "`"), `The package needs it` = d$package_requirement,
     `What the package does with it` = d$package_use, Cleaning = flags, check.names = FALSE
   ))
