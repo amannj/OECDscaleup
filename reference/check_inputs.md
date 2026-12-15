@@ -85,7 +85,13 @@ Checks:
   TL3 typology of the declared `tl_classification` (and how many are
   found under TL2024 and TL2021), the years of a non-euro country
   against the exchange rates, and which tables are used (the package's,
-  unless files in the input folder or arguments replace them);
+  unless files in the input folder or arguments replace them); ownership
+  over time: whether `independent` and `foreign_owned` (from `uco`) ever
+  change within a firm, and in which years. The breakdowns by ownership
+  at t-3 (`L3independent`, `L3foreign_owned`) need the owner of each
+  year: a value that never changes is probably the owner at the date of
+  the data, copied to every year (a warning), and changes bunched in one
+  year point to a change of coding or source (a warning);
 
 - `plants_RAW` and `trade_RAW`: firms not in `base_financials`; for
   trade, whether exports fit EUR thousand next to turnover (after

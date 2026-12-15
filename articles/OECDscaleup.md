@@ -144,7 +144,11 @@ data). The report holds counts and shares only, so it can be shared.
 ``` r
 
 chk <- check_inputs(cfg, ex$base_financials, ex$plants_raw, ex$trade_raw)
-#> Input check for FR: 0 error(s), 0 warning(s), 25 note(s); 31 check(s) ok.
+#> Input check for FR: 0 error(s), 2 warning(s), 25 note(s); 31 check(s) ok.
+#> 
+#> Warnings:
+#>   base_financials$independent  independent never changes within a firm (2,934 firms with a value in two or more years): probably the owner at the date of the data, copied to every year. The breakdowns by ownership at t-3 (L3independent) then show ownership at that date, not at t-3: a firm bought after it grew counts as part of a group before it grew.
+#>   base_financials$uco          foreign_owned (from uco) never changes within a firm (2,926 firms with a value in two or more years): probably the owner at the date of the data, copied to every year. The breakdowns by ownership at t-3 (L3foreign_owned) then show ownership at that date, not at t-3: a firm bought after it grew counts as foreign-owned before it grew.
 #> 
 #> Notes:
 #>   base_financials$age                      absent (nice-to-have, second order; package: optional).
@@ -174,9 +178,15 @@ chk <- check_inputs(cfg, ex$base_financials, ex$plants_raw, ex$trade_raw)
 #>   plants_RAW$hq                            absent (nice-to-have, second order; package: not used).
 ```
 
-No errors or warnings here. The notes list the optional variables the
-example does not have, and the firms in agriculture and finance, which
-the analysis leaves out.
+No errors here. The two warnings concern ownership: the example draws
+`independent` and `uco` once per firm, so they never change over time,
+as in data that hold only the current owner. The tables that break
+results down by ownership three years earlier then show ownership at the
+date of the data instead (see [Input data: general
+rules](https://amannj.github.io/OECDscaleup/articles/input-data.html#general-rules));
+with real data, ask the data provider for the owner of each year. The
+notes list the optional variables the example does not have, and the
+firms in agriculture and finance, which the analysis leaves out.
 
 ## Step 4: The indicator panel
 
@@ -489,7 +499,9 @@ run_scaler_analysis(cfg)   # step 9
 writes the indicator panel `accounts_indicators_FR.dta` back to
 `input_dir` and the tables `n13_<table>_FR.csv` to `output_dir`;
 [`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md)
-reads the panel and writes `sa_<table>_FR.csv`.
+reads the panel and writes `sa_<table>_FR.csv`. Every column of these
+tables is described in [Output
+tables](https://amannj.github.io/OECDscaleup/articles/output-tables.md).
 
 ## Optional: trade
 

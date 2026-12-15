@@ -72,6 +72,10 @@ Firm-level international trade in goods.
 
 - [`variable_dictionary`](https://amannj.github.io/OECDscaleup/reference/variable_dictionary.md)
   : Variable dictionary of the input data
+- [`output_dictionary`](https://amannj.github.io/OECDscaleup/reference/output_dictionary.md)
+  : Output dictionary: every column of every output table
+- [`output_codes`](https://amannj.github.io/OECDscaleup/reference/output_codes.md)
+  : Output codes: the codes used in the output tables
 - [`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)
   : Simulate example input data
 - [`tl3_typology`](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)

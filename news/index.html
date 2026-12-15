@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-input-data"><li><a class="dropdown-item" href="../articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
     <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/output-tables.html">Output tables</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -46,7 +47,7 @@
 <li>
 <strong>New scaler analysis.</strong> The fastest-growing scalers (<code><a href="../reference/compute_top_scalers.html">compute_top_scalers()</a></code>) and scalers growing into mid-caps (<code><a href="../reference/compute_midcap_transitions.html">compute_midcap_transitions()</a></code>), run from files by <code><a href="../reference/run_scaler_analysis.html">run_scaler_analysis()</a></code>.</li>
 <li>
-<strong>Documentation.</strong> The variable dictionary of the input data as a dataset (<code>variable_dictionary</code>) and two articles on the input variables; <code><a href="../reference/check_inputs.html">check_inputs()</a></code> checks a country’s files before a run; a step-by-step walkthrough of the whole analysis on simulated data (<code><a href="../reference/example_scaleup_data.html">example_scaleup_data()</a></code>).</li>
+<strong>Documentation.</strong> The variable dictionary of the input data as a dataset (<code>variable_dictionary</code>) and two articles on the input variables; <code><a href="../reference/check_inputs.html">check_inputs()</a></code> checks a country’s files before a run, including whether ownership is recorded for each year; a step-by-step walkthrough of the whole analysis on simulated data (<code><a href="../reference/example_scaleup_data.html">example_scaleup_data()</a></code>); an article on the output tables, with every column and code (<code>output_dictionary</code>, <code>output_codes</code>).</li>
 <li>
 <strong>Reference data.</strong> The OECD regional typology of the TL2024 territorial classification (version of 20 November 2026), with TL2021 still available (<code>config_scaleup(tl_classification = "TL2021")</code>), and euro exchange rates for 2008-2025 ship with the package and are used unless files in the input folder replace them. See the versions in <code><a href="../articles/input-data.html">vignette("input-data")</a></code>.</li>
 <li>

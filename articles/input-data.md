@@ -71,6 +71,20 @@ says which tables are used.
     reports how many of the region codes are found in each.
 5.  **`year`** is the calendar year the data refer to, not the year the
     accounts were filed. A firm appears at most once per year.
+6.  **Ownership is recorded for each year.** `independent` and `uco`
+    hold the owner of the firm in that year. Several tables break the
+    results down by ownership three years earlier, at the start of the
+    growth window (for example, the share of scalers that were
+    foreign-owned at t-3). Some data sources only hold the current owner
+    and copy it to every year. Then a firm bought by a foreign group
+    after it grew shows as foreign-owned before it grew, and the
+    breakdown mixes up cause and effect: fast-growing firms are bought,
+    rather than owned firms growing fast.
+    [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
+    reports whether these values ever change within a firm (a warning if
+    they never do) and whether the changes bunch up in one year (a
+    warning: probably a change of coding or source, so the years before
+    and after are not comparable).
 
 ## Priorities
 
@@ -123,8 +137,8 @@ collected for future work and not used yet.
 | `profit_after_tax` | nice-to-have, second order | profit (loss) after tax from continuing operations (before non-controlling interests). Source: income statement. | numeric |  |  |
 | `added_value` | nice-to-have, first order | value of gross output (or sales if gross output is not available) less intermediate inputs | numeric | SBS (250401) |  |
 | `cash_flow` | nice-to-have, second order | cash flows from operating, investing or financing activities. Source: cash flow statement. | numeric |  | See p. 27 of the ERICA methodological note. |
-| `independent` | nice-to-have, first order | affiliation status | numeric; 1 = independent, 0 = affiliate | EuroGroups register | An independent company is not part of a domestic or foreign business group, i.e. its ultimate owner is not another company or a business entity owning several companies. Countries typically follow slightly different approaches in defining this variable. |
-| `uco` | nice-to-have, first order | country in which the ultimate owner of the business group is headquartered (ultimate country of ownership) | string | IFATS | Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS). |
+| `independent` | nice-to-have, first order | affiliation status | numeric; 1 = independent, 0 = affiliate | EuroGroups register | An independent company is not part of a domestic or foreign business group, i.e. its ultimate owner is not another company or a business entity owning several companies. Countries typically follow slightly different approaches in defining this variable. Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time. |
+| `uco` | nice-to-have, first order | country in which the ultimate owner of the business group is headquartered (ultimate country of ownership) | string | IFATS | Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS). Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time. |
 
 ### What the package does with it
 
