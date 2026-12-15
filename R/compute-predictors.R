@@ -247,7 +247,7 @@ compute_predictors <- function(config, accounts_indicators) {
   }
   names(tech_dummy_labels) <- tech_dummy_cols
 
-  years <- c(2014, 2017, 2020)
+  years <- table_years(config, min_year, end_year, "regressions")
   scalers2 <- c("HGE10", "HGT10", "HGET10", "HGE20", "HGT20", "HGET20")
   # L3young/L3small are always created by build_accounts_indicators() for any
   # realistic dataset; intersect() guards only the pathological edge case

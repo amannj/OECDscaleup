@@ -2,8 +2,8 @@
 #'
 #' New analysis, after [run_scaleup_pipeline()] (or [run_trade_pipeline()]):
 #' reads the indicators panel those write to `config$input_dir`, preferring
-#' `trade_accounts_indicators_<country>.dta` (it adds exporter status as a
-#' breakdown) over `accounts_indicators_<country>.dta`, runs
+#' `trade_accounts_indicators_<country>` (it adds exporter status as a
+#' breakdown) over `accounts_indicators_<country>`, `.dta` or `.csv`, runs
 #' [compute_top_scalers()] twice (without and with `joint_growth`) and
 #' [compute_midcap_transitions()], and writes to `config$output_dir`:
 #' * `sa_top_scalers_<country>.csv` (both versions, column `joint_growth`);
@@ -20,13 +20,16 @@
 #' @return Invisibly, a list of the tables written.
 #' @export
 run_scaler_analysis <- function(config) {
-  files <- file.path(config$input_dir, paste0(c("trade_accounts_indicators_", "accounts_indicators_"), config$country, ".dta"))
-  found <- files[file.exists(files)]
-  if (!length(found)) {
+  found <- NULL
+  for (stem in paste0(c("trade_accounts_indicators_", "accounts_indicators_"), config$country)) {
+    found <- find_input(config$input_dir, stem)
+    if (!is.null(found)) break
+  }
+  if (is.null(found)) {
     rlang::abort(sprintf("No indicators panel in %s: run run_scaleup_pipeline() first.", config$input_dir),
                  class = "OECDscaleup_data_error")
   }
-  ai <- from_stata_accounts(haven::read_dta(found[1]))
+  ai <- from_stata_accounts(read_input(found))
 
   top <- dplyr::bind_rows(
     compute_top_scalers(config, ai, joint_growth = FALSE),

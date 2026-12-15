@@ -10,10 +10,13 @@
 #' values, so it can be shared, e.g. with the OECD team.
 #'
 #' With `base_financials = NULL` (the default) the files are read from
-#' `config$input_dir`, as the pipelines read them: `base_financials_<CT>.dta`
-#' and, where they exist, `plants_RAW_<CT>.dta`, `trade_RAW_<CT>.dta`,
-#' `tl3_typology.dta` and `exchange_rates.dta` (only the columns the checks
-#' need). Otherwise the data frames given are checked, as the pure functions
+#' `config$input_dir`, as the pipelines read them: `base_financials_<CT>`
+#' and, where they exist, `plants_RAW_<CT>`, `trade_RAW_<CT>`,
+#' `tl3_typology` and `exchange_rates`, each a `.dta` or a `.csv` file with
+#' its schema (see [write_input_schema()]; only the columns the checks need).
+#' A file in both formats, a CSV file without a schema or with a column not
+#' in it, and values that do not fit their type are errors. Otherwise the
+#' data frames given are checked, as the pure functions
 #' ([build_accounts_indicators()], [build_trade_accounts_indicators()]) take
 #' them.
 #'
@@ -72,30 +75,50 @@ check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trad
   }
 
   from_files <- is.null(base_financials)
+  ref_files <- c(tl3_typology = "tl3_typology", exchange_rates = "exchange_rates")
   if (from_files) {
-    path <- function(f) file.path(config$input_dir, f)
-    files <- c(base_financials = paste0("base_financials_", ct, ".dta"), plants_RAW = paste0("plants_RAW_", ct, ".dta"),
-               trade_RAW = paste0("trade_RAW_", ct, ".dta"))
-    if (!file.exists(path(files[["base_financials"]]))) {
-      add("base_financials", "", "file", "error", sprintf("%s not found in input_dir.", files[["base_financials"]]))
-      return(finish_check(rep, ct))
+    dir <- config$input_dir
+    # find and read one input file; a problem (both formats, no schema, a column not in the schema,
+    # values that do not fit their type) is an error row, not a stop
+    get <- function(dataset, stem, absent, columns = TRUE) {
+      p <- tryCatch(find_input(dir, stem), OECDscaleup_data_error = function(e) e)
+      if (inherits(p, "condition")) {
+        add(dataset, "", "file", "error", one_line(p))
+        return(NULL)
+      }
+      if (is.null(p)) {
+        if (!is.null(absent)) add(dataset, "", "file", if (dataset == "base_financials") "error" else "note", absent)
+        return(NULL)
+      }
+      d <- tryCatch(if (columns) read_check_columns(p, dataset) else read_input(p),
+                    OECDscaleup_data_error = function(e) e)
+      if (inherits(d, "condition")) {
+        add(dataset, "", "file", "error", one_line(d))
+        return(NULL)
+      }
+      if (is_csv(p)) {
+        s <- read_schema(p)
+        extra <- setdiff(s$variable, csv_header(p))
+        if (length(extra)) add(dataset, "", "schema", "note", sprintf("schema rows without a column in %s: %s.", basename(p),
+                                                                      paste(extra, collapse = ", ")))
+      }
+      if (dataset %in% c("base_financials", "plants_RAW", "trade_RAW")) {
+        add(dataset, "", "file", "ok", sprintf("%s read (%s).", basename(p), input_format(p)))
+      }
+      ref_files[[dataset]] <<- basename(p)
+      d
     }
-    base_financials <- read_check_columns(path(files[["base_financials"]]), "base_financials")
-    add("base_financials", "", "file", "ok", sprintf("%s read.", files[["base_financials"]]))
-    if (file.exists(path(files[["plants_RAW"]]))) {
-      plants_raw <- read_check_columns(path(files[["plants_RAW"]]), "plants_RAW")
-    } else {
-      add("plants_RAW", "", "file", "note", sprintf("%s not found: optional, no multiplant indicator.", files[["plants_RAW"]]))
-    }
-    if (file.exists(path(files[["trade_RAW"]]))) {
-      trade_raw <- read_check_columns(path(files[["trade_RAW"]]), "trade_RAW")
-    } else {
-      add("trade_RAW", "", "file", "note", sprintf("%s not found: needed for the trade package only.", files[["trade_RAW"]]))
-    }
-    if (file.exists(path("tl3_typology.dta"))) tl3_typology <- haven::read_dta(path("tl3_typology.dta"))
-    if (file.exists(path("exchange_rates.dta"))) exchange_rates <- haven::read_dta(path("exchange_rates.dta"))
+    base_financials <- get("base_financials", paste0("base_financials_", ct),
+                           sprintf("base_financials_%s.dta or .csv not found in input_dir.", ct))
+    if (is.null(base_financials)) return(finish_check(rep, ct))
+    plants_raw <- get("plants_RAW", paste0("plants_RAW_", ct),
+                      sprintf("plants_RAW_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
+    trade_raw <- get("trade_RAW", paste0("trade_RAW_", ct),
+                     sprintf("trade_RAW_%s.dta or .csv not found: needed for the trade package only.", ct))
+    tl3_typology <- get("tl3_typology", "tl3_typology", NULL, columns = FALSE)
+    exchange_rates <- get("exchange_rates", "exchange_rates", NULL, columns = FALSE)
   }
-  ref_name <- function(x) if (from_files) paste0(x, ".dta in input_dir") else sprintf("the `%s` argument", x)
+  ref_name <- function(x) if (from_files) paste0(ref_files[[x]], " in input_dir") else sprintf("the `%s` argument", x)
   plain <- function(d) {
     d <- as.data.frame(d)
     for (v in names(d)) if (inherits(d[[v]], "haven_labelled")) d[[v]] <- haven::zap_labels(d[[v]])
@@ -151,10 +174,9 @@ print.scaleup_input_check <- function(x, ...) {
 
 # Read only the columns the checks use (the whole file of a large panel need not be in memory).
 read_check_columns <- function(file, dataset) {
-  have <- names(haven::read_dta(file, n_max = 0))
   want <- c(variable_dictionary$variable[variable_dictionary$dataset == dataset],
             if (dataset == "base_financials") "age_cat")
-  haven::read_dta(file, col_select = dplyr::all_of(intersect(have, want)))
+  read_input(file, columns = want)
 }
 
 is_missing_value <- function(x) {

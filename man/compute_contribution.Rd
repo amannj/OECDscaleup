@@ -18,7 +18,7 @@ matching PDF Table 3.5.
 }
 \description{
 For
-5 selected years and 16 firm samples, computes total employment/turnover
+the analysis years (see \code{\link[=table_years]{table_years()}}) and 16 firm samples, computes total employment/turnover
 created vs. destroyed over the prior 3-year window, treating entrants as
 creating their full current value and exits as destroying their full
 3-years-ago value.

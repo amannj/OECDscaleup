@@ -44,10 +44,13 @@ The report holds counts, shares and years only, never firm records or
 values, so it can be shared, e.g. with the OECD team.
 
 With \code{base_financials = NULL} (the default) the files are read from
-\code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CT>.dta}
-and, where they exist, \verb{plants_RAW_<CT>.dta}, \verb{trade_RAW_<CT>.dta},
-\code{tl3_typology.dta} and \code{exchange_rates.dta} (only the columns the checks
-need). Otherwise the data frames given are checked, as the pure functions
+\code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CT>}
+and, where they exist, \verb{plants_RAW_<CT>}, \verb{trade_RAW_<CT>},
+\code{tl3_typology} and \code{exchange_rates}, each a \code{.dta} or a \code{.csv} file with
+its schema (see \code{\link[=write_input_schema]{write_input_schema()}}; only the columns the checks need).
+A file in both formats, a CSV file without a schema or with a column not
+in it, and values that do not fit their type are errors. Otherwise the
+data frames given are checked, as the pure functions
 (\code{\link[=build_accounts_indicators]{build_accounts_indicators()}}, \code{\link[=build_trade_accounts_indicators]{build_trade_accounts_indicators()}}) take
 them.
 

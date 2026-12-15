@@ -126,11 +126,12 @@ TABLES <- list(
   ),
   evolutions_p1 = list(
     file = "n13_evolutions_p1_<CT>.csv", part = "Baseline", fun = "compute_persistence()",
-    cols = c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar", "category", "group", "hg", "N_scalers", "avgN_years_gr",
+    cols = c("year", "LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar", "category", "group", "hg", "N_scalers", "avgN_years_gr",
              "L6employment", "L3employment", "employment", "F3employment", "L6turnover", "L3turnover", "turnover",
              "F3turnover", "dom_<var>"),
     specific = c(list(
-      LEAD = "How the scalers' own variable grew over the three years before their growth window, t-6 to t-3 (see 'Persistence classes'). The scalers are those of one cohort year t (see Get started).",
+      LEAD = "How the scalers' own variable grew over the three years before their growth window, t-6 to t-3 (see 'Persistence classes').",
+      year = "The cohort year t: the scalers of the row are scalers (of definition hg) in t.",
       LEAD_othvar = "The same for the other variable.",
       FOLLOW = "What happened to the own variable over the three years after t, t to t+3 (see 'Persistence classes').",
       FOLLOW_othvar = "The same for the other variable.",
@@ -139,13 +140,14 @@ TABLES <- list(
   ),
   evolutions_p2 = list(
     file = "n13_evolutions_p2_<CT>.csv", part = "Baseline", fun = "compute_persistence()",
-    cols = c("entrant", "incumbent", "exiting", "category", "group", "hg", "N_scalers", "avgN_years_gr",
+    cols = c("year", "entrant", "incumbent", "exiting", "category", "group", "hg", "N_scalers", "avgN_years_gr",
              "L6employment", "L3employment", "employment", "F3employment", "L6turnover", "L3turnover", "turnover",
              "F3turnover", "dom_<var>"),
     specific = c(list(
-      entrant = "1 = the scalers of the row entered the market recently: not in the data at t-6, and an entry year after 2011.",
+      year = "The cohort year t: the scalers of the row are scalers (of definition hg) in t.",
+      entrant = "1 = the scalers of the row entered the market recently: not in the data at t-6, and an entry year after t-6.",
       incumbent = "1 = the scalers of the row are in the data at t-6 and at t+3.",
-      exiting = "1 = the scalers of the row are not in the data at t+3 and left it before 2020.",
+      exiting = "1 = the scalers of the row are not in the data at t+3 (they left it before t+3).",
       avgN_years_gr = "Mean over the scalers of the number of years in the data in which their own variable grew by more than 10 % on the year before."
     ), persistence_levels(c("L6", "L3", "", "F3")))
   ),
@@ -439,7 +441,7 @@ classes <- rbind(
   code("persistence class", "Partial reversal", "Fell by more than 10 % over t to t+3, but stayed above its level at t-3.", "transitions, evolutions"),
   code("persistence class", "Full reversal", "Fell back to or below its level at t-3, the start of the growth window.", "transitions, evolutions"),
   code("persistence class", "Shrinking", "Fell by more than 10 % over the three years (the other variable, and LEAD).", "transitions, evolutions"),
-  code("persistence class", "Entry", "Before: the firm was born after 2011, so it has no earlier growth (LEAD).", "evolutions"),
+  code("persistence class", "Entry", "Before: the firm was born after t-6, so it has no growth over t-6 to t-3 (LEAD).", "evolutions"),
   code("persistence class", "Missing info", "Growth over the three years unknown, e.g. the firm left the data or a value is missing.", "transitions, evolutions"),
   code("persistence class", "Acquisition", "The firm exited by acquisition in t to t+2 (needs exit_acq).", "transitions, evolutions"),
   code("persistence class", "Aggregated", "Rows of evolutions_p1 with 5 scalers or fewer are merged into one row per group, with every class 'Aggregated'.", "evolutions")

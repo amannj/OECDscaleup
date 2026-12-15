@@ -2,7 +2,7 @@
 # pins the corrected behaviour; the bug ids (S1-S17) refer to NEWS.md
 # "Known issues inherited from the Stata code".
 
-cfg_fr <- function() config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
+cfg_fr <- function(...) config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), ...)
 
 # a panel whose firms cover the given 2-digit sectors (one firm per sector)
 bf_sectors <- function(s2) {
@@ -111,14 +111,18 @@ test_that("S8: with both age_cat and birth_year, birth_year drives age and entry
 })
 
 test_that("S5: contribution years need their t-3 inside the panel", {
+  # the original years (2014, 2017, 2019-2021) are kept only where t-3 is in the panel
+  orig <- cfg_fr(analysis_years = "original")
   bf <- make_base_financials()
   bf$birth_year <- 2000
   ai <- build_accounts_indicators(cfg_fr(), bf[bf$year >= 2012, ]) # panel 2012-2018
-  co <- compute_contribution(cfg_fr(), ai)
+  co <- compute_contribution(orig, ai)
   expect_false(2014 %in% co$contribution_p1$year) # t-3 = 2011 is outside the panel
   expect_true(all(co$contribution_p1$year %in% 2017))
   ai_full <- build_accounts_indicators(cfg_fr(), bf) # panel 2010-2018: 2014 and 2017
-  expect_setequal(unique(compute_contribution(cfg_fr(), ai_full)$contribution_p1$year), c(2014, 2017))
+  expect_setequal(unique(compute_contribution(orig, ai_full)$contribution_p1$year), c(2014, 2017))
+  # by default, every year with t-3 in the panel
+  expect_setequal(unique(compute_contribution(cfg_fr(), ai)$contribution_p1$year), 2015:2018)
 })
 
 test_that("S9: fractional FTE below 10 (or below 1) at t-3 is micro, in scalers and comparison pool alike", {
@@ -149,7 +153,7 @@ test_that("S14: with no regression year in the panel, desc_predictors is still p
   bf <- make_base_financials_wide()
   bf <- bf[bf$year >= 2015 & bf$year <= 2019, ] # regressions need 2014/2017/2020 after the t-3 cut
   ai <- build_accounts_indicators(cfg_fr(), bf)
-  pr <- compute_predictors(cfg_fr(), ai)
+  pr <- compute_predictors(cfg_fr(analysis_years = "original"), ai)
   expect_gt(nrow(pr$desc_predictors), 0)
   expect_true(is.null(pr$regs_predictors) || nrow(pr$regs_predictors) == 0)
 })

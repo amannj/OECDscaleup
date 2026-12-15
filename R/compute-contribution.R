@@ -43,7 +43,7 @@ contribution_dominance <- function(data, sample, group, config) {
 #' Job/turnover creation-destruction accounting by firm sample
 #'
 #' For
-#' 5 selected years and 16 firm samples, computes total employment/turnover
+#' the analysis years (see [table_years()]) and 16 firm samples, computes total employment/turnover
 #' created vs. destroyed over the prior 3-year window, treating entrants as
 #' creating their full current value and exits as destroying their full
 #' 3-years-ago value.
@@ -60,10 +60,7 @@ compute_contribution <- function(config, accounts_indicators) {
   # Fix S5: Stata computed the first and last year but never used them, so a
   # panel starting after 2011 got a 2014 window without t-3 data (every firm
   # then counts as an entrant). Keep only analysis years with t-3 in the panel.
-  first_year <- min(data$year, na.rm = TRUE)
-  last_year <- max(data$year, na.rm = TRUE)
-  analysis_years <- c(2014, 2017, 2019, 2020, 2021)
-  analysis_years <- analysis_years[analysis_years - 3 >= first_year & analysis_years <= last_year]
+  analysis_years <- table_years(config, min(data$year, na.rm = TRUE), max(data$year, na.rm = TRUE), "contribution")
 
   # Only the columns used below: the balanced panel has (firms x years) rows,
   # so carrying all of accounts_indicators through it costs many GB.

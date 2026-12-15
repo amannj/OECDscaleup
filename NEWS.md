@@ -22,6 +22,15 @@ The development version, on the default branch `ScalerAnalysis`.
   (`config_scaleup(tl_classification = "TL2021")`), and euro exchange rates
   for 2008-2025 ship with the package and are used unless files in the input
   folder replace them. See the versions in `vignette("input-data")`.
+- **Analysis years follow the data.** Transitions, evolutions, contribution
+  and the predictor regressions cover every year the data allow, instead of
+  the years fixed in the original design; `config_scaleup(analysis_years =
+  "original")` keeps those years (`table_years()` lists them). The
+  evolution tables get a `year` column, the cohort.
+- **Input files in .dta or .csv.** Each input file may be a Stata `.dta`
+  file or a CSV file with a schema of its column types
+  (`write_input_schema()` drafts it); the indicator panel is written in the
+  format of the inputs.
 - **Performance.** A panel of 8 million firm-years runs in about 15 minutes
   with under 20 GB of memory.
 - `config_scaleup()` now requires `nace_revision`, the NACE revision of the

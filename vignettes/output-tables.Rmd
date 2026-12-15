@@ -70,7 +70,17 @@ The input data are described in `vignette("input-data")` and
   the current owner, they show ownership at the date of the data instead;
   `check_inputs()` says which applies (see
   [Input data: general rules](input-data.html#general-rules)).
-* **Years.** Which years each table covers is explained in Get started.
+* **Years.** Most tables cover every year from the fourth year of the data
+  on (a scaler needs the three years t-3 to t). Four tables cover the years
+  set by `config_scaleup(analysis_years = )`. By default, every year the
+  data allow: transitions the cohorts t with data from t-3 to t+3,
+  evolutions those with data from t-6 to t+3, contribution and the
+  predictor regressions every t with data at t-3 and t. With
+  `analysis_years = "original"`, the years of the original design:
+  transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
+  2019-2021, regressions 2014, 2017 and 2020 (see `?table_years`). Years
+  such as 2020 and 2021 (COVID-19) are in the tables like any other: how to
+  treat them is left to the analysis.
 
 ## Overview
 

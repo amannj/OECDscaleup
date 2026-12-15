@@ -7,7 +7,7 @@ test_that("compute_contribution runs end-to-end with the expected shape", {
   expect_false(is.null(out$contribution_p2))
   expect_true(all(c("year", "category", "group", "sample", "type", "variable", "N_firms", "S3sum", "L3sum") %in% names(out$contribution_p1)))
   expect_true(all(c("year", "category", "group", "sample", "variable", "N_firms", "L3sum") %in% names(out$contribution_p2)))
-  expect_true(all(out$contribution_p1$year %in% c(2014, 2017, 2019, 2020, 2021)))
+  expect_true(all(out$contribution_p1$year %in% table_years(cfg, 2010, 2018, "contribution"))) # 2013-2018
 })
 
 test_that("an entrant's full current value is attributed as job creation", {

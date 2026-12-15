@@ -44,7 +44,9 @@ reference:
 - title: Configuration and input checks
   contents:
   - config_scaleup
+  - table_years
   - check_inputs
+  - write_input_schema
   - country_patches
 - title: Scale-up pipeline
   desc: The baseline indicators, from files or step by step.

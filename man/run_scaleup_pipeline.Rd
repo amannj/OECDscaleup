@@ -19,9 +19,8 @@ inputs from \code{config$input_dir}, runs \code{\link[=build_accounts_indicators
 by the four independent downstream stages (\code{\link[=compute_characteristics]{compute_characteristics()}},
 \code{\link[=compute_persistence]{compute_persistence()}}, \code{\link[=compute_contribution]{compute_contribution()}}, \code{\link[=compute_predictors]{compute_predictors()}}),
 and writes every output CSV to \code{config$output_dir} plus the intermediate
-\verb{accounts_indicators_<country>.dta} back to \code{config$input_dir} (as the
-source PDF documents it - used for the manual confidentiality-check
-worked example).
+panel \verb{accounts_indicators_<country>} back to \code{config$input_dir}, in the
+format of \code{base_financials} (\code{.dta}, or \code{.csv} with its schema).
 }
 \details{
 This is the only function in the package that performs file I/O; every
@@ -32,5 +31,9 @@ R.
 
 The regional typology and the exchange rates are the package's
 \link{tl3_typology} (for \code{config$tl_classification}) and \link{exchange_rates},
-unless \code{tl3_typology.dta} or \code{exchange_rates.dta} is in \code{config$input_dir}.
+unless a \code{tl3_typology} or \code{exchange_rates} file is in \code{config$input_dir}.
+
+Each input may be a Stata \code{.dta} file or a \code{.csv} file with a schema of
+its column types (see \code{\link[=write_input_schema]{write_input_schema()}}); a file in both formats
+stops the run.
 }

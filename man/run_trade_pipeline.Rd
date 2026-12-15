@@ -13,12 +13,13 @@ run_trade_pipeline(config)
 Invisibly, a list with the \code{p1} and \code{p2} tables.
 }
 \description{
-Reads \verb{base_financials_<country>.dta},
-\verb{trade_RAW_<country>.dta} and (if present) \verb{plants_RAW_<country>.dta},
-\code{exchange_rates.dta} and \code{tl3_typology.dta} (else the package's
+Reads \verb{base_financials_<country>},
+\verb{trade_RAW_<country>} and (if present) \verb{plants_RAW_<country>},
+\code{exchange_rates} and \code{tl3_typology} (\code{.dta}, or \code{.csv} with a schema; else the package's
 \link{exchange_rates} and \link{tl3_typology}) from \code{config$input_dir}; runs
 \code{\link[=build_trade_accounts_indicators]{build_trade_accounts_indicators()}} and \code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}};
-writes \verb{trade_accounts_indicators_<country>.dta} to \code{config$input_dir} and
+writes \verb{trade_accounts_indicators_<country>} (in the format of
+\code{base_financials}) to \code{config$input_dir} and
 \verb{n16_trade_characteristics_p1_<country>.csv} / \code{..._p2_...} to
 \code{config$output_dir}. The second package (\code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}}) is not
 needed first: the trade package builds its own panel.

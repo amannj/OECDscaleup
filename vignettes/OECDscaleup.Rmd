@@ -114,6 +114,10 @@ cfg <- config_scaleup(
 * `tl_classification` declares the OECD territorial classification of the
   region codes: `"TL2024"` (the default; NUTS 2024 for EU countries) or
   `"TL2021"` (NUTS 2021).
+* `analysis_years` sets the years of the tables that cover selected years
+  (transitions, evolutions, contribution, the predictor regressions): by
+  default every year the data allow; `"original"` gives the years of the
+  original design (see `?table_years`).
 
 The package ships its reference data: the OECD regional typology used for
 the urban/rural breakdown and the euro exchange rates of the non-euro
@@ -202,11 +206,15 @@ so that no single firm's value is published.
 
 `compute_persistence()` follows scalers over time:
 
-* **transitions**: firms that scaled in 2014-2016, classified by what
-  happened in the three years after (`FOLLOW`: high growth again, growing,
-  stable, partial or full reversal, acquisition, missing information);
-* **evolutions**: firms that scaled in 2017, classified by the three years
-  before (`LEAD`) and after.
+* **transitions**: the firms that scaled for the first time in a year t,
+  classified by what happened in the three years after (`FOLLOW`: high
+  growth again, growing, stable, partial or full reversal, acquisition,
+  missing information). Every year t with data from t-3 to t+3: here
+  2013-2019;
+* **evolutions**: the firms that were scalers in a year t, classified by
+  the three years before their growth window (`LEAD`, t-6 to t-3) and the
+  three years after. Every year t with data from t-6 to t+3: here
+  2016-2019.
 
 ```{r}
 pe <- compute_persistence(cfg, ai)
@@ -224,7 +232,8 @@ for employment scalers).
 
 `compute_contribution()` splits the change in employment and turnover from
 t-3 to t into creation (firms that grew) and destruction (firms that
-shrank), by group of firms, for the years 2014, 2017 and 2019-2021.
+shrank), by group of firms, for every year t with data at t-3 (here
+2013-2022).
 
 ```{r}
 co <- compute_contribution(cfg, ai)
@@ -240,7 +249,7 @@ knitr::kable(jobs[jobs$sample %in% c("ALL", "HGE20", "nonHGE20", "entrants"), ])
 `compute_predictors()` classifies scalers by their position at t-3 among
 the firms of their sector and year (top quartile of productivity, capital
 intensity or wages, ...) and estimates linear probability models of scaling
-on these predictors. It needs `added_value`, `tangible_fixed_assets` and
+on these predictors, one set per year t (every year with data at t-3). It needs `added_value`, `tangible_fixed_assets` and
 `labour_costs`.
 
 ```{r}
@@ -248,8 +257,8 @@ pr <- compute_predictors(cfg, ai)
 names(pr)
 table(pr$desc_predictors$type[pr$desc_predictors$category == "ALL"])
 reg <- pr$regs_predictors
-knitr::kable(reg[reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
-                 c("model", "controls", "indepvar", "b", "se", "obs")], digits = 3)
+knitr::kable(reg[reg$year == 2017 & reg$sample == "ALL" & reg$depvar == "HGE20" & grepl("^L3q4", reg$indepvar),
+                 c("year", "model", "controls", "indepvar", "b", "se", "obs")], digits = 3)
 ```
 
 The `L3q4_*` terms are dummies for the top quartile at t-3; `desc_predictors`
@@ -338,9 +347,12 @@ institute; the package reports the statistics needed for it.
 
 ## Step 11: Running everything from files
 
-In production, the input files are `.dta` files in `input_dir`, named as
-in `vignette("input-data")`. The regional typology and the exchange rates
-come from the package. With the example data:
+In production, the input files are in `input_dir`, named as in
+`vignette("input-data")`: Stata `.dta` files, or CSV files, each with a
+schema of its column types that `write_input_schema(cfg)` drafts (see
+[Input data: CSV files](input-data.html#csv-files)). The regional typology
+and the exchange rates come from the package. With the example data, as
+`.dta` files:
 
 ```{r, eval = FALSE}
 dir <- "path/to/input"
@@ -355,7 +367,8 @@ run_scaler_analysis(cfg)   # step 9
 ```
 
 `run_scaleup_pipeline()` writes the indicator panel
-`accounts_indicators_FR.dta` back to `input_dir` and the tables
+`accounts_indicators_FR.dta` back to `input_dir` (`.csv` when the inputs
+are CSV files) and the tables
 `n13_<table>_FR.csv` to `output_dir`; `run_scaler_analysis()` reads the
 panel and writes `sa_<table>_FR.csv`. Every column of these tables is
 described in [Output tables](output-tables.html).

@@ -6,9 +6,10 @@
 #' @param country 2-letter ISO country code (e.g. `"FR"`). Drives output file
 #'   naming and several country-specific data patches inside
 #'   [build_accounts_indicators()] (see `country_patches`).
-#' @param input_dir Folder holding `base_financials_<country>.dta` (and
-#'   `plants_RAW_<country>.dta` if available). A `tl3_typology.dta` or
-#'   `exchange_rates.dta` there replaces the package's [tl3_typology] or
+#' @param input_dir Folder holding `base_financials_<country>` (and
+#'   `plants_RAW_<country>` if available), as `.dta` files or `.csv` files
+#'   with a schema ([write_input_schema()]). A `tl3_typology` or
+#'   `exchange_rates` file there replaces the package's [tl3_typology] or
 #'   [exchange_rates]. Must already exist.
 #' @param output_dir Folder the final CSV outputs and logs are written to.
 #'   Must already exist.
@@ -37,13 +38,20 @@
 #'   `country_patches$rescale_to_thousands`, EUR thousand otherwise. The build
 #'   stops when turnover per employee does not fit EUR thousand after this step.
 #' @param trade_value_unit Trade package only: the unit of `trade_value` in
-#'   `trade_RAW_<country>.dta`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
+#'   `trade_RAW_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
 #'   `NULL` (the default) follows the trade package: EUR for PT and HU, EUR
 #'   thousand otherwise (`country_patches$trade_values_in_eur`).
 #' @param tl_classification The OECD territorial classification of the region
 #'   codes (`region_2d`, `region_3d`): `"TL2024"` (the default; NUTS 2024 for
 #'   EU countries) or `"TL2021"` (NUTS 2021). It selects the regional typology
 #'   of [tl3_typology]; see `vignette("input-data")`.
+#' @param analysis_years The years of the tables that cover selected years
+#'   only (transitions, evolutions, contribution, the predictor
+#'   regressions). `"all"` (the default): every year the data allow, see
+#'   [table_years()]. `"original"`: the years of the original design
+#'   (transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
+#'   2019-2021, regressions 2014, 2017 and 2020), within the data. Or a
+#'   vector of years, each used where the data allow it.
 #'
 #' @return An object of class `scaleup_config`.
 #' @export
@@ -68,7 +76,8 @@ config_scaleup <- function(country,
                             dom_num = 2,
                             financials_unit = NULL,
                             trade_value_unit = NULL,
-                            tl_classification = "TL2024") {
+                            tl_classification = "TL2024",
+                            analysis_years = "all") {
   if (!is.character(country) || length(country) != 1 || nchar(country) != 2) {
     rlang::abort(
       "`country` must be a single 2-letter ISO country code (e.g. \"FR\").",
@@ -137,6 +146,14 @@ config_scaleup <- function(country,
       !tl_classification %in% c("TL2024", "TL2021")) {
     rlang::abort("`tl_classification` must be \"TL2024\" or \"TL2021\".", class = "OECDscaleup_config_error")
   }
+  if (is.numeric(analysis_years)) {
+    if (!length(analysis_years) || anyNA(analysis_years) || any(analysis_years != round(analysis_years))) {
+      rlang::abort("`analysis_years` must be \"all\", \"original\" or a vector of years.", class = "OECDscaleup_config_error")
+    }
+    analysis_years <- sort(unique(as.integer(analysis_years)))
+  } else if (!is.character(analysis_years) || length(analysis_years) != 1 || !analysis_years %in% c("all", "original")) {
+    rlang::abort("`analysis_years` must be \"all\", \"original\" or a vector of years.", class = "OECDscaleup_config_error")
+  }
 
   structure(
     list(
@@ -151,7 +168,8 @@ config_scaleup <- function(country,
       financials_unit = financials_unit,
       financials_unit_default = financials_unit_default,
       trade_value_unit = trade_value_unit,
-      tl_classification = tl_classification
+      tl_classification = tl_classification,
+      analysis_years = analysis_years
     ),
     class = "scaleup_config"
   )
@@ -167,6 +185,7 @@ print.scaleup_config <- function(x, ...) {
     sprintf("Rev. 2, Rev. 2.1 from %d", x$nace_rev21_from), "\n")
   cat("  financials: ", x$financials_unit, "\n")
   if (!is.null(x$tl_classification)) cat("  regions:    ", x$tl_classification, "\n")
+  if (!is.null(x$analysis_years)) cat("  years:      ", paste(x$analysis_years, collapse = ", "), "\n")
   cat("  dominance:  ", x$dominance, "\n")
   if (x$dominance) {
     cat("  dom_vars:   ", paste(x$dom_vars, collapse = ", "), "\n")
@@ -190,4 +209,54 @@ print.scaleup_config <- function(x, ...) {
 #' @export
 has_column <- function(data, var) {
   var %in% names(data) && sum(!is.na(data[[var]])) > 0
+}
+
+#' The years each table covers
+#'
+#' Most tables cover every year of the data from the fourth on (a scaler is
+#' defined over the three years t-3 to t). Four tables cover selected years,
+#' set by `config_scaleup(analysis_years = )`:
+#'
+#' | Table | Year t | Data needed |
+#' |---|---|---|
+#' | transitions | the cohort of scalers followed | t-3 to t+3 |
+#' | evolutions (p1, p2) | the cohort of scalers followed | t-6 to t+3 |
+#' | contribution (p1, p2) | the end of the window t-3 to t | t-3 and t |
+#' | regs_predictors | the year of the dependent variable | t-3 and t |
+#'
+#' With `analysis_years = "all"` (the default) every year t whose data are in
+#' the panel; with a vector of years, those of them; with `"original"` the
+#' years of the original design: transitions 2014-2016 (if the panel starts by
+#' 2013 and ends in 2017 or later and spans 6 years), evolutions 2017 (if the
+#' panel ends in 2020 or later and spans 9 years), contribution 2014, 2017,
+#' 2019, 2020 and 2021 (those with t-3 and t in the panel), regressions 2014,
+#' 2017 and 2020.
+#'
+#' @param config A `scaleup_config` from [config_scaleup()].
+#' @param first_year,last_year The first and last year of the panel.
+#' @param table `"transitions"`, `"evolutions"`, `"contribution"` or
+#'   `"regressions"`.
+#' @return An integer vector of years (empty if none).
+#' @examples
+#' cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+#'                       nace_revision = "2")
+#' table_years(cfg, 2010, 2022, "transitions")
+#' table_years(cfg, 2010, 2022, "evolutions")
+#' @export
+table_years <- function(config, first_year, last_year,
+                        table = c("transitions", "evolutions", "contribution", "regressions")) {
+  table <- match.arg(table)
+  span <- function(a, b) if (a <= b) seq.int(a, b) else integer()
+  ay <- if (is.null(config$analysis_years)) "all" else config$analysis_years
+  if (identical(ay, "original")) {
+    return(switch(table,
+      transitions = if (last_year - first_year >= 6 && first_year <= 2013 && last_year >= 2017) 2014:2016 else integer(),
+      evolutions = if (last_year - first_year >= 9 && last_year >= 2020) 2017L else integer(),
+      contribution = intersect(c(2014L, 2017L, 2019L, 2020L, 2021L), span(first_year + 3, last_year)),
+      regressions = c(2014L, 2017L, 2020L)
+    ))
+  }
+  need <- switch(table, transitions = c(3, 3), evolutions = c(6, 3), contribution = c(3, 0), regressions = c(3, 0))
+  feasible <- span(as.integer(first_year + need[1]), as.integer(last_year - need[2]))
+  if (identical(ay, "all")) feasible else intersect(as.integer(ay), feasible)
 }

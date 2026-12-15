@@ -1,5 +1,6 @@
 test_that("a panel too short for either gate produces neither transitions nor evolutions", {
-  cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
+  cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+                        analysis_years = "original") # the gates of the original years
   # make_base_financials() spans 2010-2018 (9 years): long enough for the
   # transitions gate but not the evolutions gate (needs finyear >= 2020) --
   # and neither of its firms scales within the 2014-2016 transitions window.
@@ -22,7 +23,8 @@ test_that("compute_persistence produces transitions and evolutions on a long-eno
 })
 
 test_that("transitions output has the expected columns and only covers the 2014-2016 cohort", {
-  cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
+  cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+                        analysis_years = "original")
   ai <- build_accounts_indicators(cfg, make_base_financials_long())
   tr <- compute_persistence(cfg, ai)$transitions
 

@@ -15,8 +15,8 @@ Invisibly, a list of the tables written.
 \description{
 New analysis, after \code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}} (or \code{\link[=run_trade_pipeline]{run_trade_pipeline()}}):
 reads the indicators panel those write to \code{config$input_dir}, preferring
-\verb{trade_accounts_indicators_<country>.dta} (it adds exporter status as a
-breakdown) over \verb{accounts_indicators_<country>.dta}, runs
+\verb{trade_accounts_indicators_<country>} (it adds exporter status as a
+breakdown) over \verb{accounts_indicators_<country>}, \code{.dta} or \code{.csv}, runs
 \code{\link[=compute_top_scalers]{compute_top_scalers()}} twice (without and with \code{joint_growth}) and
 \code{\link[=compute_midcap_transitions]{compute_midcap_transitions()}}, and writes to \code{config$output_dir}:
 \itemize{

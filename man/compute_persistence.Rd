@@ -21,9 +21,11 @@ CSVs).
 }
 \description{
 Computes
-two related classification schemes: \strong{transitions} (2014-2016 scaler
-cohorts, follow-up only) and \strong{evolutions} (2017 cohort, both lead-up and
-follow-up, further split by entrant/incumbent/exiting status). Iterates
+two related classification schemes: \strong{transitions} (scaler cohorts
+followed for three years) and \strong{evolutions} (scaler cohorts followed from
+six years before to three years after, further split by
+entrant/incumbent/exiting status). The cohorts are set by
+\code{config_scaleup(analysis_years = )}, see \code{\link[=table_years]{table_years()}}. Iterates
 over 8 \verb{(hgstub, def)} HGF-definition combinations, each starting fresh
 from \code{accounts_indicators} — nothing computed for one combination carries
 into the next.

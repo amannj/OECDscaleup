@@ -63,16 +63,17 @@ classify_other_var <- function(f_othhg, f_othgrvar3y) {
   x
 }
 
-#' 6-tier LEAD/LEAD_othvar classification (birth_year-based "Entry" tier, used pre-scaling only)
+#' 6-tier LEAD/LEAD_othvar classification (birth_year-based "Entry" tier, used pre-scaling only):
+#' "Entry" for firms born after `born_after` = t-6, the start of the lead window
 #' @keywords internal
-classify_pre_scaling_var <- function(l_hg, l_grvar3y, birth_year) {
+classify_pre_scaling_var <- function(l_hg, l_grvar3y, birth_year, born_after = 2011) {
   x <- rep(NA_real_, length(l_hg))
   x <- stata_replace(x, stata_num(l_hg) == 1, 6)
   x <- stata_replace(x, !is.na(l_grvar3y) & l_grvar3y > 0.10 & stata_num(l_hg) == 0, 5)
   x <- stata_replace(x, stata_num(l_grvar3y) >= -0.10 & stata_num(l_grvar3y) <= 0.10, 4)
   x <- stata_replace(x, stata_num(l_grvar3y) < -0.10, 3)
-  x <- stata_replace(x, !is.na(birth_year) & birth_year > 2011, 2)
-  x <- stata_replace(x, is.na(l_grvar3y) & stata_num(birth_year) <= 2011, 1)
+  x <- stata_replace(x, !is.na(birth_year) & birth_year > born_after, 2)
+  x <- stata_replace(x, is.na(l_grvar3y) & stata_num(birth_year) <= born_after, 1)
   x
 }
 
@@ -129,9 +130,11 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
 #' Growth trajectories before/after a scaling event ("transitions" and "evolutions")
 #'
 #' Computes
-#' two related classification schemes: **transitions** (2014-2016 scaler
-#' cohorts, follow-up only) and **evolutions** (2017 cohort, both lead-up and
-#' follow-up, further split by entrant/incumbent/exiting status). Iterates
+#' two related classification schemes: **transitions** (scaler cohorts
+#' followed for three years) and **evolutions** (scaler cohorts followed from
+#' six years before to three years after, further split by
+#' entrant/incumbent/exiting status). The cohorts are set by
+#' `config_scaleup(analysis_years = )`, see [table_years()]. Iterates
 #' over 8 `(hgstub, def)` HGF-definition combinations, each starting fresh
 #' from `accounts_indicators` — nothing computed for one combination carries
 #' into the next.
@@ -167,9 +170,8 @@ compute_transitions <- function(config, accounts_indicators) {
     spec <- persistence_hg_spec(combo$hgstub, combo$def)
     data <- persistence_columns(accounts_indicators, spec, config) # fresh, unmodified copy every iteration
 
-    finyear <- max(data$year)
-    inityear <- min(data$year)
-    if (!(finyear - inityear >= 6 && inityear <= 2013 && finyear >= 2017)) next
+    cohorts <- table_years(config, min(data$year), max(data$year), "transitions")
+    if (!length(cohorts)) next
 
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg)) {
       data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year)) # gen (float)
@@ -186,7 +188,7 @@ compute_transitions <- function(config, accounts_indicators) {
 
     data$ALL <- 1L
     keep <- first_occurrence_flag(data$idf, data$year, data[[spec$hg]]) == 1 &
-      data$year >= 2014 & data$year <= 2016 &
+      data$year %in% cohorts &
       !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # fix S9
     data <- data[keep, ]
     if (nrow(data) == 0) next
@@ -285,16 +287,50 @@ compute_evolutions <- function(config, accounts_indicators) {
 
   for (combo in persistence_hg_combinations()) {
     spec <- persistence_hg_spec(combo$hgstub, combo$def)
-    data <- persistence_columns(accounts_indicators, spec, config) # fresh, unmodified copy every iteration
+    panel <- persistence_columns(accounts_indicators, spec, config) # fresh, unmodified copy every iteration
+    for (t in table_years(config, min(panel$year), max(panel$year), "evolutions")) {
+      cells <- evolution_cohort(panel, spec, t, groups, config)
+      acc_p1 <- c(acc_p1, cells$p1)
+      acc_p2 <- c(acc_p2, cells$p2)
+    }
+  }
 
-    finyear <- max(data$year)
-    inityear <- min(data$year)
-    if (!(finyear - inityear >= 9 && finyear >= 2020)) next
+  finalize <- function(accumulator, id_cols) {
+    if (length(accumulator) == 0) {
+      return(NULL)
+    }
+    out <- dplyr::bind_rows(accumulator)
+    names(out)[names(out) == "group_label"] <- "group"
+    names(out)[names(out) == "nb_years_grow"] <- "avgN_years_gr"
+    if ("LEAD" %in% names(out)) {
+      out$LEAD <- export_label(out$LEAD, output_labels$lead_evolutions)
+      out$LEAD_othvar <- export_label(out$LEAD_othvar, output_labels$lead_evolutions)
+      out$FOLLOW <- export_label(out$FOLLOW, output_labels$follow_evolutions)
+      out$FOLLOW_othvar <- export_label(out$FOLLOW_othvar, output_labels$follow_oth_evolutions)
+    }
+    front <- c("category", "group", "hg", "N_scalers", "avgN_years_gr")
+    rest <- setdiff(names(out), c(front, id_cols, "year"))
+    out[c("year", id_cols, front, rest)]
+  }
 
-    keep_tmp <- as.integer(stata_num(data[[spec$hg]]) == 1 & data$year == 2017)
+  list(
+    evolutions_p1 = finalize(acc_p1, c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar")),
+    evolutions_p2 = finalize(acc_p2, c("entrant", "incumbent", "exiting"))
+  )
+}
+
+#' The evolution cells of one cohort: the scalers of year t, followed from t-6 to t+3
+#'
+#' The original design has one cohort, t = 2017 (so t-6 = 2011, t+3 = 2020).
+#' @keywords internal
+evolution_cohort <- function(data, spec, t, groups, config) {
+  acc_p1 <- list()
+  acc_p2 <- list()
+  {
+    keep_tmp <- as.integer(stata_num(data[[spec$hg]]) == 1 & data$year == t)
     keep <- group_fill(keep_tmp, data$idf, "max")
     data <- data[keep == 1, ]
-    if (nrow(data) == 0) next
+    if (nrow(data) == 0) return(list())
 
     # every copy is a float `gen` in Stata
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg, spec$grvar3y, spec$othgrvar3y)) {
@@ -318,17 +354,17 @@ compute_evolutions <- function(config, accounts_indicators) {
     l6idf <- panel_lag(data$idf, 6, data$idf, data$year)
     f3idf <- panel_lead(data$idf, 3, data$idf, data$year)
     data$incumbent <- as.integer(!is.na(l6idf) & !is.na(f3idf))
-    data$entrant <- as.integer(is.na(l6idf) & !is.na(data$entry_year) & data$entry_year > 2011)
-    data$exiting <- as.integer(is.na(f3idf) & stata_num(data$exit_year) < 2020)
+    data$entrant <- as.integer(is.na(l6idf) & !is.na(data$entry_year) & data$entry_year > t - 6)
+    data$exiting <- as.integer(is.na(f3idf) & stata_num(data$exit_year) < t + 3)
 
     f3_exit_acq <- persistence_exit_acq_f3(data)
 
     pos_grvar1y <- as.integer(!is.na(data[[spec$grvar1y]]) & data[[spec$grvar1y]] > 0.10)
     data$nb_years_grow <- group_fill(pos_grvar1y, data$idf, "sum")
 
-    keep2 <- data$year == 2017 & !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # fix S9
+    keep2 <- data$year == t & !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # fix S9
     data <- data[keep2, ]
-    if (nrow(data) == 0) next
+    if (nrow(data) == 0) return(list())
     if (!is.null(f3_exit_acq)) f3_exit_acq <- f3_exit_acq[keep2]
 
     f3lab <- data[[paste0("F3", spec$lab)]]
@@ -336,9 +372,10 @@ compute_evolutions <- function(config, accounts_indicators) {
     f3rev <- as.integer(f3lab <= l3lab)
     f3rev[is.na(f3lab) | is.na(l3lab)] <- NA
 
-    data$LEAD <- classify_pre_scaling_var(data[[paste0("L3", spec$hg)]], data[[paste0("L3", spec$grvar3y)]], data$birth_year)
+    data$LEAD <- classify_pre_scaling_var(data[[paste0("L3", spec$hg)]], data[[paste0("L3", spec$grvar3y)]], data$birth_year,
+                                          born_after = t - 6)
     data$LEAD_othvar <- classify_pre_scaling_var(
-      data[[paste0("L3", spec$othhg)]], data[[paste0("L3", spec$othgrvar3y)]], data$birth_year
+      data[[paste0("L3", spec$othhg)]], data[[paste0("L3", spec$othgrvar3y)]], data$birth_year, born_after = t - 6
     )
     data$FOLLOW <- classify_scaling_var(data[[paste0("F3", spec$hg)]], data[[paste0("F3", spec$grvar3y)]], f3rev)
     if (!is.null(f3_exit_acq)) {
@@ -356,36 +393,16 @@ compute_evolutions <- function(config, accounts_indicators) {
       )
       if (!is.null(p1)) {
         p1$hg <- spec$hg
+        p1$year <- t
         acc_p1[[length(acc_p1) + 1]] <- p1
       }
       p2 <- collapse_evolution_cell(data, c("entrant", "incumbent", "exiting", group), spec$hg, config, suppress = FALSE)
       if (!is.null(p2)) {
         p2$hg <- spec$hg
+        p2$year <- t
         acc_p2[[length(acc_p2) + 1]] <- p2
       }
     }
   }
-
-  finalize <- function(accumulator, id_cols) {
-    if (length(accumulator) == 0) {
-      return(NULL)
-    }
-    out <- dplyr::bind_rows(accumulator)
-    names(out)[names(out) == "group_label"] <- "group"
-    names(out)[names(out) == "nb_years_grow"] <- "avgN_years_gr"
-    if ("LEAD" %in% names(out)) {
-      out$LEAD <- export_label(out$LEAD, output_labels$lead_evolutions)
-      out$LEAD_othvar <- export_label(out$LEAD_othvar, output_labels$lead_evolutions)
-      out$FOLLOW <- export_label(out$FOLLOW, output_labels$follow_evolutions)
-      out$FOLLOW_othvar <- export_label(out$FOLLOW_othvar, output_labels$follow_oth_evolutions)
-    }
-    front <- c("category", "group", "hg", "N_scalers", "avgN_years_gr")
-    rest <- setdiff(names(out), c(front, id_cols))
-    out[c(id_cols, front, rest)]
-  }
-
-  list(
-    evolutions_p1 = finalize(acc_p1, c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar")),
-    evolutions_p2 = finalize(acc_p2, c("entrant", "incumbent", "exiting"))
-  )
+  list(p1 = acc_p1, p2 = acc_p2)
 }

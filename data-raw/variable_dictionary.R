@@ -173,8 +173,8 @@ rows <- list(
     source = "ITGS", notes = "See 8.4.1 of the ITGS compilers' manual.")
 )
 variable_dictionary <- do.call(rbind, rows)
-variable_dictionary$file <- c(base_financials = "base_financials_<CT>.dta", plants_RAW = "plants_RAW_<CT>.dta",
-                              trade_RAW = "trade_RAW_<CT>.dta")[variable_dictionary$dataset]
+variable_dictionary$file <- c(base_financials = "base_financials_<CT>.dta or .csv", plants_RAW = "plants_RAW_<CT>.dta or .csv",
+                              trade_RAW = "trade_RAW_<CT>.dta or .csv")[variable_dictionary$dataset]
 variable_dictionary <- variable_dictionary[c("dataset", "file", setdiff(names(variable_dictionary), c("dataset", "file")))]
 stopifnot(!anyDuplicated(variable_dictionary[c("dataset", "variable")]))
 variable_dictionary <- tibble::as_tibble(variable_dictionary)

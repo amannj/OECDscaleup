@@ -15,7 +15,8 @@ config_scaleup(
   dom_num = 2,
   financials_unit = NULL,
   trade_value_unit = NULL,
-  tl_classification = "TL2024"
+  tl_classification = "TL2024",
+  analysis_years = "all"
 )
 }
 \arguments{
@@ -23,9 +24,10 @@ config_scaleup(
 naming and several country-specific data patches inside
 \code{\link[=build_accounts_indicators]{build_accounts_indicators()}} (see \code{country_patches}).}
 
-\item{input_dir}{Folder holding \verb{base_financials_<country>.dta} (and
-\verb{plants_RAW_<country>.dta} if available). A \code{tl3_typology.dta} or
-\code{exchange_rates.dta} there replaces the package's \link{tl3_typology} or
+\item{input_dir}{Folder holding \verb{base_financials_<country>} (and
+\verb{plants_RAW_<country>} if available), as \code{.dta} files or \code{.csv} files
+with a schema (\code{\link[=write_input_schema]{write_input_schema()}}). A \code{tl3_typology} or
+\code{exchange_rates} file there replaces the package's \link{tl3_typology} or
 \link{exchange_rates}. Must already exist.}
 
 \item{output_dir}{Folder the final CSV outputs and logs are written to.
@@ -62,7 +64,7 @@ original package: EUR for the countries in
 stops when turnover per employee does not fit EUR thousand after this step.}
 
 \item{trade_value_unit}{Trade package only: the unit of \code{trade_value} in
-\verb{trade_RAW_<country>.dta}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
+\verb{trade_RAW_<country>}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
 \code{NULL} (the default) follows the trade package: EUR for PT and HU, EUR
 thousand otherwise (\code{country_patches$trade_values_in_eur}).}
 
@@ -70,6 +72,14 @@ thousand otherwise (\code{country_patches$trade_values_in_eur}).}
 codes (\code{region_2d}, \code{region_3d}): \code{"TL2024"} (the default; NUTS 2024 for
 EU countries) or \code{"TL2021"} (NUTS 2021). It selects the regional typology
 of \link{tl3_typology}; see \code{vignette("input-data")}.}
+
+\item{analysis_years}{The years of the tables that cover selected years
+only (transitions, evolutions, contribution, the predictor
+regressions). \code{"all"} (the default): every year the data allow, see
+\code{\link[=table_years]{table_years()}}. \code{"original"}: the years of the original design
+(transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
+2019-2021, regressions 2014, 2017 and 2020), within the data. Or a
+vector of years, each used where the data allow it.}
 }
 \value{
 An object of class \code{scaleup_config}.

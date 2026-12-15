@@ -53,7 +53,7 @@ library(OECDscaleup)
 
 cfg <- config_scaleup(
   country = "FR",
-  input_dir = "path/to/input",   # base_financials_FR.dta, ...
+  input_dir = "path/to/input",   # base_financials_FR.dta or .csv, ...
   output_dir = "path/to/output",
   nace_revision = "2"            # the NACE revision of the sector codes: "2" or "2.1"
 )
