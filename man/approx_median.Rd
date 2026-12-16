@@ -22,7 +22,5 @@ replace with \code{median()}.
 }
 \details{
 Typically used inside a \code{dplyr::summarise()} / grouped aggregation, one
-call per output cell, rather than reproducing the source's
-compute-then-collapse-then-mean row-broadcast mechanics (which reduce to
-exactly this value).
+call per output cell.
 }

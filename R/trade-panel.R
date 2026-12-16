@@ -7,8 +7,7 @@
 #' also the number of destination countries (all and EU). Imports have no
 #' partner country in the data, so their partner counts are dropped.
 #'
-#' Values are stored as in the original routines (`float` totals, `double`
-#' sums); products whose 6-digit total is
+#' Values are stored as `float` totals and `double` sums; products whose 6-digit total is
 #' below 1 (thousand EUR) are blanked before the counts; a flow whose values
 #' were all missing stays missing after the collapse (which would sum them to
 #' 0); a flow that is entirely absent stays missing for every firm.
@@ -40,8 +39,8 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   d$code_destin[is.na(d$code_destin)] <- ""
   d$prod_code[is.na(d$prod_code)] <- ""
 
-  # Fix T1: trade values to EUR thousand when supplied in EUR. Stata hard-coded
-  # "only PT and maybe HU"; that is now the default of config$trade_value_unit.
+  # Trade values to EUR thousand when supplied in EUR (config$trade_value_unit;
+  # by default the countries in country_patches$trade_values_in_eur).
   unit <- if (is.null(config$trade_value_unit)) {
     if (config$country %in% country_patches$trade_values_in_eur) "EUR" else "EUR thousand"
   } else config$trade_value_unit
@@ -52,15 +51,13 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   }
 
   d$prod_code <- substr(d$prod_code, 1, 6)
-  # group keys as integer ids (Stata's `by idf year trade_type ...`)
+  # group keys as integer ids (firm, year, flow)
   flow <- collapse::group(d$idf, d$year, d$trade_type)
-  # egen total() counts a missing value as 0 and stores a float
+  # the product total counts a missing value as 0 and is stored as float
   value_prod_total <- stata_float(group_sum(d$trade_value, collapse::group(flow, d$prod_code)))
 
-  # Fix T5: products are told apart by their 6-character code. Stata destring'ed it
-  # (no force): a code with letters left the variable a string and the run stopped
-  # at `replace prod_code = .` (type mismatch), and codes differing only in leading
-  # zeros were merged. "" and "." are a missing code.
+  # Products are told apart by their 6-character code (as a string, so codes
+  # with letters work and leading zeros count). "" and "." are a missing code.
   pc <- trimws(d$prod_code)
   pc[pc %in% c("", ".")] <- NA_character_
   d$prod_code <- pc
@@ -68,7 +65,7 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   # a flow whose values are all missing must not become 0 in the collapse
   miss_value <- group_all(is.na(d$trade_value), flow)
 
-  # products below 1 (thousand) are excluded (bug T7: assumes EUR thousand)
+  # products below 1 (EUR thousand) are excluded
   small <- value_prod_total < 1
   d$prod_code[small] <- NA
   d$trade_value[small] <- NA
@@ -78,21 +75,20 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   country_code <- ifelse(stata_num(d$trade_type) == 2, d$code_destin, "")
   country_code[country_code == "."] <- ""
 
-  # one row per distinct partner and product (the first in Stata's sort; any one does)
+  # one row per distinct partner and product (the first; any one does)
   partner_key <- collapse::group(flow, country_code)
   unique_trade_partner <- ifelse(country_code != "", as.integer(!duplicated(partner_key)), NA_integer_)
   prod_key <- collapse::group(flow, d$prod_code)
   unique_product <- ifelse(!is.na(d$prod_code), as.integer(!duplicated(prod_key)), NA_integer_)
 
-  # share of each product in the flow (float egen totals, float gen)
+  # share of each product in the flow (totals and share stored as float)
   total_tmp <- stata_float(group_sum(d$trade_value, flow))
   total_prod <- stata_float(group_sum(d$trade_value, prod_key))
   share_product <- ifelse(stata_num(unique_product) == 1, stata_float(total_prod / total_tmp), NA_real_)
   share_product[!is.finite(share_product)] <- NA_real_
 
-  # EU partner (Greece as EL or GR). Fix T6: membership of the year. Stata used
-  # the EU-27 of 2020 for every year, so the UK counted as non-EU before 2020 and
-  # Croatia as EU before it joined (July 2013, counted from 2013).
+  # EU partner (Greece as EL or GR), by EU membership in the year: the UK up to
+  # 2020, Croatia from 2013 (it joined in July 2013).
   eu27 <- c("AT", "BE", "BG", "CZ", "DE", "EE", "IE", "EL", "GR", "ES", "FR", "HR", "HU", "CY", "IT",
             "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "DK", "FI", "SE")
   in_eu <- country_code %in% eu27
@@ -126,11 +122,10 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   # reshape wide by flow
   types <- sort(unique(out$trade_type))
   if (anyNA(types)) {
-    rlang::abort("`trade_type` has missing values: Stata's reshape stops.", class = "OECDscaleup_stata_crash")
+    rlang::abort("`trade_type` has missing values.", class = "OECDscaleup_data_error")
   }
-  # Fix T4: Stata stopped (`rename trade_value1`) when the data had no import (or
-  # no export) rows. A flow absent from the whole file is now unknown: its
-  # variables are missing for every firm.
+  # A flow absent from the whole file (no import or no export rows) is unknown:
+  # its variables are missing for every firm.
   flows <- intersect(c(1, 2), types)
   if (!length(flows)) {
     rlang::abort("The trade data have neither import (trade_type 1) nor export (trade_type 2) rows.",
@@ -148,9 +143,9 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
     part <- out[out$trade_type == t, setdiff(names(out), "trade_type")]
     names(part)[match(vars, names(part))] <- new_names
     wide <- dplyr::left_join(wide, part, by = c("idf", "year"))
-    # Fix T2: a firm-year in the trade file without this flow had a missing value
-    # (so an import-only firm was neither exporter nor non-exporter); it has none,
-    # i.e. 0, like a firm that does not appear in the trade file at all
+    # a firm-year in the trade file without this flow has none of it, i.e. 0,
+    # like a firm that does not appear in the trade file at all (so an
+    # import-only firm is a non-exporter)
     no_flow <- is.na(collapse::fmatch(list(wide$idf, wide$year), list(part$idf, part$year)))
     wide[[new_names[1]]][no_flow] <- 0
   }

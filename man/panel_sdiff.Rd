@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{panel_sdiff}
 \alias{panel_sdiff}
-\title{n-period difference panel operator (Stata's \code{Sn.var}, e.g. \code{S3.employment})}
+\title{n-period difference panel operator (e.g. \code{S3employment})}
 \usage{
 panel_sdiff(x, n, id, time)
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{panel_lead}
 \alias{panel_lead}
-\title{Gap-aware panel lead (Stata's \code{Fn.var}, e.g. \code{f3.employment})}
+\title{Gap-aware panel lead (e.g. employment 3 years later)}
 \usage{
 panel_lead(x, n, id, time)
 }

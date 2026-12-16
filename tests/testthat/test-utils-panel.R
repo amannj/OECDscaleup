@@ -1,4 +1,4 @@
-test_that("round_half_up matches Stata's round-half-away-from-zero", {
+test_that("round_half_up rounds half away from zero", {
   expect_equal(round_half_up(0.5), 1)
   expect_equal(round_half_up(1.5), 2)
   expect_equal(round_half_up(2.5), 3)
@@ -8,7 +8,7 @@ test_that("round_half_up matches Stata's round-half-away-from-zero", {
   expect_false(isTRUE(all.equal(round(0.5), round_half_up(0.5))))
 })
 
-test_that("stata_num() reproduces Stata's definite (non-propagating) missing-value comparisons", {
+test_that("stata_num() gives definite (non-propagating) missing-value comparisons", {
   x <- c(5, NA, -3, 0)
   expect_equal(stata_num(x) == 0, c(FALSE, FALSE, FALSE, TRUE))
   expect_equal(stata_num(x) < 2, c(FALSE, FALSE, TRUE, TRUE))

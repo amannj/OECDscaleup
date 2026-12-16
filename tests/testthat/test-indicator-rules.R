@@ -1,6 +1,5 @@
-# Fixes of bugs in the original Stata code (FixStataBugs branch). Each test
-# pins the corrected behaviour; the bug ids (S1-S17) refer to NEWS.md
-# "Known issues inherited from the Stata code".
+# Indicator rules: each test pins one rule of the indicator build, the
+# characteristics, contribution and predictor samples.
 
 cfg_fr <- function(...) config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), ...)
 
@@ -13,7 +12,7 @@ bf_sectors <- function(s2) {
   }))
 }
 
-test_that("S1: the jump filter blanks the spike year, not the year after", {
+test_that("the jump filter blanks the spike year, not the year after", {
   bf <- make_base_financials()
   bf$birth_year <- 2000
   bf$employment[bf$idf == 1 & bf$year == 2013] <- 500 # 50-500-50
@@ -32,7 +31,7 @@ test_that("S1: the jump filter blanks the spike year, not the year after", {
   expect_false(anyNA(ai2$employment[ai2$idf == 1]))
 })
 
-test_that("S2: NACE 68-82 get their own A38 groups, no D68T82 aggregate", {
+test_that("NACE 68-82 get their own A38 groups, no D68T82 aggregate", {
   s2 <- c(68, 69, 70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 81, 82)
   ai <- build_accounts_indicators(cfg_fr(), bf_sectors(s2))
   got <- unique(ai[c("sector_2d", "ind_a38")])
@@ -42,14 +41,14 @@ test_that("S2: NACE 68-82 get their own A38 groups, no D68T82 aggregate", {
   expect_false("D68T82" %in% ai$ind_a38)
 })
 
-test_that("S3: a TL1 without small TL2 regions is not merged; small-dominated ones are", {
+test_that("a TL1 without small TL2 regions is not merged; small-dominated ones are", {
   # one row per region-year with HGET10 = the region's count of HG firms that year
   d <- data.frame(
     region_2d = rep(c("ITC1", "ITC2", "ITH1", "ITH2", "ITF1", "ITF2"), each = 2),
     year = rep(2015:2016, 6),
-    HGET10 = c(200, 200, 300, 300,   # ITC: both large -> share 0 (Stata: missing -> merged)
+    HGET10 = c(200, 200, 300, 300,   # ITC: both large -> share 0, not merged
                20, 20, 150, 150,     # ITH: small 20 of 170 -> share 0.12, not merged
-               0, 0, 0, 0)           # ITF: all small, no HG firm -> 0/0 -> merged, as in Stata
+               0, 0, 0, 0)           # ITF: all small, no HG firm -> 0/0 -> merged
   )
   m <- small_region_map(d)
   adj <- stats::setNames(m$region_adj, m$region_2d)
@@ -59,7 +58,7 @@ test_that("S3: a TL1 without small TL2 regions is not merged; small-dominated on
   expect_equal(small_region_map(d2)$region_adj, c("ITI", "ITI"))
 })
 
-test_that("S6: a firm that is micro at t-3 does not enter the regressions", {
+test_that("a firm that is micro at t-3 does not enter the regressions", {
   bf <- make_base_financials_wide()
   extra <- bf[bf$idf == 1, ]
   extra$idf <- 999
@@ -74,7 +73,7 @@ test_that("S6: a firm that is micro at t-3 does not enter the regressions", {
   expect_equal(m$obs.x, m$obs.y)
 })
 
-test_that("S7: a region with typology '..' has a missing typology, not a '..' category", {
+test_that("a region with typology '..' has a missing typology, not a '..' category", {
   bf <- make_base_financials()
   dotdot <- tl3_typology$region_3d[tl3_typology$typology_access_cities == ".."][1]
   bf$region_3d <- "FR101"
@@ -85,7 +84,7 @@ test_that("S7: a region with typology '..' has a missing typology, not a '..' ca
   expect_true(all(!is.na(ai$typology_UR[ai$idf == 1])))
 })
 
-test_that("S17: a firm without a region has no region-sector pair (no '_<sector>' pseudo-region)", {
+test_that("a firm without a region has no region-sector pair (no '_<sector>' pseudo-region)", {
   bf <- make_base_financials()
   bf$birth_year <- 2000
   bf$region_2d[bf$idf == 2] <- ""
@@ -96,7 +95,7 @@ test_that("S17: a firm without a region has no region-sector pair (no '_<sector>
   expect_true(all(startsWith(as.character(ai$reg_techgrad[ai$idf == 1]), "FR10_")))
 })
 
-test_that("S8: with both age_cat and birth_year, birth_year drives age and entry; age_cat is kept", {
+test_that("with both age_cat and birth_year, birth_year drives age and entry; age_cat is kept", {
   bf <- make_base_financials()
   bf$birth_year <- ifelse(bf$idf == 4, 2014, 2000)
   bf$age_cat <- 11 # deliberately inconsistent with birth_year: must be kept as supplied
@@ -110,7 +109,7 @@ test_that("S8: with both age_cat and birth_year, birth_year drives age and entry
   expect_no_error(build_accounts_indicators(cfg_fr(), bf2))
 })
 
-test_that("S5: contribution years need their t-3 inside the panel", {
+test_that("contribution years need their t-3 inside the panel", {
   # the original years (2014, 2017, 2019-2021) are kept only where t-3 is in the panel
   orig <- cfg_fr(analysis_years = "original")
   bf <- make_base_financials()
@@ -125,11 +124,11 @@ test_that("S5: contribution years need their t-3 inside the panel", {
   expect_setequal(unique(compute_contribution(cfg_fr(), ai)$contribution_p1$year), 2015:2018)
 })
 
-test_that("S9: fractional FTE below 10 (or below 1) at t-3 is micro, in scalers and comparison pool alike", {
+test_that("fractional FTE below 10 (or below 1) at t-3 is micro, in scalers and comparison pool alike", {
   bf <- make_base_financials_wide()
   bf$employment[bf$idf == 1 & bf$year == 2012] <- 9.5 # micro non-scaler at 2015
   bf$employment[bf$idf == 1 & bf$year == 2015] <- 9.6
-  # micro scaler at 2015 (0.5 -> 2), small all along so the jump filter (S1) leaves it alone
+  # micro scaler at 2015 (0.5 -> 2), small all along so the jump filter leaves it alone
   bf$employment[bf$idf == 2 & bf$year <= 2015] <- c(0.5, 0.5, 1, 1.5, 2)
   ai <- build_accounts_indicators(cfg_fr(), bf)
   expect_equal(ai$MHGE20[ai$idf == 2 & ai$year == 2015], 1L)
@@ -140,7 +139,7 @@ test_that("S9: fractional FTE below 10 (or below 1) at t-3 is micro, in scalers 
   expect_equal(scal$firm_count, 1) # the 0.5 FTE firm
 })
 
-test_that("S13: an unlabelled user-supplied age_cat does not stop the pipeline (Stata crashed)", {
+test_that("an unlabelled user-supplied age_cat does not stop the pipeline", {
   bf <- make_base_financials_long()
   bf$birth_year <- NULL
   bf$age_cat <- 11 # plain numeric, no value labels
@@ -149,7 +148,7 @@ test_that("S13: an unlabelled user-supplied age_cat does not stop the pipeline (
   expect_true("L3age_cat" %in% ch$category)
 })
 
-test_that("S14: with no regression year in the panel, desc_predictors is still produced (Stata crashed)", {
+test_that("with no regression year in the panel, desc_predictors is still produced", {
   bf <- make_base_financials_wide()
   bf <- bf[bf$year >= 2015 & bf$year <= 2019, ] # regressions need 2014/2017/2020 after the t-3 cut
   ai <- build_accounts_indicators(cfg_fr(), bf)
@@ -158,7 +157,7 @@ test_that("S14: with no regression year in the panel, desc_predictors is still p
   expect_true(is.null(pr$regs_predictors) || nrow(pr$regs_predictors) == 0)
 })
 
-test_that("S15: the divisions Stata left without a tech_grad group are assigned", {
+test_that("divisions 58-63, 77, 90-94 and 96 have a tech_grad group; 01, 64 and 84 none", {
   s2 <- c(58, 59, 60, 63, 77, 90, 91, 92, 93, 94, 96, 1, 64, 84)
   ai <- build_accounts_indicators(cfg_fr(), bf_sectors(s2))
   got <- unique(ai[c("sector_2d", "tech_grad")])
@@ -166,7 +165,7 @@ test_that("S15: the divisions Stata left without a tech_grad group are assigned"
   expect_equal(unname(got[as.character(s2)]), c(3, 3, 3, 3, 4, 7, 7, 7, 7, 7, 7, NA, NA, NA))
 })
 
-test_that("S16: cash_flow and gross_profit are rescaled to thousands with the other financials", {
+test_that("cash_flow and gross_profit are rescaled to thousands with the other financials", {
   bf <- make_base_financials()
   bf$birth_year <- 2000
   bf$cash_flow <- 2000; bf$gross_profit <- 3000; bf$total_assets <- 10000

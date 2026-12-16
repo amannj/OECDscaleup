@@ -10,8 +10,8 @@
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param accounts_indicators The output of [build_accounts_indicators()].
 #' @return A data frame, one row per `(sample, category, group, year)` cell,
-#'   matching the column contract of `n13_characteristics_<country>.csv`
-#'   (PDF Table 3.3).
+#'   with the columns of `n13_characteristics_<country>.csv` (see
+#'   `vignette("output-tables")`).
 #' @export
 compute_characteristics <- function(config, accounts_indicators) {
   data <- accounts_indicators
@@ -68,8 +68,8 @@ compute_characteristics <- function(config, accounts_indicators) {
         !is.na(data$L3employment) & data$L3employment >= 10
     )
   }
-  # Fix S9: micro = fewer than 10 employees at t-3, as documented and as for the
-  # micro scalers; Stata's 1-9 left e.g. 9.5 FTE out of the comparison pool.
+  # micro = employers with fewer than 10 employees at t-3 (0 < L3employment < 10),
+  # as for the micro scalers, so fractional FTE such as 9.5 count
   for (scaler in c("MHGE20", "MHGT20")) {
     data[[paste0(scaler, "_nonscaler_pool")]] <- as.integer(
       stata_num(data[[scaler]]) == 0 & !is.na(data$L3employment) &
@@ -192,7 +192,7 @@ compute_characteristics <- function(config, accounts_indicators) {
   dplyr::as_tibble(out)
 }
 
-#' Financial dependency ratios of n1_3 / n1_6 (each only if its inputs exist)
+#' Financial dependency ratios (each only if its inputs exist)
 #' @return `data` with the ratios and their L3 lags; their names in attribute `findep_vars`.
 #' @noRd
 add_findep_ratios <- function(data) {
@@ -217,10 +217,10 @@ add_findep_ratios <- function(data) {
     l1_tfa <- as.double(panel_lag(data$tangible_fixed_assets, 1, data$idf, data$year))
     dep <- as.double(data$depr_amort)
     capex <- tfa - l1_tfa + dep
-    # Fix N3: a firm that does not invest has tfa falling by exactly its depreciation, so capex is 0 and the
-    # ratio missing (x/0). In EUR thousand (and in Stata's float storage) the three values no longer cancel
-    # exactly and leave a residue of ~1e-17 to 1e-7 of their size, which made the ratio +-1e16 instead of
-    # missing and moved its medians. A capex within 1e-6 of the size of its inputs is zero.
+    # A firm that does not invest has tfa falling by exactly its depreciation, so capex is 0 and the
+    # ratio missing (x/0). In EUR thousand (and in float storage) the three values no longer cancel
+    # exactly and leave a residue of ~1e-17 to 1e-7 of their size, which would make the ratio +-1e16
+    # instead of missing. A capex within 1e-6 of the size of its inputs is zero.
     scale <- pmax(abs(tfa), abs(l1_tfa), abs(dep))
     capex[!is.na(capex) & abs(capex) <= 1e-6 * scale] <- 0
     capex <- stata_float(capex)
@@ -232,12 +232,11 @@ add_findep_ratios <- function(data) {
   data
 }
 
-#' n1_3 / n1_6: drop the first 3 years and keep firms with fewer than 250 employees at t-3
+#' Drop the first 3 years and keep firms with fewer than 250 employees at t-3
 #' @noRd
 restrict_characteristics_sample <- function(data) {
-  # Fix S9: the documented universe is employers with fewer than 250 employees at
-  # t-3 (0 < L3employment < 250); Stata's 1-249 left out fractional FTE such as
-  # 0.5 or 249.5.
+  # employers with fewer than 250 employees at t-3 (0 < L3employment < 250), so
+  # fractional FTE such as 0.5 or 249.5 count
   startyear <- min(data$year)
   data[
     data$year >= startyear + 3 & !is.na(data$L3employment) &

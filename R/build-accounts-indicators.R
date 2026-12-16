@@ -76,12 +76,12 @@ base_required_vars <- c(
   "sector_1d", "region_2d"
 )
 
-#' Shared body of `n0_1` (second package) and `n0_2` (trade package)
+#' Shared body of the baseline and the trade indicator builds
 #'
-#' `n0_2_trade_accounts_indicators.do` is a copy of `n0_1` v1_3 with a trade
-#' block added and a few steps changed. With `trade_panel = NULL` this runs
-#' `n0_1`; with the firm-year trade panel from [build_trade_panel()] it runs
-#' `n0_2`. The differences are marked `n0_2:` below.
+#' The trade build is the baseline build with a trade block added and a few
+#' steps changed. With `trade_panel = NULL` this builds the baseline panel;
+#' with the firm-year trade panel from [build_trade_panel()] it builds the
+#' trade panel. The differences are marked `trade:` below.
 #' @noRd
 build_accounts_core <- function(config,
                                 base_financials,
@@ -99,10 +99,9 @@ build_accounts_core <- function(config,
       dplyr::distinct(.data$idf, .data$idp, .data$year) %>%
       dplyr::count(.data$idf, .data$year, name = "number_plants") %>%
       dplyr::mutate(multiplant = dplyr::if_else(.data$number_plants > 1, 1, 0))
-    # Stata merges the plant counts (master) onto base_financials (using): where
-    # a firm-year has plant records the computed counts win; a base_financials
-    # that already carries number_plants/multiplant (Stata saves the merge back
-    # into it, so a second run sees them) keeps its own values elsewhere.
+    # Where a firm-year has plant records the computed counts win; a
+    # base_financials that already carries number_plants/multiplant keeps its
+    # own values elsewhere.
     data <- dplyr::left_join(
       data, dplyr::rename(plant_counts, .number_plants = "number_plants", .multiplant = "multiplant"),
       by = c("idf", "year")
@@ -114,18 +113,16 @@ build_accounts_core <- function(config,
     }
   }
 
-  # --- n0_2 PART 3: merge the firm-year trade panel onto base_financials ------
-  # `merge m:1 idf year using base_financials, keep(2 3)`: every base_financials
-  # firm-year is kept, trade-only firm-years are dropped. Firm-years with no
-  # trade record are non-exporters / non-importers (value 0); a firm-year in the
-  # trade file keeps a missing value for the flow it does not have (bug T2).
+  # --- trade: merge the firm-year trade panel onto base_financials -------------
+  # Every base_financials firm-year is kept, trade-only firm-years are dropped.
+  # Firm-years with no trade record are non-exporters / non-importers (value 0).
   if (trade) {
     in_trade <- !is.na(collapse::fmatch(list(as.double(data$idf), as.double(data$year)),
                                         list(as.double(trade_panel$idf), as.double(trade_panel$year))))
     flows <- attr(trade_panel, "flows")
     if (is.null(flows)) flows <- c(1, 2)
     data <- dplyr::left_join(data, trade_panel, by = c("idf", "year"))
-    # (fix T4: a flow absent from the whole trade file stays unknown, also for non-traders)
+    # a flow absent from the whole trade file stays unknown, also for non-traders
     for (v in c("imp_value", "exp_value")[c(1, 2) %in% flows]) data[[v]][!in_trade] <- 0
   }
 
@@ -157,44 +154,40 @@ build_accounts_core <- function(config,
     }
   }
 
-  # Fix N1 (NACE Rev. 2.1): Stata left out sections A, K, O, T, U by letter, which in Rev. 2.1 are
-  # agriculture, ICT, administrative services, other services and households. The declared revision
-  # is checked and Rev. 2.1 codes are brought to Rev. 2 (nace_to_rev2()); the excluded sectors are
-  # then found by division (the same divisions in both revisions), by letter only without a division.
+  # Excluded sectors. The section letters differ between NACE revisions (in Rev. 2.1, K, O, T and
+  # U are other sections than in Rev. 2), so the declared revision is checked, Rev. 2.1 codes are
+  # brought to Rev. 2 (nace_to_rev2()), and the excluded sectors are found by division (the same
+  # divisions in both revisions), by letter only when the division is missing.
   data <- nace_to_rev2(data, config)
   data <- data[!nace_excluded(data$sector_1d, data$sector_2d), ]
 
   # sector_L: computed on the *raw* sector_1d, before any "." -> NA normalization,
-  # so a missing sector_1d yields 0 here (matches the source: a literal-string
-  # comparison against "L", not a missing-propagating one).
-  # n0_2: no sector_L
+  # so a missing sector_1d yields 0 here, not a missing value.
+  # trade: no sector_L
   if (!trade) data$sector_L <- as.integer(!is.na(data$sector_1d) & data$sector_1d == "L")
 
-  # `replace sector_1d = "" if sector_1d == "."` then `encode`: "." and "" become missing.
-  # The encode code table is fixed here, before the year trimming below drops rows.
+  # "." and "" become missing. The code table of sector_1d (its codes in the
+  # stored panel) is fixed here, before the year trimming below drops rows.
   data$sector_1d[data$sector_1d %in% c(".", "")] <- NA_character_
   encode_levels <- list(sector_1d = stata_encode_levels(data$sector_1d))
 
   # --- Step 5: clean implausible negative financial values --------------------
   negative_clean_vars <- base_negatives_missing
-  # n0_2: the trade values are cleaned too. Fix T1: the export-revenue variables
-  # are cleaned (and rescaled below) as in n0_1; n0_2 had left them out.
+  # trade: the trade values are cleaned too (the export-revenue variables are
+  # cleaned and rescaled as in the baseline build).
   if (trade) negative_clean_vars <- c(negative_clean_vars, "exp_value", "imp_value")
   for (v in intersect(negative_clean_vars, names(data))) {
     data[[v]] <- dplyr::if_else(data[[v]] < 0, NA_real_, data[[v]])
   }
 
-  # --- Step 6: unit rescaling for specific countries (data-source patch) -----
-  # Fix S16: the Stata list left out cash_flow (and gross_profit), so
-  # findep_rat4 = (capex - cash_flow) / capex mixed thousands with units.
-  # Fix T1: n0_2 rescaled the financials of PT only, so for ES, RO, SI and HU the
-  # trade outputs mixed EUR with EUR thousand; they now follow n0_1's list.
-  # Fix N2: the unit is config$financials_unit (default: Stata's country list); Stata rescaled by
-  # country only, so a panel delivered in euros by any other country stayed in euros.
+  # --- Step 6: money variables in EUR thousand -------------------------------
+  # Every money variable (base_money_vars, including cash_flow and gross_profit,
+  # so that ratios such as findep_rat4 do not mix units) is divided by 1000 when
+  # config$financials_unit is "EUR". The trade build uses the same list.
   if (identical(config$financials_unit, "EUR")) {
     rescale_vars <- base_money_vars
-    # `replace v = v/1000` keeps a float variable float (and promotes byte/int to
-    # float), so the stored result is the single-precision rounding of the quotient
+    # a float (or byte/int) variable is stored as float after the division, so
+    # the stored result is the single-precision rounding of the quotient
     for (v in intersect(rescale_vars, names(data))) {
       orig_type <- if (v %in% names(storage_types)) storage_types[[v]] else NA_character_
       to_float <- stata_replace_type(orig_type) == "float"
@@ -220,7 +213,7 @@ build_accounts_core <- function(config,
       dplyr::select("year", "rate")
     data <- dplyr::left_join(data, rates, by = "year")
     data$turnover_nat <- stata_float(data$turnover * data$rate)
-    if (trade) data$exports_nat <- stata_float(data$exp_value * data$rate) # n0_2
+    if (trade) data$exports_nat <- stata_float(data$exp_value * data$rate)
     data$rate <- NULL
   }
 
@@ -236,8 +229,7 @@ build_accounts_core <- function(config,
   # A spike (e.g. 20-200-20) or dip is a year whose growth in and growth out are
   # both above 150% (mid-point growth rate) with opposite signs, for firms
   # averaging 20+ employees over the year before, the spike and the year after.
-  # Fix S1: Stata tested growth in and out at t+1 (the year after the spike) and
-  # blanked that year; the spike itself is now blanked.
+  # The value of the spike year itself is set to missing.
   turnover_type <- if (config$country %in% country_patches$non_euro) "turnover_nat" else "turnover"
   for (v in c("employment", turnover_type)) {
     gr <- stata_float(panel_diff1(data[[v]], data$idf, data$year) /
@@ -258,13 +250,12 @@ build_accounts_core <- function(config,
   data$.min_y <- group_fill(data$year, data$idf, "min")
 
   age_cat_supplied <- has_column(data, "age_cat")
-  # Fix S8: with both age_cat and birth_year supplied, Stata took branch A and
-  # crashed (`gen birth_year` on an existing variable). Now birth_year wins
-  # (exact age, entry and L3age); the supplied age_cat is kept as the age category.
+  # With both age_cat and birth_year supplied, birth_year is used (exact age,
+  # entry and L3age); the supplied age_cat is kept as the age category.
   birth_year_supplied <- has_column(data, "birth_year") && any(!is.na(data$birth_year))
   if (age_cat_supplied && !birth_year_supplied) {
     # Branch A: age_cat supplied directly in the raw data.
-    # stata_num(): a missing age_cat must compare FALSE to 0, not propagate NA (see stata_num()).
+    # stata_num(): a missing age_cat compares FALSE to 0, it does not give NA (see stata_num()).
     data$entry <- as.integer(data$year == data$.min_y & data$year > ymin & stata_num(data$age_cat) == 0)
     birth_year_at_entry <- dplyr::if_else(data$entry == 1, data$year, NA_real_)
     data$birth_year <- group_fill(birth_year_at_entry, data$idf, "mean")
@@ -314,20 +305,20 @@ build_accounts_core <- function(config,
   data$.max_y <- NULL
   data$.min_y <- NULL
 
-  # --- n0_2: exporters, importers, first-time exporters -------------------------
+  # --- trade: exporters, importers, first-time exporters ------------------------
   if (trade) {
     for (pr in c("exp", "imp")) {
       v <- data[[paste0(pr, "_value")]]
       flag <- as.integer(!is.na(v) & v > 0)
-      flag[is.na(v)] <- NA # a missing value (e.g. an import-only firm's exports) is not a 0 (bug T2)
+      flag[is.na(v)] <- NA # a missing value (e.g. an import-only firm's exports) is not a 0
       data[[paste0(pr, "orter")]] <- flag
     }
-    # `for varlist ...: gen L3X = l3.X` (float)
+    # 3-year lags, stored as float
     for (v in intersect(c("exporter", "importer", "exp_value", "exp_products", "exp_all_partners",
                           "exp_eu_partners", "exp_core_prod"), names(data))) {
       data[[paste0("L3", v)]] <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
     }
-    # first year a firm is seen exporting; y4 = within t-3..t (bug T3: left-censored)
+    # first year a firm is seen exporting; y4 = within t-3..t
     data$f_exporter <- first_occurrence_flag(data$idf, data$year, data$exporter)
     f <- data$f_exporter
     y4 <- f == 1
@@ -335,10 +326,10 @@ build_accounts_core <- function(config,
     y4 <- as.integer(y4)
     never_known <- group_fill(as.integer(!is.na(data$exporter)), data$idf, "max") == 0
     y4[never_known] <- NA
-    # Fix T3: a firm already exporting in its first observed year may have exported
+    # A firm already exporting in its first observed year may have exported
     # before the data start, so whether it is a first-time exporter in t-3..t is
     # unknown while that year lies in the window (unless it is the firm's entry
-    # year). Stata counted it as first-time, overstating the early years.
+    # year).
     first_year <- group_fill(data$year, data$idf, "min")
     at_first <- data$year == first_year
     exports_at_first <- group_fill(as.integer(at_first & stata_num(data$exporter) == 1 &
@@ -359,7 +350,7 @@ build_accounts_core <- function(config,
     f1v <- panel_lead(data[[v]], 1, data$idf, data$year)
     l3emp <- panel_lag(data$employment, 3, data$idf, data$year)
 
-    # gen (float), then blank values above the p99 of the stored float values
+    # stored as float, then values above the p99 of the stored values set to missing
     growth3y <- winsorize_upper(stata_float(data[[v]] / l3v - 1))
     growth1y <- winsorize_upper(stata_float(data[[v]] / l1v - 1))
     futgrowth <- winsorize_upper(stata_float(f1v / data[[v]] - 1))
@@ -370,9 +361,9 @@ build_accounts_core <- function(config,
     # in-expression ratio (double); x/0 is missing, so l3.var == 0 never qualifies
     ratio3y <- stata_double(data[[v]] / l3v)
     eligible <- !is.na(ratio3y) & !is.na(l3emp) & l3emp >= 10
-    # fix S9: micro = employers with fewer than 10 employees at t-3 (Stata: 1 <= l3emp < 10)
+    # micro = employers with fewer than 10 employees at t-3 (0 < l3emp < 10)
     eligible_micro <- !is.na(ratio3y) & !is.na(l3emp) & l3emp > 0 & l3emp < 10
-    cagr <- stata_pow(ratio3y, 1 / 3) - 1 # Stata's ^ (see stata_pow())
+    cagr <- stata_pow(ratio3y, 1 / 3) - 1 # see stata_pow()
     hg20 <- as.integer(eligible & cagr > 0.2)
     hg10 <- as.integer(eligible & cagr > 0.1)
     mhg20 <- as.integer(eligible_micro & cagr > 0.2)
@@ -389,7 +380,7 @@ build_accounts_core <- function(config,
     data[[paste0("MHG_", lab, "20")]] <- mhg20
     data[[paste0("HG_", lab, "_pool")]] <- pool
   }
-  if (!trade) data$turnover_nat <- NULL # n0_2 drops it only after the HGX flags
+  if (!trade) data$turnover_nat <- NULL # the trade build drops it only after the HGX flags
 
   # --- Step 13: rename and combine HGF flags ----------------------------------
   names(data) <- gsub("HG_employment", "HGE", names(data), fixed = TRUE)
@@ -401,7 +392,7 @@ build_accounts_core <- function(config,
     b[is.na(e) | is.na(t)] <- NA
     data[[paste0("HGB", i)]] <- b
   }
-  # stata_num(): HGE/HGT can be missing; Stata's `==1` on a missing flag is FALSE, not NA (see stata_num()).
+  # stata_num(): HGE/HGT can be missing; `== 1` on a missing flag is FALSE, not NA (see stata_num()).
   data$HGET20 <- as.integer(stata_num(data$HGE20) == 1 | stata_num(data$HGT20) == 1)
   data$HGET10 <- as.integer(stata_num(data$HGE10) == 1 | stata_num(data$HGT10) == 1)
   data$HGET_pool <- as.integer(stata_num(data$HGE_pool) == 1 | stata_num(data$HGT_pool) == 1)
@@ -409,9 +400,10 @@ build_accounts_core <- function(config,
   data$HGET10[emp_missing] <- NA
   data$HGET20[emp_missing] <- NA
 
-  # --- n0_2: heavy (HGX) and light (HGNX) exporting turnover scalers --------------
+  # --- trade: heavy (HGX) and light (HGNX) exporting turnover scalers -------------
   # Export growth over t-3..t of at least half the turnover growth needed to be HGT
-  # (0.331 = 1.1^3 - 1, 0.728 = 1.2^3 - 1). Stata compares missing as +infinity.
+  # (0.331 = 1.1^3 - 1, 0.728 = 1.2^3 - 1). A missing value compares as larger
+  # than any number (stata_num()).
   if (trade) {
     exports_type <- if (config$country %in% country_patches$non_euro) "exports_nat" else "exp_value"
     ex <- data[[exports_type]]
@@ -459,10 +451,8 @@ build_accounts_core <- function(config,
     data$tech_grad,
     (s2 > 4 & s2 < 10) | (s2 > 9 & s2 < 20) | (s2 > 21 & s2 < 26) | (s2 > 30 & s2 < 34), 2
   )
-  # Fix S15 (decided 2026-11-20): Stata left 58-60 (except 582), 63, 77, 90-94
-  # and 96 without a group. Now 58-63 are Advanced services, 77 Other services
-  # tradable, 90-94 and 96 Other services non-tradable. 01-03, 64-66 and 84 stay
-  # unclassified, as in Stata (likely deliberate).
+  # 58-63 are Advanced services, 77 Other services tradable, 90-94 and 96 Other
+  # services non-tradable. 01-03, 64-66 and 84 have no group.
   data$tech_grad <- stata_replace(data$tech_grad, s3 == 582 | (s2 >= 58 & s2 <= 63) | (s2 >= 69 & s2 <= 74), 3)
   data$tech_grad <- stata_replace(
     data$tech_grad,
@@ -475,7 +465,7 @@ build_accounts_core <- function(config,
     (s2 > 44 & s2 < 48) | s2 == 68 | s2 == 95 | (s2 >= 35 & s2 <= 39) | (s2 >= 90 & s2 <= 94) | s2 == 96, 7
   )
 
-  # --- n0_2: sector group x exporter (encoded string) ---------------------------
+  # --- trade: sector group x exporter (string, coded in the stored panel) -------
   if (trade) {
     tg <- data$tech_grad
     se <- rep(NA_character_, nrow(data))
@@ -488,9 +478,8 @@ build_accounts_core <- function(config,
 
   # --- Step 16: OECD STAN a38 industry grouping (ind_a38) ---------------------
   # Kept as a plain string throughout (no numeric code needed - see labels.R).
-  # Fix S2: the Stata list also contained the aggregate "D68T82", assigned after
-  # D69T71/D72/D73T75, so divisions 69-75 all ended up in "D68T82". It is not an
-  # A38 group and is dropped; the remaining ranges do not overlap.
+  # The list holds A38 groups only (no aggregates such as "D68T82"), so the
+  # ranges do not overlap and the order of the list does not matter.
   stan_a38_codes <- c(
     "D26", "D72", "D21", "D27", "D13T15", "D85", "D28", "D05T09", "D20", "D36T39",
     "D19", "D29T30", "D84", "D62T63", "D61", "D69T71", "D16T18", "D58T60", "D22T23",
@@ -498,8 +487,6 @@ build_accounts_core <- function(config,
     "D35", "D41T43", "D45T47", "D77T82", "D86", "D49T53", "D87T88", "D01T03", "D68",
     "D64T66", "D97T98"
   )
-  # (n0_2 already had this list without D68T82, in alphabetical order; without
-  # overlaps the order does not matter, so both packages use it.)
   data$ind_a38 <- NA_character_
   for (code in stan_a38_codes) {
     if (nchar(code) == 3) {
@@ -512,7 +499,7 @@ build_accounts_core <- function(config,
     }
   }
 
-  # --- n0_2: sector groups by digital intensity of the A38 industry --------------
+  # --- trade: sector groups by digital intensity of the A38 industry -------------
   if (trade) {
     a38 <- data$ind_a38
     dg <- rep(NA_real_, nrow(data))
@@ -524,7 +511,7 @@ build_accounts_core <- function(config,
   }
 
   # --- Step 17: region aggregation for small TL2 regions, then region x tech --
-  # n0_2: neither the aggregation nor reg_techgrad
+  # trade: neither the aggregation nor reg_techgrad
   if (!trade) {
     if (config$country %in% country_patches$aggregate_small_regions) {
       data <- dplyr::left_join(data, small_region_map(data), by = "region_2d")
@@ -532,9 +519,8 @@ build_accounts_core <- function(config,
       data$region_adj <- data$region_2d
     }
     tech_grad_str <- decode_category(data$tech_grad, "tech_grad")
-    # Fix S17: a missing region (empty, "." or NA) gives a missing pair. Stata
-    # (`if region_adj != "." & tech_grad_str != ""`) excluded only the literal ".",
-    # so an empty region formed a pseudo-region "_<sector group>".
+    # A missing region (empty, "." or NA) gives a missing pair, not a
+    # pseudo-region "_<sector group>".
     region_known <- !is.na(data$region_adj) & !data$region_adj %in% c("", ".")
     data$reg_techgrad <- dplyr::if_else(
       region_known & !is.na(tech_grad_str),
@@ -542,7 +528,7 @@ build_accounts_core <- function(config,
     )
     data$region_adj <- NULL
   }
-  # `replace region_2d = "" if region_2d == "."` then `encode`
+  # "." and "" become missing
   data$region_2d[data$region_2d %in% c(".", "")] <- NA_character_
 
   # --- Step 18: TL3 urbanisation typology --------------------------------------
@@ -551,8 +537,8 @@ build_accounts_core <- function(config,
     typ <- tl3_for_config(tl3_typology, config) %>% dplyr::select("region_3d", "typology_access_cities")
     typ$typology_access_cities <- access_code(typ$typology_access_cities)
     data <- dplyr::left_join(data, typ, by = "region_3d")
-    # Fix S7: only the five documented groups exist; any other value (the ".."
-    # of regions without a typology) is missing. Stata kept ".." as a category.
+    # Only the five documented groups exist; any other value (the ".." of
+    # regions without a typology) is missing.
     data$typology_UR <- dplyr::case_when(
       data$typology_access_cities == "MR-L" ~ "Large metropolitan region",
       data$typology_access_cities == "MR-M" ~ "Metropolitan region",
@@ -586,7 +572,7 @@ build_accounts_core <- function(config,
     data[[paste0("L3log_", v, "_emp")]] <- panel_lag(log_var, 3, data$idf, data$year)
     data[[paste0("S3log_", v, "_emp")]] <- stata_float(panel_sdiff(log_var, 3, data$idf, data$year))
   }
-  # `cap rename log_added_value_emp labour_prod` (and its L3); S3log_added_value_emp keeps its name
+  # log_added_value_emp (and its L3) is renamed labour_prod; S3log_added_value_emp keeps its name
   names(data)[names(data) == "log_added_value_emp"] <- "labour_prod"
   names(data)[names(data) == "L3log_added_value_emp"] <- "L3labour_prod"
   for (v in c("employment", "turnover")) {
@@ -595,8 +581,8 @@ build_accounts_core <- function(config,
   }
 
   # --- Step 21: labour share, average wage, capital intensity --------------------
-  # Labour share is labour costs over turnover, not value added: a documented
-  # choice of the original package (S12), also used for the MFP weights below.
+  # Labour share is labour costs over turnover, not value added, by design; it
+  # is also used for the MFP weights below.
   if (has_column(data, "labour_costs")) {
     data$labour_share <- stata_float(data$labour_costs / data$turnover)
     data$avg_wage <- stata_float(data$labour_costs / data$employment)
@@ -609,7 +595,7 @@ build_accounts_core <- function(config,
   }
 
   # --- Step 22: multi-factor productivity (Solow residual) ------------------------
-  # Each intermediate is a separate float `gen` in Stata and stays in the dataset.
+  # Each intermediate is stored as float and stays in the panel.
   if (has_column(data, "added_value") && has_column(data, "tangible_fixed_assets") &&
     has_column(data, "labour_share")) {
     data$va <- stata_float(log(data$added_value))
@@ -618,8 +604,6 @@ build_accounts_core <- function(config,
     data$slk <- stata_float(data$sl * data$k)
     data$l <- stata_float(log(data$employment))
     data$sll <- stata_float(data$labour_share * data$l)
-    # S12: Stata then floored negative MFP at the smallest non-negative value;
-    # exp() is never negative, so that step never applied and is dropped.
     data$MFP <- stata_float(exp(data$va - data$slk - data$sll))
     data$L3MFP <- panel_lag(data$MFP, 3, data$idf, data$year)
     data$MFP_gr <- stata_float((data$MFP - data$L3MFP) / data$L3MFP)
@@ -643,7 +627,7 @@ build_accounts_core <- function(config,
     "region_2d", "multiplant", "independent", "foreign_owned", "reg_techgrad", "ind_a38",
     "size_age"
   )
-  if (trade) groups <- c(setdiff(groups, "reg_techgrad"), "sector_exporter", "digit_sect") # n0_2
+  if (trade) groups <- c(setdiff(groups, "reg_techgrad"), "sector_exporter", "digit_sect")
   for (gr in intersect(groups, names(data))) {
     data[[paste0("L3", gr)]] <- panel_lag(data[[gr]], 3, data$idf, data$year)
   }
@@ -658,14 +642,15 @@ build_accounts_core <- function(config,
     }
   }
 
-  # Code tables Stata's `encode` assigned (sector_1d was fixed before the year
-  # trimming; no rows are dropped after the other encodes). Used to write the
-  # .dta exactly as Stata does and for Stata-style regression term names.
+  # Code tables of the string categories (sector_1d was fixed before the year
+  # trimming; no rows are dropped after this point). Used to store the
+  # categories as labelled codes in the .dta panel and for the regression term
+  # names.
   for (v in c("size_age", "ind_a38", "reg_techgrad", "region_2d", "sector_exporter")) {
     if (v %in% names(data)) encode_levels[[v]] <- stata_encode_levels(data[[v]])
   }
   if ("typology_UR" %in% names(data)) {
-    # the merge brings tl3_typology.dta's own `typology_UR` value label, which encode extends
+    # a typology file with its own `typology_UR` value label: its codes are kept and extended
     existing <- if (!is.null(tl3_typology)) attr(tl3_typology[["typology_UR"]], "labels") else NULL
     if (!is.null(existing)) existing <- stats::setNames(as.double(existing), names(existing))
     encode_levels$typology_UR <- stata_encode_levels(data$typology_UR, existing)
@@ -673,7 +658,7 @@ build_accounts_core <- function(config,
   out <- dplyr::as_tibble(data)
   attr(out, "stata_encode_levels") <- encode_levels
   # A user-supplied age_cat keeps the value label it arrived with (none if it
-  # had none): Stata only defines `agelab` when it builds age_cat itself.
+  # had none); the package's age labels apply only to an age_cat it builds itself.
   if (age_cat_supplied) attr(out, "age_cat_labels") <- list(attr(base_financials$age_cat, "labels"))
   out
 }
@@ -684,10 +669,8 @@ build_accounts_core <- function(config,
 #' All TL2 regions of a TL1 are merged into the TL1 when the small ones hold
 #' more than half of the TL1's HGET10 firms.
 #'
-#' Fix S3: in Stata a TL1 without any small TL2 had a missing share, which
-#' compares as +infinity, so large regions were merged too. Now such a TL1 has
-#' share 0 (not merged); a TL1 whose regions are all small but have no HGET10
-#' firm at all (0/0) has share 1 (merged), as in Stata.
+#' A TL1 without any small TL2 has share 0 (not merged); a TL1 whose regions
+#' are all small but have no HGET10 firm at all (0/0) has share 1 (merged).
 #'
 #' @param data Panel with `region_2d`, `year` and `HGET10`.
 #' @return Data frame with `region_2d` and `region_adj` (TL1 code or `region_2d`).
@@ -718,10 +701,10 @@ small_region_map <- function(data) {
     dplyr::select("region_2d", "region_adj")
 }
 
-#' Convert accounts_indicators to Stata's storage (labelled numeric categories)
+#' Convert accounts_indicators to its .dta storage (labelled numeric categories)
 #'
-#' Categories that Stata `encode`s become numeric codes in byte sort order;
-#' categories with a `label define` keep their codes and gain the labels; the
+#' String categories become numeric codes in byte sort order; categories with
+#' a value label (`value_labels`) keep their codes and gain the labels; the
 #' `L3` copies share their base variable's codes and labels.
 #'
 #' @param data Output of [build_accounts_indicators()].

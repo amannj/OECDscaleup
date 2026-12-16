@@ -23,12 +23,12 @@ A variant of \code{\link[=compute_characteristics]{compute_characteristics()}}:
 \itemize{
 \item \strong{p1}: scalers, non-scalers and heavy/light exporting turnover scalers
 (\code{HGX}/\code{HGNX}) by exporter status, size-age group, sector group x
-exporter and digital intensity (all at t-3). The second package's
-statistics plus medians of export value, products and partners, the mean
+exporter and digital intensity (all at t-3). The statistics of
+\code{\link[=compute_characteristics]{compute_characteristics()}} plus medians of export value, products and partners, the mean
 share of the core product, and the shares of first-time exporters and
 importers. \code{HGX}/\code{HGNX} samples are not broken down by size-age or
 digital intensity.
-\item \strong{p2}: exporting scalers only (exporter at t), by the second package's
-breakdowns, trade statistics only plus the share of heavy exporters.
+\item \strong{p2}: exporting scalers only (exporter at t), by the breakdowns of
+\code{\link[=compute_characteristics]{compute_characteristics()}}, trade statistics only plus the share of heavy exporters.
 }
 }

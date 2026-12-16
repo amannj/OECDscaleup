@@ -7,8 +7,7 @@
 output_labels
 }
 \description{
-Stata's \verb{export delimited} writes the value label instead of the code
-(unless \code{nolabel} is given), so these columns carry the label text in the
-original output files.
+These columns of the output tables carry the label text instead of the
+code (see \code{output_codes}).
 }
 \keyword{internal}

@@ -1,5 +1,5 @@
 # Synthetic `base_financials`-shaped fixtures, matching `variable_dictionary` (data-raw/variable_dictionary.R).
-# No real firm microdata ships with the source package (it's confidential and
+# No real firm microdata ships with the package (it's confidential and
 # country-specific), so all test data here is fabricated.
 
 #' A fresh, uniquely-named temp directory for a single test (base R only, no

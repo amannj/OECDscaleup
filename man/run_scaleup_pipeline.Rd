@@ -33,7 +33,7 @@ The regional typology and the exchange rates are the package's
 \link{tl3_typology} (for \code{config$tl_classification}) and \link{exchange_rates},
 unless a \code{tl3_typology} or \code{exchange_rates} file is in \code{config$input_dir}.
 
-Each input may be a Stata \code{.dta} file or a \code{.csv} file with a schema of
+Each input may be a \code{.dta} file or a \code{.csv} file with a schema of
 its column types (see \code{\link[=write_input_schema]{write_input_schema()}}); a file in both formats
 stops the run.
 }

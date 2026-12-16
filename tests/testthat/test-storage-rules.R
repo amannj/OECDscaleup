@@ -1,6 +1,5 @@
-# Behaviour that must match the original Stata code bit for bit (found and
-# verified in the Stata <-> R reproduction, 2026-11-18). Several of these are
-# Stata *bugs* reproduced on purpose; they will change in the fixes phase.
+# Storage and arithmetic rules of the indicator build: missing values from
+# x/0 and ln(0), float storage, .dta storage types and labelled categories.
 
 cfg_fr <- function() config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
 
@@ -38,7 +37,7 @@ test_that("L3age is created in the birth_year branch", {
 })
 
 test_that("dta_storage_types reads every storage type from .dta headers (formats 118, 117, 115)", {
-  # fixtures written by Stata 19.5 (save; saveold version(13); saveold version(11))
+  # fixtures: the same variables saved in .dta formats 118, 117 and 115
   want <- c(v_byte = "byte", v_int = "int", v_long = "long", v_float = "float",
             v_double = "double", v_str = "str", v_strl = "str")
   expect_equal(dta_storage_types(test_path("fixtures", "types_118.dta")), want)
@@ -52,8 +51,8 @@ test_that("dta_storage_types reads every storage type from .dta headers (formats
   expect_null(dta_storage_types(f))
 })
 
-test_that("rescaling a float variable rounds to single precision, as Stata's replace does", {
-  # n0_1: `replace v = v/1000` leaves a float (or byte/int) variable float, a long/double one double
+test_that("rescaling a float variable rounds to single precision", {
+  # v/1000 leaves a float (or byte/int) variable float, a long/double one double
   expect_equal(stata_replace_type(c("byte", "int", "long", "float", "double", NA)),
                c("float", "float", "double", "float", "double", "double"))
   cfg <- config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())
@@ -67,8 +66,7 @@ test_that("rescaling a float variable rounds to single precision, as Stata's rep
   expect_identical(as_float$added_value, as_double$added_value) # double stays double
 })
 
-test_that("plant counts replace number_plants/multiplant already in base_financials, as Stata's merge does", {
-  # Stata saves the plant merge back into base_financials, so a later run sees the columns already there
+test_that("plant counts replace number_plants/multiplant already in base_financials", {
   bf <- make_base_financials()
   bf$number_plants <- 5
   bf$multiplant <- 1
@@ -89,7 +87,7 @@ test_that("region_2d '.' becomes missing and never forms a '._<sector>' pair", {
   expect_false(any(startsWith(stats::na.omit(ai$reg_techgrad), "._")))
 })
 
-test_that("an exactly 10% a year 3-year growth is not a 10% high-growth event (Stata's ^)", {
+test_that("an exactly 10% a year 3-year growth is not a 10% high-growth event (see stata_pow())", {
   bf <- make_base_financials()
   bf$employment[bf$idf == 1 & bf$year == 2010] <- 100
   bf$employment[bf$idf == 1 & bf$year == 2013] <- 133.1
@@ -104,7 +102,7 @@ test_that("approximate medians of growth rates are medians, not means", {
   expect_true(any(differ, na.rm = TRUE))
 })
 
-test_that("accounts_indicators is written with Stata's labelled numeric categories", {
+test_that("accounts_indicators is written to .dta with labelled numeric categories", {
   ai <- build_accounts_indicators(cfg_fr(), make_base_financials())
   st <- as_stata_accounts(ai)
   expect_true(haven::is.labelled(st$region_2d))

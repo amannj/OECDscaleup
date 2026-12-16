@@ -7,6 +7,7 @@
 evolution_cohort(data, spec, t, groups, config)
 }
 \description{
-The original design has one cohort, t = 2017 (so t-6 = 2011, t+3 = 2020).
+With \code{analysis_years = "original"} there is one cohort, t = 2017 (so t-6 =
+2011, t+3 = 2020).
 }
 \keyword{internal}

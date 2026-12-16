@@ -38,7 +38,7 @@ persistence_category_groups <- function() {
   )
 }
 
-#' 6-tier FOLLOW/LEAD classification (Stata's sequential-overwrite rules)
+#' 6-tier FOLLOW/LEAD classification (sequential-overwrite rules: a later rule wins)
 #' @keywords internal
 classify_scaling_var <- function(f_hg, f_grvar3y, f_rev) {
   x <- rep(NA_real_, length(f_hg))
@@ -142,10 +142,10 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param accounts_indicators The output of [build_accounts_indicators()].
 #' @return A named list with up to 3 elements — `transitions`,
-#'   `evolutions_p1`, `evolutions_p2` — each a data frame matching PDF Table
-#'   3.4, or absent from the list if this country's panel was too short to
-#'   satisfy any `(hgstub, def)` combination's length requirement for that
-#'   output (mirrors the source: a short panel may produce none of the 3
+#'   `evolutions_p1`, `evolutions_p2` — each a data frame (see
+#'   `vignette("output-tables")`), or absent from the list if this country's
+#'   panel was too short to satisfy any `(hgstub, def)` combination's length
+#'   requirement for that output (a short panel may produce none of the 3
 #'   CSVs).
 #' @export
 compute_persistence <- function(config, accounts_indicators) {
@@ -174,7 +174,7 @@ compute_transitions <- function(config, accounts_indicators) {
     if (!length(cohorts)) next
 
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg)) {
-      data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year)) # gen (float)
+      data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year)) # stored as float
     }
     f3grvar3y <- panel_lead(data[[spec$grvar3y]], 3, data$idf, data$year)
     f3othgrvar3y <- panel_lead(data[[spec$othgrvar3y]], 3, data$idf, data$year)
@@ -189,7 +189,7 @@ compute_transitions <- function(config, accounts_indicators) {
     data$ALL <- 1L
     keep <- first_occurrence_flag(data$idf, data$year, data[[spec$hg]]) == 1 &
       data$year %in% cohorts &
-      !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # fix S9
+      !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # employers below 250 at t-3
     data <- data[keep, ]
     if (nrow(data) == 0) next
     f3grvar3y <- f3grvar3y[keep]
@@ -321,7 +321,8 @@ compute_evolutions <- function(config, accounts_indicators) {
 
 #' The evolution cells of one cohort: the scalers of year t, followed from t-6 to t+3
 #'
-#' The original design has one cohort, t = 2017 (so t-6 = 2011, t+3 = 2020).
+#' With `analysis_years = "original"` there is one cohort, t = 2017 (so t-6 =
+#' 2011, t+3 = 2020).
 #' @keywords internal
 evolution_cohort <- function(data, spec, t, groups, config) {
   acc_p1 <- list()
@@ -332,7 +333,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
     data <- data[keep == 1, ]
     if (nrow(data) == 0) return(list())
 
-    # every copy is a float `gen` in Stata
+    # every copy is stored as float
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg, spec$grvar3y, spec$othgrvar3y)) {
       data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year))
     }
@@ -347,7 +348,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
       # (stats::ave: a supplied `exit` may flag several years, whose mean must be R's)
       data[[paste0(v, "_year")]] <- stats::ave(v_year, data$idf, FUN = function(x) mean(x, na.rm = TRUE))
       data[[paste0(v, "_year")]][is.nan(data[[paste0(v, "_year")]])] <- NA_real_
-      # `replace <var>_year = . if <var> == .`
+      # missing where the flag itself is missing
       data[[paste0(v, "_year")]][is.na(data[[v]])] <- NA_real_
     }
 
@@ -362,7 +363,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
     pos_grvar1y <- as.integer(!is.na(data[[spec$grvar1y]]) & data[[spec$grvar1y]] > 0.10)
     data$nb_years_grow <- group_fill(pos_grvar1y, data$idf, "sum")
 
-    keep2 <- data$year == t & !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # fix S9
+    keep2 <- data$year == t & !is.na(data$L3employment) & data$L3employment > 0 & data$L3employment < 250 # employers below 250 at t-3
     data <- data[keep2, ]
     if (nrow(data) == 0) return(list())
     if (!is.null(f3_exit_acq)) f3_exit_acq <- f3_exit_acq[keep2]
@@ -382,7 +383,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
       data$FOLLOW <- ifelse(stata_num(f3_exit_acq) == 1, 0, data$FOLLOW)
     }
     data$FOLLOW_othvar <- classify_other_var(data[[paste0("F3", spec$othhg)]], data[[paste0("F3", spec$othgrvar3y)]])
-    # NB: FOLLOW_othvar gets no exit_acq override in evolutions, as in n1_3_persistence.do.
+    # NB: FOLLOW_othvar gets no exit_acq override in evolutions (unlike in transitions).
 
     data$ALL <- 1L
 

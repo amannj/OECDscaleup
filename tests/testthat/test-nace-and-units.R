@@ -1,4 +1,4 @@
-# Fix N1 (NACE Rev. 2 / Rev. 2.1) and fix N2 (unit of the money variables).
+# NACE revision (Rev. 2 / Rev. 2.1) and the unit of the money variables.
 
 cfg_n <- function(...) config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), ...)
 
@@ -63,7 +63,7 @@ test_that("the excluded sectors are found by division, and by letter only withou
   expect_false(any(ai$idf %in% 11:12))
 })
 
-test_that("N3: findep_rat4 does not depend on the unit (capex that cancels to zero stays zero)", {
+test_that("findep_rat4 does not depend on the unit (capex that cancels to zero stays zero)", {
   d <- data.frame(idf = 1, year = 2010:2012,
                   tangible_fixed_assets = c(1234567, 1200000, 1300000),
                   depr_amort = c(0, 34567, 50000), cash_flow = c(100, 100, 30000))
@@ -91,7 +91,7 @@ test_that("financials_unit: euros are rescaled when declared, and stop the build
   # thousands declared as euros: too small after the division
   expect_error(build_accounts_indicators(cfg_n(nace_revision = "2", financials_unit = "EUR"), bf),
                "too small", class = "OECDscaleup_data_error")
-  # the default keeps the original country list
+  # the default follows country_patches$rescale_to_thousands
   expect_equal(config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())$financials_unit, "EUR")
   expect_equal(cfg_n(nace_revision = "2")$financials_unit, "EUR thousand")
 })

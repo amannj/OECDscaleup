@@ -18,7 +18,7 @@
 #' [tl3_typology] (for `config$tl_classification`) and [exchange_rates],
 #' unless a `tl3_typology` or `exchange_rates` file is in `config$input_dir`.
 #'
-#' Each input may be a Stata `.dta` file or a `.csv` file with a schema of
+#' Each input may be a `.dta` file or a `.csv` file with a schema of
 #' its column types (see [write_input_schema()]); a file in both formats
 #' stops the run.
 #'
@@ -74,8 +74,8 @@ run_scaleup_pipeline <- function(config) {
 #' writes `trade_accounts_indicators_<country>` (in the format of
 #' `base_financials`) to `config$input_dir` and
 #' `n16_trade_characteristics_p1_<country>.csv` / `..._p2_...` to
-#' `config$output_dir`. The second package ([run_scaleup_pipeline()]) is not
-#' needed first: the trade package builds its own panel.
+#' `config$output_dir`. [run_scaleup_pipeline()] is not needed first: the
+#' trade package builds its own panel.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @return Invisibly, a list with the `p1` and `p2` tables.

@@ -4,13 +4,13 @@
 #'
 #' * **p1**: scalers, non-scalers and heavy/light exporting turnover scalers
 #'   (`HGX`/`HGNX`) by exporter status, size-age group, sector group x
-#'   exporter and digital intensity (all at t-3). The second package's
-#'   statistics plus medians of export value, products and partners, the mean
+#'   exporter and digital intensity (all at t-3). The statistics of
+#'   [compute_characteristics()] plus medians of export value, products and partners, the mean
 #'   share of the core product, and the shares of first-time exporters and
 #'   importers. `HGX`/`HGNX` samples are not broken down by size-age or
 #'   digital intensity.
-#' * **p2**: exporting scalers only (exporter at t), by the second package's
-#'   breakdowns, trade statistics only plus the share of heavy exporters.
+#' * **p2**: exporting scalers only (exporter at t), by the breakdowns of
+#'   [compute_characteristics()], trade statistics only plus the share of heavy exporters.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param trade_accounts_indicators The output of

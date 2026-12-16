@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{quartile_bin}
 \alias{quartile_bin}
-\title{Grouped equal-frequency quartile bins (Stata's \verb{xtile ..., nq(4)})}
+\title{Grouped equal-frequency quartile bins}
 \usage{
 quartile_bin(x, n = 4)
 }
@@ -23,11 +23,8 @@ package additionally imposes a minimum group size of 50 before calling this
 at all — see \code{compute_predictors()}).
 }
 \details{
-Stata's own \code{xtile} uses a percentile algorithm equivalent to R's
-\code{quantile(type = 2)} (see \code{percentile_stata()}). \code{statar::xtile()} is an
-independent reimplementation; its quartile assignments matched Stata 19.5
-exactly in the reproduction runs (every predictor type and desc_predictors
-cell, nine synthetic scenarios), provided the input is stored as Stata
-stores it (\code{float}, see \code{stata_float()}).
+The bins follow the percentile definition of \code{percentile_stata()}
+(\code{quantile(type = 2)}). They depend on the stored precision of the input,
+so the predictors are binned as stored (\code{float}, see \code{stata_float()}).
 }
 \keyword{internal}

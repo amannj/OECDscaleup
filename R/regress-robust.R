@@ -1,13 +1,13 @@
-#' Stata's `regress y x1 x2 i.(f1 f2), robust`, row for row
+#' Linear probability model with robust standard errors, one row per term
 #'
-#' Reproduces what the original code posts from `r(table)` for every
-#' coefficient in `e(b)`:
+#' Fits `y` on continuous regressors and factor dummies and reports every
+#' coefficient:
 #'
-#' * terms in Stata's order: continuous regressors, then each factor's levels
+#' * terms in this order: continuous regressors, then each factor's levels
 #'   in code order (the lowest level present is the base, named `<code>b.<var>`),
 #'   then `_cons`;
-#' * collinear regressors are dropped left to right with `_cons` kept (as
-#'   Stata's `_rmcoll` does) and still reported, as `o.<var>` /
+#' * collinear regressors are dropped left to right with `_cons` kept and
+#'   still reported, as `o.<var>` /
 #'   `<code>o.<var>`, with `b = 0` and missing `se`, `t`, `pval`, `lb95`,
 #'   `ub95`; base levels are reported the same way;
 #' * heteroskedasticity-robust (HC1) standard errors, `V = (X'X)^-1 X' diag(e^2)
@@ -18,16 +18,16 @@
 #'
 #' @param y Numeric response.
 #' @param X Data frame of continuous regressors (may have zero columns).
-#' @param factors Named list of numeric factor codes (Stata `i.` variables).
+#' @param factors Named list of numeric factor codes (categorical regressors).
 #' @param tol Relative tolerance for collinearity.
-#' @return `NULL` with fewer than 2 observations (Stata `r(2000)`/`r(2001)`;
-#'   a fit with zero residual degrees of freedom is still reported), else a list
+#' @return `NULL` with fewer than 2 observations (no fit; a fit with zero
+#'   residual degrees of freedom is still reported), else a list
 #'   with `N`, `df_r` and `table` (one row per coefficient: `indepvar, b, se,
 #'   t, pval, lb95, ub95`).
 #' @noRd
 stata_regress_robust <- function(y, X, factors = list(), tol = 1e-12) {
   n <- length(y)
-  if (n < 2) return(NULL) # regress: r(2000) no observations / r(2001) insufficient observations
+  if (n < 2) return(NULL) # no observations / insufficient observations
 
   cols <- list(); names_out <- character(0); is_base <- logical(0)
   for (nm in names(X)) {

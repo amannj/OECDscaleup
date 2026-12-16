@@ -1,8 +1,8 @@
-# Stata storage / arithmetic semantics. Each expectation below was observed in
-# Stata 19.5 output during the Stata <-> R reproduction (2026-11-18).
+# Storage and arithmetic helpers: float storage, missing values for
+# out-of-range results, power, string codes and the robust regression.
 
 test_that("stata_float() stores single precision and turns non-finite results into missing", {
-  # 8/10 is exactly 0.8 in double but 0.800000011920929 as a Stata float
+  # 8/10 is exactly 0.8 in double but 0.800000011920929 as a float
   expect_false(8 / 10 > 0.8)
   expect_true(stata_float(8 / 10) > 0.8)
   expect_equal(stata_float(c(1, Inf, -Inf, NaN, NA)), c(1, NA, NA, NA, NA))
@@ -13,9 +13,9 @@ test_that("stata_double() only maps x/0, ln(0) and 0/0 to missing", {
   expect_equal(stata_double(c(1 / 0, log(0), 0 / 0, 2.5)), c(NA, NA, NA, 2.5))
 })
 
-test_that("stata_pow() evaluates x^y as Stata does: exp(y * ln(x))", {
+test_that("stata_pow() evaluates x^y as exp(y * ln(x))", {
   expect_identical(stata_pow(8, 1 / 3), 1.9999999999999998)
-  # exactly 10% / 20% a year over three years is *not* above the threshold in Stata
+  # exactly 10% / 20% a year over three years is *not* above the threshold
   expect_false(stata_pow(1.331, 1 / 3) - 1 > 0.1)
   expect_false(stata_pow(1.728, 1 / 3) - 1 > 0.2)
   expect_true(1.331^(1 / 3) - 1 > 0.1) # ... while R's pow() says it is
@@ -27,14 +27,14 @@ test_that("stata_encode_levels() uses byte order and extends an existing label",
   codes <- stata_encode_levels(c("FRB0", "FR10", "FRa1", NA, "", "FR10"))
   expect_equal(names(codes), c("FR10", "FRB0", "FRa1")) # digits < upper case < lower case
   expect_equal(unname(codes), c(1, 2, 3))
-  # typology_UR: the tl3_typology.dta label (".." = 1, ...) is extended, not replaced
+  # typology_UR: the typology file's own label (".." = 1, ...) is extended, not replaced
   ext <- stata_encode_levels(c("Remote region", "..", "Metropolitan region"), existing = c(.. = 1, Intermediate = 2))
   expect_equal(ext[[".."]], 1)
   expect_equal(ext[["Metropolitan region"]], 3)
   expect_equal(ext[["Remote region"]], 4)
 })
 
-test_that("stata_regress_robust() reproduces regress, robust (HC1) and Stata's term names", {
+test_that("stata_regress_robust() gives OLS with HC1 robust standard errors and the term names", {
   set.seed(3)
   n <- 120
   d <- data.frame(y = rbinom(n, 1, .3), x = rbinom(n, 1, .25), g = sample(c(0, 6, 11), n, TRUE))

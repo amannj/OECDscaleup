@@ -28,8 +28,7 @@ also the number of destination countries (all and EU). Imports have no
 partner country in the data, so their partner counts are dropped.
 }
 \details{
-Values are stored as in the original routines (\code{float} totals, \code{double}
-sums); products whose 6-digit total is
+Values are stored as \code{float} totals and \code{double} sums; products whose 6-digit total is
 below 1 (thousand EUR) are blanked before the counts; a flow whose values
 were all missing stays missing after the collapse (which would sum them to
 0); a flow that is entirely absent stays missing for every firm.

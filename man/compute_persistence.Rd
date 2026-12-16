@@ -13,10 +13,10 @@ compute_persistence(config, accounts_indicators)
 }
 \value{
 A named list with up to 3 elements — \code{transitions},
-\code{evolutions_p1}, \code{evolutions_p2} — each a data frame matching PDF Table
-3.4, or absent from the list if this country's panel was too short to
-satisfy any \verb{(hgstub, def)} combination's length requirement for that
-output (mirrors the source: a short panel may produce none of the 3
+\code{evolutions_p1}, \code{evolutions_p2} — each a data frame (see
+\code{vignette("output-tables")}), or absent from the list if this country's
+panel was too short to satisfy any \verb{(hgstub, def)} combination's length
+requirement for that output (a short panel may produce none of the 3
 CSVs).
 }
 \description{

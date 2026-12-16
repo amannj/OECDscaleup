@@ -13,8 +13,8 @@ compute_contribution(config, accounts_indicators)
 }
 \value{
 A named list with two data frames, \code{contribution_p1} (creation/
-destruction detail) and \code{contribution_p2} (undifferentiated aggregate),
-matching PDF Table 3.5.
+destruction detail) and \code{contribution_p2} (undifferentiated aggregate);
+see \code{vignette("output-tables")}.
 }
 \description{
 For

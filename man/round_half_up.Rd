@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{round_half_up}
 \alias{round_half_up}
-\title{Round half away from zero (Stata's \code{round()} convention)}
+\title{Round half away from zero}
 \usage{
 round_half_up(x, digits = 0)
 }
@@ -16,10 +16,10 @@ A numeric vector, rounded half-away-from-zero.
 }
 \description{
 Base R's \code{round()} uses "round half to even" (banker's rounding): \code{round(0.5)}
-is \code{0}, \code{round(2.5)} is \code{2}. Stata's \code{round()} always rounds a \code{.5} away from
+is \code{0}, \code{round(2.5)} is \code{2}. This helper always rounds a \code{.5} away from
 zero: \code{round(0.5)} is \code{1}, \code{round(2.5)} is \code{3}. Several disclosure-control
 calculations in this package (e.g. \code{\link[=approx_median]{approx_median()}}'s "center" position) are
-defined in terms of Stata's convention, so this helper is used instead of
-base \code{round()} wherever the source Stata code calls \code{round()}.
+defined with this convention, so this helper is used instead of base
+\code{round()} throughout.
 }
 \keyword{internal}

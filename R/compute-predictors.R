@@ -105,8 +105,8 @@ predictors_type_labels <- c(
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param accounts_indicators The output of [build_accounts_indicators()].
 #' @return A named list with `desc_predictors` and `regs_predictors` data
-#'   frames (PDF Tables 3.6/3.7), or an empty list if the precondition isn't
-#'   met.
+#'   frames (see `vignette("output-tables")`), or an empty list if the
+#'   precondition isn't met.
 #' @export
 compute_predictors <- function(config, accounts_indicators) {
   data <- accounts_indicators
@@ -251,8 +251,7 @@ compute_predictors <- function(config, accounts_indicators) {
   scalers2 <- c("HGE10", "HGT10", "HGET10", "HGE20", "HGT20", "HGET20")
   # L3young/L3small are always created by build_accounts_indicators() for any
   # realistic dataset; intersect() guards only the pathological edge case
-  # where age data is entirely absent (which would make the source's own
-  # `foreach ... of varlist` error identically - see the comment above
+  # where age data is entirely absent (see the comment above
   # predictors_classify_type() and this function's tests).
   sample_cols <- intersect(c("ALL", "L3young", "L3small", tech_dummy_cols), names(data))
   keyvar_groups <- list("L3q4_MFP_d", "q4_MFP_gr_d", c("L3q4_avg_wage_d", "L3q4_phys_assets_d"))
@@ -278,11 +277,10 @@ compute_predictors <- function(config, accounts_indicators) {
             covariates_label <- if (controls_on) "yes" else "no"
             used_cats <- if (controls_on) cat_vars else character(0)
 
-            # `reg <scaler> <keyvars> [i.(<cat_vars>)] if year == <year> & <sample> == 1, robust`
-            # Fix S6 (decided 2026-11-20): only firms that can be scalers under this
-            # dependent variable (its HG pool: 10+ employees at t-3, growth known) and
-            # with fewer than 250 employees at t-3. Stata used every firm present at t-3,
-            # so micro and 250+ firms counted as non-scalers.
+            # LPM of <scaler> on <keyvars> (and the category dummies), robust SEs, in
+            # year <year> and sample <sample>, on the firms that can be scalers under
+            # this dependent variable (its HG pool: 10+ employees at t-3, growth known)
+            # and have fewer than 250 employees at t-3.
             pool <- paste0(sub("[0-9]+$", "", scaler), "_pool")
             row_filter <- !is.na(data$year) & data$year == year & stata_num(data[[sample]]) == 1 &
               stata_num(data[[pool]]) == 1 & !is.na(data$L3employment) & data$L3employment < 250
@@ -295,7 +293,7 @@ compute_predictors <- function(config, accounts_indicators) {
             })
             fit <- stata_regress_robust(as.double(est_sample[[scaler]]), est_sample[keyvars], factors)
             if (is.null(fit)) {
-              next # `cap reg` failed (no observations); k still advances per keyvar group
+              next # no fit (no observations); k still advances per keyvar group
             }
             ymean <- stata_round(mean(est_sample[[scaler]]), 0.0001)
 

@@ -1,10 +1,6 @@
-#' Value-label maps (Stata's `label define` / `label values`)
+#' Value-label maps of the coded category variables
 #'
-#' Most category variables in the source Stata code are stored as
-#' hand-assigned integer codes with an attached value-label map, later
-#' `decode`d back to readable strings for output "group" columns. R has no
-#' storage-efficiency reason to keep these as integers, so this package keeps
-#' only the variables whose codes are genuinely compared/ranged against
+#' The package keeps only the variables whose codes are compared with
 #' specific numbers elsewhere in the logic (`age_cat`, `size_cat`,
 #' `tech_grad`, plus the classification codes in `compute_persistence()` and
 #' `compute_predictors()`) as integers with a label map here; every other
@@ -15,8 +11,8 @@
 #' `multiplant`, `independent`, and `foreign_owned` are a deliberate dual-use
 #' case: they stay `0`/`1` numeric throughout (so they can be averaged into
 #' `share_*` columns), and are only mapped to `"Yes"`/`"No"`/`"Affiliate"`/
-#' `"Independent"` at the specific points where the source itself calls
-#' `decode` on them (when used as a `by`-category rather than an outcome).
+#' `"Independent"` where they are used as a grouping category rather than an
+#' outcome. In the stored .dta panel the coded variables carry these labels.
 #'
 #' @keywords internal
 value_labels <- list(
@@ -35,7 +31,7 @@ value_labels <- list(
   independent = c(`0` = "Affiliate", `1` = "Independent"),
   foreign_owned = c(`0` = "No", `1` = "Yes"),
   ALL = c(`1` = "full sample"),
-  # trade package: `label define digit_sectl` (n0_2) and `exporterl` (n1_6, L3exporter only)
+  # trade only: digit_sect, and exporter (as a grouping category, L3exporter only)
   digit_sect = c(`1` = "Low digital intensity", `2` = "Medium-low digital intensity",
                  `3` = "Medium-high digital intensity", `4` = "High digital intensity"),
   exporter = c(`0` = "Non-exporter", `1` = "Exporter")
@@ -43,9 +39,8 @@ value_labels <- list(
 
 #' Value labels of the classification codes written to the output CSVs
 #'
-#' Stata's `export delimited` writes the value label instead of the code
-#' (unless `nolabel` is given), so these columns carry the label text in the
-#' original output files.
+#' These columns of the output tables carry the label text instead of the
+#' code (see `output_codes`).
 #'
 #' @keywords internal
 output_labels <- list(
@@ -64,7 +59,7 @@ output_labels <- list(
            `6` = "Expansionist", `9` = "Missing info", `50` = "<50 year-sector N")
 )
 
-#' Write a code as Stata's `export delimited` does: its label, else the number
+#' Write a code as its label, else as the number
 #' @param x Numeric codes.
 #' @param map Named character vector (code -> label).
 #' @return A character vector (`NA` stays `NA`).
@@ -78,8 +73,8 @@ export_label <- function(x, map) {
 
 #' Decode a category column to its readable string label
 #'
-#' Generic dispatcher used everywhere the source calls `decode <cat>, gen
-#' (group)` on a loop variable that could be any of several category columns.
+#' Generic dispatcher used wherever a loop variable that could be any of
+#' several category columns becomes the `group` column of an output table.
 #' If `cat_name` has an entry in [value_labels], look up each value there;
 #' otherwise (e.g. `region_2d`, `ind_a38`, `reg_techgrad`) the column is
 #' already a plain string and is returned as-is.

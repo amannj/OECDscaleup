@@ -29,19 +29,18 @@ test_that("predictors_classify_type: no top-quartile predictor resolves to Expan
 
 test_that("rule 5 (Transformational) wins over rule 6 (Expansionist) when the two growth measures disagree", {
   # MFP_gr <= 0 (rule 6's own condition) but gross_profit_gr > 0 (rule 5) -
-  # rule 5 is applied after rule 6, so it wins - the documented edge case in
-  # the type classification of n1_3_predictors.do.
+  # rule 5 is applied after rule 6, so it wins.
   expect_equal(predictors_classify_type(mk(1, -0.05, 1, 1, gross_profit_gr = 0.1)), 5)
 })
 
-test_that("S4: a missing quartile keeps types 9/50; rules 5/6 need all three quartiles", {
-  # Stata (bug S4) let rules 5/6 overwrite 9/50 because a missing quartile
-  # compared as "not top quartile"; "none is top" needs all three known.
+test_that("a missing quartile keeps types 9/50; rules 5/6 need all three quartiles", {
+  # rules 5/6 do not overwrite 9/50: "none is top quartile" needs all three
+  # quartiles known.
   expect_equal(predictors_classify_type(mk(NA, 0.1, 1, 1)), 9) # missing MFP quartile
   expect_equal(predictors_classify_type(mk(1, 0.1, NA, 1)), 9) # missing phys_assets quartile
   expect_equal(predictors_classify_type(mk(1, 0.1, 1, NA)), 9) # missing avg_wage quartile
   expect_equal(predictors_classify_type(mk(NA, 0.1, 1, 1, L3less50_MFP = 1)), 50) # small-cell MFP
-  # all quartiles known: a missing MFP_gr is resolved by gross_profit_gr, as in Stata
+  # all quartiles known: a missing MFP_gr is resolved by gross_profit_gr
   expect_equal(predictors_classify_type(mk(1, NA, 1, 1)), 6) # gross_profit_gr = 0 <= 0
   expect_equal(predictors_classify_type(mk(1, NA, 1, 1, L3less50_phys_assets = 1)), 6)
 })

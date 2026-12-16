@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{stata_replace}
 \alias{stata_replace}
-\title{Stata-style conditional replace, preserving the existing value on \code{NA}}
+\title{Conditional replace, preserving the existing value on \code{NA}}
 \usage{
 stata_replace(cur, cond, value)
 }
@@ -18,14 +18,14 @@ stata_replace(cur, cond, value)
 A vector the same length/type as \code{cur}.
 }
 \description{
-Reproduces Stata's \verb{replace x = value if cond}: rows where \code{cond} is
-\code{FALSE} \strong{or \code{NA}} keep their current value of \code{x} unchanged; only rows
+Replaces \code{cur} by \code{value} where \code{cond} holds: rows where \code{cond} is
+\code{FALSE} \strong{or \code{NA}} keep their current value unchanged; only rows
 where \code{cond} is definitely \code{TRUE} get \code{value}. This differs from
 \code{\link[dplyr:if_else]{dplyr::if_else()}}, which returns \code{NA} when \code{cond} is \code{NA} — correct for a
-fresh \code{gen}-style computation (there is no "existing value" to fall back
-to), but wrong for a \code{replace}, where an unresolved condition must leave
-the row exactly as it was. Used throughout the sequential-overwrite
-classification rules (\code{tech_grad}, \code{ind_a38}, \code{type}, \code{FOLLOW}/\code{LEAD}, ...)
-of the Stata code, written as "later rule overwrites earlier" chains.
+fresh computation (there is no "existing value" to fall back to), but wrong
+for a replacement, where an unresolved condition must leave the row exactly
+as it was. Used throughout the sequential-overwrite classification rules
+(\code{tech_grad}, \code{ind_a38}, \code{type}, \code{FOLLOW}/\code{LEAD}, ...), written as "later
+rule overwrites earlier" chains.
 }
 \keyword{internal}

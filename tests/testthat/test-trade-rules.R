@@ -1,5 +1,5 @@
-# Fixes of bugs in the original Stata trade package (FixStataBugs branch). The bug ids (T1-T7)
-# refer to NEWS.md "Known issues inherited from the Stata code".
+# Trade rules: units, flows missing for a firm or for the whole file, product codes,
+# first-time exporters and EU membership.
 
 cfg_t <- function(country = "FR", ...) config_scaleup(nace_revision = "2", country = country, input_dir = tempdir(), output_dir = tempdir(), ...)
 tr_rows <- function(...) data.frame(..., stringsAsFactors = FALSE)
@@ -8,10 +8,10 @@ exports_imports <- function(idf = 1, year = 2015, value = c(5000, 3000)) {
           prod_code = c("84713000", "01012100"))
 }
 
-test_that("T1: the trade build rescales the financials like the base package; trade units are a setting", {
+test_that("the trade build rescales the financials like the baseline build; trade units are a setting", {
   bf <- make_base_financials()
   tr <- exports_imports(idf = 1, year = 2010)
-  # ES: financials divided by 1000 as in n0_1 (n0_2 did PT only)
+  # ES: financials divided by 1000 as in the baseline build
   es <- build_trade_accounts_indicators(cfg_t("ES"), bf, tr)
   base_es <- build_accounts_indicators(cfg_t("ES"), bf)
   one <- function(d, v) d[[v]][d$idf == 1 & d$year == 2010]
@@ -24,7 +24,7 @@ test_that("T1: the trade build rescales the financials like the base package; tr
   expect_error(cfg_t("FR", trade_value_unit = "USD"), class = "OECDscaleup_config_error")
 })
 
-test_that("T2: a firm in the trade file without one of the flows has 0 for it, not missing", {
+test_that("a firm in the trade file without one of the flows has 0 for it, not missing", {
   tr <- rbind(
     tr_rows(idf = 1, year = 2015, trade_type = 1, trade_value = 3, code_destin = "", prod_code = "01012100"),  # imports only
     tr_rows(idf = 2, year = 2015, trade_type = 2, trade_value = 4, code_destin = "DE", prod_code = "01012100") # exports only
@@ -39,7 +39,7 @@ test_that("T2: a firm in the trade file without one of the flows has 0 for it, n
   expect_true(is.na(build_trade_panel(cfg_t(), tr)$exp_value[2]))
 })
 
-test_that("T4: trade data without import rows no longer stop; imports are unknown, not 0", {
+test_that("trade data without import rows run; imports are unknown, not 0", {
   bf <- make_base_financials()
   tr <- tr_rows(idf = 1, year = 2010:2012, trade_type = 2, trade_value = 5, code_destin = "DE", prod_code = "01012100")
   p <- build_trade_panel(cfg_t(), tr)
@@ -51,16 +51,16 @@ test_that("T4: trade data without import rows no longer stop; imports are unknow
   expect_error(build_trade_panel(cfg_t(), tr[0, ]), class = "OECDscaleup_data_error")
 })
 
-test_that("T5: product codes with letters are counted, and leading zeros are kept", {
+test_that("product codes with letters are counted, and leading zeros are kept", {
   tr <- tr_rows(idf = 1, year = 2015, trade_type = c(2, 2, 2, 2, 1), trade_value = c(5, 4, 3, 2, 1),
                 code_destin = c("DE", "DE", "DE", "DE", ""),
                 prod_code = c("0101AB00", "010121", "10121", ".", "01012100"))
   p <- build_trade_panel(cfg_t(), tr)
-  expect_equal(p$exp_products, 3) # 0101AB, 010121, 10121 ("." is missing); Stata stopped
+  expect_equal(p$exp_products, 3) # 0101AB, 010121, 10121 ("." is missing)
   expect_equal(p$exp_value, 14)
 })
 
-test_that("T3: y4_exporter is unknown while a firm exporting from its first observed year is in t-3..t", {
+test_that("y4_exporter is unknown while a firm exporting from its first observed year is in t-3..t", {
   bf <- make_base_financials_wide()
   years <- 2011:2020
   ex <- function(id, from) tr_rows(idf = id, year = years, trade_type = 2, trade_value = ifelse(years >= from, 100, 0),
@@ -72,7 +72,7 @@ test_that("T3: y4_exporter is unknown while a firm exporting from its first obse
   expect_equal(y4(2), c(0, 0, 0, 0, 0, 1, 1, 1, 1, 0))     # starts exporting in 2016: first-time 2016-2019
 })
 
-test_that("T6: EU partners follow the membership of the year (UK until 2020, Croatia from 2013)", {
+test_that("EU partners follow the membership of the year (UK until 2020, Croatia from 2013)", {
   rows <- function(y) tr_rows(idf = 1, year = y, trade_type = c(2, 2, 2, 1), trade_value = 5,
                               code_destin = c("GB", "HR", "DE", ""), prod_code = "01012100")
   p <- build_trade_panel(cfg_t(), rbind(rows(2012), rows(2015), rows(2021)))

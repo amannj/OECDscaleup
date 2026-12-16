@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{percentile_stata}
 \alias{percentile_stata}
-\title{Percentile, using Stata's algorithm (Hyndman & Fan "Type 2")}
+\title{Percentile, Hyndman & Fan "Type 2"}
 \usage{
 percentile_stata(x, probs)
 }
@@ -15,10 +15,10 @@ percentile_stata(x, probs)
 A named numeric vector of the requested percentiles.
 }
 \description{
-Stata's \verb{summarize, detail} / \verb{_pctile} / \code{xtile} all use a percentile
-algorithm confirmed equivalent to R's \code{quantile(type = 2)} (Hyndman & Fan
-1996) — \emph{not} R's default \code{type = 7}. Used here instead of bare
-\code{stats::quantile()} wherever the source computes \code{r(p1)}/\code{r(p99)} for
-winsorizing or trimming.
+The percentiles used for winsorizing and trimming are those of R's
+\code{quantile(type = 2)} (Hyndman & Fan 1996: the inverse of the empirical
+distribution function, averaging at discontinuities) — \emph{not} R's default
+\code{type = 7}. Used instead of bare \code{stats::quantile()} wherever a 1st or 99th
+percentile is computed for winsorizing or trimming.
 }
 \keyword{internal}

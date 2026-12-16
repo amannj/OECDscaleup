@@ -1,7 +1,7 @@
 # Input files in .dta or .csv: the package reads what it gets.
 #
 # Every input file (base_financials_<CT>, plants_RAW_<CT>, trade_RAW_<CT>, and the optional
-# tl3_typology, exchange_rates) may be a Stata .dta file or a CSV file. A CSV file comes with a
+# tl3_typology, exchange_rates) may be a .dta file or a CSV file. A CSV file comes with a
 # schema, <file>_schema.csv, giving the type of each column, so that codes stay text (leading
 # zeros of product and region codes) and numbers stay numbers. The intermediate panels
 # (accounts_indicators_<CT>, trade_accounts_indicators_<CT>) are written in the format of
@@ -38,7 +38,7 @@ read_optional_input <- function(dir, stem) {
 
 is_csv <- function(path) grepl("\\.csv$", path, ignore.case = TRUE)
 schema_path <- function(path) sub("\\.csv$", "_schema.csv", path, ignore.case = TRUE)
-input_format <- function(path) if (is_csv(path)) "CSV" else "Stata .dta"
+input_format <- function(path) if (is_csv(path)) "CSV" else ".dta"
 
 # The schema of a CSV input: a data frame with columns variable and type.
 read_schema <- function(path) {
@@ -126,7 +126,7 @@ read_input <- function(path, columns = NULL) {
   d
 }
 
-# Storage types of a .dta input (for the rescaling as Stata does it); NULL for a CSV input,
+# Storage types of a .dta input (for the rescaling to EUR thousand); NULL for a CSV input,
 # whose values are read as double.
 input_storage_types <- function(path) if (is_csv(path)) NULL else dta_storage_types(path)
 

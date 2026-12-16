@@ -13,8 +13,8 @@ compute_predictors(config, accounts_indicators)
 }
 \value{
 A named list with \code{desc_predictors} and \code{regs_predictors} data
-frames (PDF Tables 3.6/3.7), or an empty list if the precondition isn't
-met.
+frames (see \code{vignette("output-tables")}), or an empty list if the
+precondition isn't met.
 }
 \description{
 The

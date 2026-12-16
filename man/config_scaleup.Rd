@@ -58,15 +58,15 @@ means "share held by the 2 largest firms"). Default \code{2}.}
 
 \item{financials_unit}{The unit of the money variables in
 \code{base_financials}: \code{"EUR thousand"} (as the variable dictionary asks) or
-\code{"EUR"} (divided by 1000 on input). \code{NULL} (the default) follows the
-original package: EUR for the countries in
-\code{country_patches$rescale_to_thousands}, EUR thousand otherwise. The build
+\code{"EUR"} (divided by 1000 on input). \code{NULL} (the default): EUR for the
+countries in \code{country_patches$rescale_to_thousands}, EUR thousand
+otherwise. The build
 stops when turnover per employee does not fit EUR thousand after this step.}
 
 \item{trade_value_unit}{Trade package only: the unit of \code{trade_value} in
 \verb{trade_RAW_<country>}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
-\code{NULL} (the default) follows the trade package: EUR for PT and HU, EUR
-thousand otherwise (\code{country_patches$trade_values_in_eur}).}
+\code{NULL} (the default): EUR for PT and HU, EUR thousand otherwise
+(\code{country_patches$trade_values_in_eur}).}
 
 \item{tl_classification}{The OECD territorial classification of the region
 codes (\code{region_2d}, \code{region_3d}): \code{"TL2024"} (the default; NUTS 2024 for

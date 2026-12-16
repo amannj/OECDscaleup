@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{stata_num}
 \alias{stata_num}
-\title{Prepare a numeric vector for Stata-style comparison against a constant}
+\title{Compare with a missing value treated as larger than any number}
 \usage{
 stata_num(x)
 }
@@ -13,7 +13,7 @@ stata_num(x)
 A numeric vector with every \code{NA} replaced by \code{Inf}.
 }
 \description{
-In Stata, numeric missing (\code{.}) is internally a very large finite value, so
+The indicator rules treat a missing value as larger than any number, so
 \strong{every} comparison operator (\code{==}, \code{!=}, \code{>}, \code{<}, \code{>=}, \code{<=}) against a
 missing operand resolves to a definite \code{TRUE}/\code{FALSE} — never a further
 "missing" result. E.g. \code{age_cat == 0} is \code{FALSE} (not missing) when
@@ -21,10 +21,10 @@ missing operand resolves to a definite \code{TRUE}/\code{FALSE} — never a furt
 \code{<}/etc. instead propagate \code{NA} when either side is \code{NA}.
 }
 \details{
-\verb{stata_num(x) OP k} (for a literal constant \code{k}) reproduces Stata's
-behaviour by substituting \code{Inf} for \code{NA} before comparing — since \code{Inf} is
-larger than any finite \code{k}, every comparison operator then resolves the
-same way Stata's missing-as-largest-value convention would. Only use this
+\verb{stata_num(x) OP k} (for a literal constant \code{k}) gives this behaviour by
+substituting \code{Inf} for \code{NA} before comparing — since \code{Inf} is larger than
+any finite \code{k}, every comparison operator then resolves as the
+missing-as-largest-value convention requires. Only use this
 at the exact point of comparison (it must not replace the vector's stored
 value elsewhere); only valid when comparing against a literal, itself
 never-missing, constant — for comparisons between two possibly-missing

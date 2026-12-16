@@ -1,5 +1,4 @@
-# Trade package (n0_2 / n1_6). Each expectation below mirrors a line of the Stata code;
-# verified against Stata on the synthetic TR scenarios of the reproduction harness.
+# Trade package: the trade panel, the trade indicators and the trade characteristics.
 
 cfg_trade <- function(country = "FR", ...) {
   config_scaleup(nace_revision = "2", country = country, input_dir = tempdir(), output_dir = tempdir(), ...)
@@ -58,7 +57,7 @@ test_that("PT and HU trade values are divided by 1000, other countries' are not"
 })
 
 
-test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it (fix T2); y4_exporter and HGX", {
+test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it; y4_exporter and HGX", {
   bf <- make_base_financials_wide()
   years <- 2011:2020
   # firm 1 exports throughout with exports tripling from 2015; firm 2 only imports; firm 3 has no trade
@@ -68,12 +67,12 @@ test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it 
   out <- build_trade_accounts_indicators(cfg_trade(), bf, rbind(t1, t2))
   f <- function(id, y, v) out[[v]][out$idf == id & out$year == y]
   expect_equal(f(1, 2015, "exporter"), 1)
-  expect_equal(f(2, 2015, "exporter"), 0)  # import-only: a non-exporter (Stata: missing, T2)
+  expect_equal(f(2, 2015, "exporter"), 0)  # import-only: a non-exporter
   expect_equal(f(2, 2015, "importer"), 1)
   expect_equal(f(3, 2015, "exp_value"), 0)
   expect_equal(f(3, 2015, "exporter"), 0)
   # exporting from its first observed year (2011): first-time or not is unknown while 2011 is in
-  # t-3..t (fix T3; Stata: 1 in 2011-2014)
+  # t-3..t
   expect_equal(vapply(2011:2015, function(y) f(1, y, "y4_exporter"), numeric(1)), c(NA, NA, NA, NA, 0))
   # HGX = 1 only for an HGT scaler with export growth >= half the HGT turnover growth
   hgt <- out$HGT10 == 1 & out$idf == 1
@@ -87,7 +86,7 @@ test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it 
   expect_true(all(out$digit_sect == 3)) # sector 26 -> D26 -> medium-high digital intensity
 })
 
-test_that("compute_trade_characteristics returns p1 and p2 with n1_6's columns", {
+test_that("compute_trade_characteristics returns p1 and p2 with their columns", {
   bf <- make_base_financials_wide()
   set.seed(3)
   tr <- do.call(rbind, lapply(1:60, function(i) trade_rows(

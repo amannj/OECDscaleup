@@ -13,8 +13,8 @@ compute_characteristics(config, accounts_indicators)
 }
 \value{
 A data frame, one row per \verb{(sample, category, group, year)} cell,
-matching the column contract of \verb{n13_characteristics_<country>.csv}
-(PDF Table 3.3).
+with the columns of \verb{n13_characteristics_<country>.csv} (see
+\code{vignette("output-tables")}).
 }
 \description{
 For every combination of 24 firm samples (each HGF definition, its

@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{panel_lag}
 \alias{panel_lag}
-\title{Gap-aware panel lag (Stata's \code{Ln.var}, e.g. \code{l3.employment})}
+\title{Gap-aware panel lag (e.g. employment 3 years earlier)}
 \usage{
 panel_lag(x, n, id, time)
 }

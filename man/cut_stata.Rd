@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{cut_stata}
 \alias{cut_stata}
-\title{Bin a numeric variable into intervals (Stata's \verb{egen ... = cut(x), at(...)})}
+\title{Bin a numeric variable into intervals labelled by their lower bound}
 \usage{
 cut_stata(x, at)
 }
@@ -18,6 +18,6 @@ A numeric vector of interval lower bounds (or \code{NA}).
 Assigns each value of \code{x} to the half-open interval \verb{[at[i], at[i+1])} it
 falls in, labelling it with the interval's \strong{lower bound}. The final
 breakpoint is exclusive: values equal to or beyond it (and values below the
-first breakpoint) return \code{NA}, matching Stata's \code{cut()} egen function.
+first breakpoint) return \code{NA}.
 }
 \keyword{internal}

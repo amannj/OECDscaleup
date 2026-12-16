@@ -51,15 +51,14 @@ contribution_dominance <- function(data, sample, group, config) {
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param accounts_indicators The output of [build_accounts_indicators()].
 #' @return A named list with two data frames, `contribution_p1` (creation/
-#'   destruction detail) and `contribution_p2` (undifferentiated aggregate),
-#'   matching PDF Table 3.5.
+#'   destruction detail) and `contribution_p2` (undifferentiated aggregate);
+#'   see `vignette("output-tables")`.
 #' @export
 compute_contribution <- function(config, accounts_indicators) {
   data <- accounts_indicators
   groups <- contribution_categories(data)
-  # Fix S5: Stata computed the first and last year but never used them, so a
-  # panel starting after 2011 got a 2014 window without t-3 data (every firm
-  # then counts as an entrant). Keep only analysis years with t-3 in the panel.
+  # Only analysis years with t-3 in the panel (otherwise every firm would count
+  # as an entrant).
   analysis_years <- table_years(config, min(data$year, na.rm = TRUE), max(data$year, na.rm = TRUE), "contribution")
 
   # Only the columns used below: the balanced panel has (firms x years) rows,
@@ -94,7 +93,7 @@ compute_contribution <- function(config, accounts_indicators) {
   }
 
   # --- Step 5: recompute L3/S3 for employment/turnover on the balanced panel --
-  # `replace` keeps the variables' float storage type
+  # the recomputed values keep the variables' float storage type
   for (v in c("employment", "turnover")) {
     l3v <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
     data[[paste0("L3", v)]] <- l3v
@@ -117,7 +116,7 @@ compute_contribution <- function(config, accounts_indicators) {
       !(stata_num(data$employment) == 0 & stata_num(data$L3employment) == 0),
   ]
 
-  # --- Step 8: restrict to the analysis years (Stata's 5, within the panel) ----
+  # --- Step 8: restrict to the analysis years (table_years()) ------------------
   data <- data[data$year %in% analysis_years, ]
 
   # --- Step 9/10: sample-independent helper columns ----------------------------
@@ -163,9 +162,9 @@ compute_contribution <- function(config, accounts_indicators) {
           if (identical(sample, "entrants") && identical(group, "L3age_cat")) next
 
           # --- detail block -> contribution_p1 ---
-          # Stata: `if _N == 0 { restore; continue }` - an empty detail block also
-          # skips the aggregate block below (so `exiting` gets its p2 rows only
-          # from the D pass, since exiting firms never create).
+          # An empty detail block also skips the aggregate block below (so
+          # `exiting` gets its p2 rows only from the D pass, since exiting firms
+          # never create).
           cell_cols <- intersect(c("year", group, "firms", config$dom_vars, paste0("L3", config$dom_vars)), names(data))
           detail <- data[n_xy == 1, cell_cols]
           if (nrow(detail) == 0) next

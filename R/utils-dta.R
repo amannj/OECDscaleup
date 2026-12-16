@@ -1,16 +1,16 @@
-# Storage types of the variables in a Stata .dta file.
+# Storage types of the variables in a .dta file.
 #
 # haven::read_dta() returns every numeric column as an R double and does not
-# say how Stata stored it. That matters where the Stata code changes a value in
-# place: `replace v = v/1000` keeps a `float` variable `float` (the result is
-# rounded to single precision), promotes `byte`/`int` to `float`, and `long` to
-# `double` (checked against Stata 19.5).
+# say how the file stored it. That matters where a value is changed in place:
+# rescaling to EUR thousand (v/1000) keeps a `float` variable `float` (the
+# result is rounded to single precision), turns `byte`/`int` into `float`, and
+# `long` into `double`.
 
-#' Stata storage type of every variable in a .dta file
+#' Storage type of every variable in a .dta file
 #'
-#' Reads only the file header (formats 113-115 and 117-119, i.e. Stata 8 and
-#' later). Returns `NULL` for anything it cannot parse, so callers fall back to
-#' treating every numeric column as `double`.
+#' Reads only the file header (.dta formats 113-115 and 117-119). Returns
+#' `NULL` for anything it cannot parse, so callers fall back to treating every
+#' numeric column as `double`.
 #'
 #' @param path Path to a `.dta` file.
 #' @return A named character vector (names = variable names), values
@@ -73,7 +73,7 @@ read_dta_types <- function(path) {
   stats::setNames(unname(type), nm)
 }
 
-#' Storage type Stata leaves after `replace v = <non-integer expression>`
+#' Storage type of a variable after it is replaced by a non-integer value
 #'
 #' @param type Original storage types (as from `dta_storage_types()`); `NA`
 #'   or unknown means `double`.

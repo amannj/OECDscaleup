@@ -30,9 +30,9 @@ devtools::test()              # run the test suite
    every exported function should have test coverage for its normal case,
    at least one edge case (missing/NA inputs are the most common source of
    subtle bugs in this codebase — see `stata_num()`/`stata_replace()`'s
-   documentation for why), and, for anything touching Stata-derived
-   semantics, a test that documents *why* the expected value is what it is
-   (not just that it matches).
+   documentation for why), and, for anything touching the missing-value,
+   rounding or storage rules, a test that documents *why* the expected value
+   is what it is (not just that it matches).
 3. Run `devtools::document()` if you added or changed any roxygen comments,
    and commit the regenerated files under `man/` and `NAMESPACE`.
 4. Run `devtools::test()` and `devtools::check()` locally before opening a
@@ -44,9 +44,8 @@ devtools::test()              # run the test suite
 - Follow the tidyverse style already used throughout (`snake_case`,
   `dplyr`-based data wrangling, roxygen2 with markdown enabled).
 - Prefer adding a well-named, tested helper in `R/utils-panel.R` over
-  inlining a workaround for a Stata/R semantic gap — `stata_num()` and
-  `stata_replace()` both started this way, and a third such gap is likely
-  to recur elsewhere in the codebase.
+  inlining a workaround for a missing-value or storage rule — `stata_num()`
+  and `stata_replace()` both started this way.
 - Don't add speculative configuration options, abstractions, or generality
   beyond what an actual, current requirement needs.
 

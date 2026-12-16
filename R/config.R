@@ -33,14 +33,14 @@
 #'   `NULL` (the default): one revision for every year.
 #' @param financials_unit The unit of the money variables in
 #'   `base_financials`: `"EUR thousand"` (as the variable dictionary asks) or
-#'   `"EUR"` (divided by 1000 on input). `NULL` (the default) follows the
-#'   original package: EUR for the countries in
-#'   `country_patches$rescale_to_thousands`, EUR thousand otherwise. The build
+#'   `"EUR"` (divided by 1000 on input). `NULL` (the default): EUR for the
+#'   countries in `country_patches$rescale_to_thousands`, EUR thousand
+#'   otherwise. The build
 #'   stops when turnover per employee does not fit EUR thousand after this step.
 #' @param trade_value_unit Trade package only: the unit of `trade_value` in
 #'   `trade_RAW_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
-#'   `NULL` (the default) follows the trade package: EUR for PT and HU, EUR
-#'   thousand otherwise (`country_patches$trade_values_in_eur`).
+#'   `NULL` (the default): EUR for PT and HU, EUR thousand otherwise
+#'   (`country_patches$trade_values_in_eur`).
 #' @param tl_classification The OECD territorial classification of the region
 #'   codes (`region_2d`, `region_3d`): `"TL2024"` (the default; NUTS 2024 for
 #'   EU countries) or `"TL2021"` (NUTS 2021). It selects the regional typology
@@ -196,8 +196,7 @@ print.scaleup_config <- function(x, ...) {
 
 #' Check whether a column exists and is non-empty in a data frame
 #'
-#' Mirrors the source's pervasive `cap confirm v <var>` / `cap summ <var>`
-#' guards: many financial and category variables are optional per
+#' Many financial and category variables are optional per
 #' [variable_dictionary], and whole blocks of logic are silently
 #' skipped (not errored) when a given country's raw data lacks them.
 #'

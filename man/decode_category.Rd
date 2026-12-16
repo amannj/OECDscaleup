@@ -15,7 +15,8 @@ decode_category(x, cat_name)
 A character vector.
 }
 \description{
-Generic dispatcher used everywhere the source calls \verb{decode <cat>, gen (group)} on a loop variable that could be any of several category columns.
+Generic dispatcher used wherever a loop variable that could be any of
+several category columns becomes the \code{group} column of an output table.
 If \code{cat_name} has an entry in \link{value_labels}, look up each value there;
 otherwise (e.g. \code{region_2d}, \code{ind_a38}, \code{reg_techgrad}) the column is
 already a plain string and is returned as-is.

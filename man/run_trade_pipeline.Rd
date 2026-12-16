@@ -21,6 +21,6 @@ Reads \verb{base_financials_<country>},
 writes \verb{trade_accounts_indicators_<country>} (in the format of
 \code{base_financials}) to \code{config$input_dir} and
 \verb{n16_trade_characteristics_p1_<country>.csv} / \code{..._p2_...} to
-\code{config$output_dir}. The second package (\code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}}) is not
-needed first: the trade package builds its own panel.
+\code{config$output_dir}. \code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}} is not needed first: the
+trade package builds its own panel.
 }

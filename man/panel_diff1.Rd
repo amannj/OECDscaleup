@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-panel.R
 \name{panel_diff1}
 \alias{panel_diff1}
-\title{First-difference panel operator (Stata's \code{D1.var})}
+\title{First-difference panel operator}
 \usage{
 panel_diff1(x, id, time)
 }

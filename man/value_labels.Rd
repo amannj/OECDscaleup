@@ -2,16 +2,12 @@
 % Please edit documentation in R/labels.R
 \name{value_labels}
 \alias{value_labels}
-\title{Value-label maps (Stata's \verb{label define} / \verb{label values})}
+\title{Value-label maps of the coded category variables}
 \usage{
 value_labels
 }
 \description{
-Most category variables in the source Stata code are stored as
-hand-assigned integer codes with an attached value-label map, later
-\code{decode}d back to readable strings for output "group" columns. R has no
-storage-efficiency reason to keep these as integers, so this package keeps
-only the variables whose codes are genuinely compared/ranged against
+The package keeps only the variables whose codes are compared with
 specific numbers elsewhere in the logic (\code{age_cat}, \code{size_cat},
 \code{tech_grad}, plus the classification codes in \code{compute_persistence()} and
 \code{compute_predictors()}) as integers with a label map here; every other
@@ -23,7 +19,7 @@ nothing ever compares them to a specific hardcoded value.
 \code{multiplant}, \code{independent}, and \code{foreign_owned} are a deliberate dual-use
 case: they stay \code{0}/\code{1} numeric throughout (so they can be averaged into
 \verb{share_*} columns), and are only mapped to \code{"Yes"}/\code{"No"}/\code{"Affiliate"}/
-\code{"Independent"} at the specific points where the source itself calls
-\code{decode} on them (when used as a \code{by}-category rather than an outcome).
+\code{"Independent"} where they are used as a grouping category rather than an
+outcome. In the stored .dta panel the coded variables carry these labels.
 }
 \keyword{internal}
