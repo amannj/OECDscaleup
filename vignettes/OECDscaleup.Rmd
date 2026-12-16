@@ -852,3 +852,11 @@ step 3.
 * The [function reference](https://amannj.github.io/OECDscaleup/reference/index.html)
   for every argument.
 * The [changelog](https://amannj.github.io/OECDscaleup/news/index.html).
+
+## Acknowledgements
+
+OECDscaleup is the result of a long-term joint effort. We thank the earlier
+OECD Scale Up team around Carlo Menon, and all official bodies, including
+national statistical offices, ministries and central banks, as well as all
+academic partners involved in the current and all previous stages of the
+project.

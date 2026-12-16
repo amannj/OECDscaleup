@@ -78,6 +78,14 @@ input data to try it.
 * The branch `Stata-to-R` holds version 0.1.0, the first translation of the
   OECD routines to R.
 
+## Acknowledgements
+
+OECDscaleup is the result of a long-term joint effort. We thank the earlier
+OECD Scale Up team around Carlo Menon, and all official bodies, including
+national statistical offices, ministries and central banks, as well as all
+academic partners involved in the current and all previous stages of the
+project.
+
 ## Development
 
 ```r
