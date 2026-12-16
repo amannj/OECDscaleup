@@ -3,8 +3,8 @@
 <!-- badges: start -->
 <!-- badges: end -->
 
-> **Development version.** OECDscaleup is under active development, so
-> functions and outputs may still change. Please report problems and
+> OECDscaleup is under active development, so functions and outputs may
+> still change between versions. Please report problems and
 > suggestions as an [issue on GitHub](https://github.com/amannj/OECDscaleup/issues)
 > or to scaleup@oecd.org. Use synthetic data in a report (for example from
 > `example_scaleup_data()`), never confidential firm data.
@@ -73,7 +73,7 @@ input data to try it.
 
 ## Versions
 
-* The default branch `ScalerAnalysis` holds the development version
+* The default branch `ScalerAnalysis` holds the current version, 0.2.0,
   described here.
 * The branch `Stata-to-R` holds version 0.1.0, the first translation of the
   OECD routines to R.

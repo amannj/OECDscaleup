@@ -7,7 +7,7 @@
 #' `config_scaleup(tl_classification = )`: `"TL2024"` (the default; NUTS 2024
 #' for EU countries) or `"TL2021"` (NUTS 2021).
 #'
-#' **Version.** Package version 0.2.0.9000 ships the OECD territorial
+#' **Version.** Package version 0.2.0 ships the OECD territorial
 #' correspondence table TL2024, version of **20 November 2026**: its TL2024
 #' regions (2,628 TL3 regions in 49 countries) and its TL2021 regions (2,598
 #' regions in 44 countries). The OECD revises the typologies in this table: the access-to-cities
@@ -66,7 +66,7 @@
 #' by the exchange rate. Without a rate for a year, the turnover growth of that
 #' year is missing; `check_inputs()` reports such years.
 #'
-#' **Version.** Package version 0.2.0.9000 covers **2008-2025**:
+#' **Version.** Package version 0.2.0 covers **2008-2025**:
 #' * CAD, DKK, HUF, RON: Eurostat `ert_bil_eur_a`, as extracted from the update
 #'   of 8 July 2026;
 #' * HRK: Croatia adopted the euro on 1 January 2023, and Eurostat no longer

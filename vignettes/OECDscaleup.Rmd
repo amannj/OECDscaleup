@@ -19,8 +19,8 @@ options(width = 90)
 ```
 
 ::: {.callout-note}
-**Development version.** OECDscaleup is under active development, so
-functions and outputs may still change. Please report problems and
+OECDscaleup is under active development, so functions and outputs may
+still change between versions. Please report problems and
 suggestions as an [issue on GitHub](https://github.com/amannj/OECDscaleup/issues)
 or to scaleup@oecd.org. Use synthetic data in a report (for example from
 `example_scaleup_data()`), never confidential firm data.
@@ -164,7 +164,7 @@ next step checks the data against them.
 
 The package ships its reference data: the OECD regional typology used for
 the urban/rural breakdown and the euro exchange rates of the non-euro
-countries. **Version 0.2.0.9000 ships the OECD territorial correspondence
+countries. **Version 0.2.0 ships the OECD territorial correspondence
 table TL2024 of 20 November 2026 (TL2024 and TL2021) and exchange rates for
 2008-2025.** The versions by package version are listed in
 [Input data: reference data](input-data.html#reference-data).

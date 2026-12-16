@@ -1,6 +1,4 @@
-# OECDscaleup 0.2.0.9000 (development version)
-
-The development version, on the default branch `ScalerAnalysis`.
+# OECDscaleup 0.2.0
 
 - **One package for the routines that were separate before.** The trade
   package (firm-level trade in goods: exporters, importers and exporting

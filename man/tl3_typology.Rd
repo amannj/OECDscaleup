@@ -47,7 +47,7 @@ typology), for the classification declared in
 for EU countries) or \code{"TL2021"} (NUTS 2021).
 }
 \details{
-\strong{Version.} Package version 0.2.0.9000 ships the OECD territorial
+\strong{Version.} Package version 0.2.0 ships the OECD territorial
 correspondence table TL2024, version of \strong{20 November 2026}: its TL2024
 regions (2,628 TL3 regions in 49 countries) and its TL2021 regions (2,598
 regions in 44 countries). The OECD revises the typologies in this table: the access-to-cities

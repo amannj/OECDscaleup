@@ -32,7 +32,7 @@ by the exchange rate. Without a rate for a year, the turnover growth of that
 year is missing; \code{check_inputs()} reports such years.
 }
 \details{
-\strong{Version.} Package version 0.2.0.9000 covers \strong{2008-2025}:
+\strong{Version.} Package version 0.2.0 covers \strong{2008-2025}:
 \itemize{
 \item CAD, DKK, HUF, RON: Eurostat \code{ert_bil_eur_a}, as extracted from the update
 of 8 July 2026;

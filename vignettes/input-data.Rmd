@@ -226,7 +226,7 @@ Two reference tables ship with the package and are updated with it:
 
 | Package version | Regional typology (`tl3_typology`) | Exchange rates (`exchange_rates`) |
 |---|---|---|
-| **0.2.0.9000** (current) | OECD territorial correspondence table TL2024, **version of 20 November 2026**: TL2024 (default) and TL2021 | **2008-2025**: Eurostat `ert_bil_eur_a` (update of 8 July 2026); Croatia: ECB annual averages to 2022, the fixed conversion rate 7.53450 from 2023 (euro adoption) |
+| **0.2.0** (current) | OECD territorial correspondence table TL2024, **version of 20 November 2026**: TL2024 (default) and TL2021 | **2008-2025**: Eurostat `ert_bil_eur_a` (update of 8 July 2026); Croatia: ECB annual averages to 2022, the fixed conversion rate 7.53450 from 2023 (euro adoption) |
 | 0.1.0 | OECD TL2021 typology | 2008-2022 |
 
 The OECD revises the typology within a version of the classification: in

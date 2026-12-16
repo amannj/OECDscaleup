@@ -1,6 +1,6 @@
 Package: OECDscaleup
 Title: Measuring the Scale-Up of SMEs
-Version: 0.2.0.9000
+Version: 0.2.0
 Authors@R:
     person("OECD", "Scale Up Team", , "scaleup@oecd.org", role = c("aut", "cre", "cph"))
 Description: Builds the firm-level high-growth-firm (HGF) / scale-up

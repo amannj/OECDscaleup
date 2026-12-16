@@ -2,9 +2,9 @@ url: https://amannj.github.io/OECDscaleup/
 template:
   bootstrap: 5
 
-# A development version (x.y.z.9000) is built at the site root, labelled as in development
+# Released versions (x.y.z) are built at the site root
 development:
-  mode: unreleased
+  mode: release
 
 home:
   links:
