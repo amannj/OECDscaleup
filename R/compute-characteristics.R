@@ -10,7 +10,7 @@
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A data frame, one row per `(sample, category, group, year)` cell,
-#'   with the columns of `baseline_characteristics_<country>.csv` (see
+#'   with the columns of `baseline_characteristics_<CTY>.csv` (see
 #'   `vignette("output-tables")`).
 #' @export
 compute_characteristics <- function(config, indicator_panel) {

@@ -2,14 +2,14 @@
 #'
 #' After [run_baseline()] (or [run_trade()]):
 #' reads the indicator panel those write to `config$input_dir`, preferring
-#' `trade_indicator_panel_<country>` (it adds exporter status as a
-#' breakdown) over `baseline_indicator_panel_<country>`, `.dta` or `.csv`, runs
+#' `trade_indicator_panel_<CTY>` (it adds exporter status as a
+#' breakdown) over `baseline_indicator_panel_<CTY>`, `.dta` or `.csv`, runs
 #' [compute_top_scalers()] twice (without and with `joint_growth`) and
 #' [compute_midcap_crossings()], and writes to `config$output_dir`:
-#' * `hgs_top_scalers_<country>.csv` (both versions, column `joint_growth`);
-#' * `hgs_midcap_incidence_<country>.csv`, `hgs_midcap_entry_<country>.csv`,
-#'   `hgs_midcap_by_year_<country>.csv`, `hgs_midcap_coverage_<country>.csv`,
-#'   `hgs_midcap_hazard_<country>.csv`.
+#' * `hgs_top_scalers_<CTY>.csv` (both versions, column `joint_growth`);
+#' * `hgs_midcap_incidence_<CTY>.csv`, `hgs_midcap_entry_<CTY>.csv`,
+#'   `hgs_midcap_by_year_<CTY>.csv`, `hgs_midcap_coverage_<CTY>.csv`,
+#'   `hgs_midcap_hazard_<CTY>.csv`.
 #'
 #' The money variables of the indicator panel are in EUR thousand (the build
 #' rescales them, see `monetary_unit` in [config_scaleup()]), as the mid-cap

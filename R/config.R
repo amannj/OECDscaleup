@@ -4,10 +4,11 @@
 #' passed to every function of the package.
 #'
 #' @param country ISO 3166-1 alpha-3 country code (three letters, e.g.
-#'   `"FRA"`). It names the input and output files and selects the
-#'   country-specific defaults of [country_settings].
-#' @param input_dir Folder holding `baseline_financials_<country>` (and
-#'   `baseline_plants_<country>` if available), as `.dta` files or `.csv` files
+#'   `"FRA"`). It names the input and output files (`<CTY>` in the file names
+#'   of the documentation) and selects the country-specific defaults of
+#'   [country_settings].
+#' @param input_dir Folder holding `baseline_financials_<CTY>` (and
+#'   `baseline_plants_<CTY>` if available), as `.dta` files or `.csv` files
 #'   with a schema ([write_input_schema()]). Must already exist.
 #' @param output_dir Folder the final CSV outputs and logs are written to.
 #'   Must already exist.
@@ -36,7 +37,7 @@
 #'   EUR thousand otherwise. The build stops when turnover per employee does
 #'   not fit EUR thousand after this step.
 #' @param trade_monetary_unit The monetary unit of the trade extension
-#'   (`trade_value` in `trade_transactions_<country>`): `"EUR"` (divided by
+#'   (`trade_value` in `trade_transactions_<CTY>`): `"EUR"` (divided by
 #'   1000) or `"EUR thousand"`. `NULL` (the default): EUR for the countries
 #'   in `country_settings$trade_values_in_eur`, EUR thousand otherwise. Each
 #'   extension with data of its own has its own `<extension>_monetary_unit`.

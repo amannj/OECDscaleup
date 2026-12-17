@@ -48,7 +48,7 @@ Eurostat values for CAD, DKK, HUF and RON; for HRK values within 0.02 \% of the
 ECB averages). See \code{vignette("input-data")} for the versions by package
 version.
 
-An \code{exchange_rates.dta} in the input folder replaces this table in
-\code{\link[=run_baseline]{run_baseline()}} and \code{\link[=run_trade]{run_trade()}}.
+\code{config_scaleup(exchange_rates = )} replaces this table with another (a data
+frame, or the path to a \code{.dta} or \code{.csv} file).
 }
 \keyword{datasets}

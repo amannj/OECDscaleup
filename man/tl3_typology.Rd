@@ -63,8 +63,8 @@ access-to-cities typology of about 200 regions changed (most in Germany and
 Türkiye). \code{check_inputs()} reports how many region codes of the data match
 each classification.
 
-A \code{tl3_typology.dta} in the input folder replaces this table in
-\code{\link[=run_baseline]{run_baseline()}} and \code{\link[=run_trade]{run_trade()}}; a table without a
+\code{config_scaleup(tl3_typology = )} replaces this table with another (a data
+frame, or the path to a \code{.dta} or \code{.csv} file); a table without a
 \code{classification} column is used as it is.
 }
 \keyword{datasets}

@@ -23,8 +23,8 @@
 #' Türkiye). `check_inputs()` reports how many region codes of the data match
 #' each classification.
 #'
-#' A `tl3_typology.dta` in the input folder replaces this table in
-#' [run_baseline()] and [run_trade()]; a table without a
+#' `config_scaleup(tl3_typology = )` replaces this table with another (a data
+#' frame, or the path to a `.dta` or `.csv` file); a table without a
 #' `classification` column is used as it is.
 #'
 #' @format A data frame, one row per classification and TL3 region:
@@ -80,8 +80,8 @@
 #' ECB averages). See `vignette("input-data")` for the versions by package
 #' version.
 #'
-#' An `exchange_rates.dta` in the input folder replaces this table in
-#' [run_baseline()] and [run_trade()].
+#' `config_scaleup(exchange_rates = )` replaces this table with another (a data
+#' frame, or the path to a `.dta` or `.csv` file).
 #'
 #' @format A data frame with one row per currency and year:
 #' \describe{

@@ -15,15 +15,15 @@ Invisibly, a list of the tables written.
 \description{
 After \code{\link[=run_baseline]{run_baseline()}} (or \code{\link[=run_trade]{run_trade()}}):
 reads the indicator panel those write to \code{config$input_dir}, preferring
-\verb{trade_indicator_panel_<country>} (it adds exporter status as a
-breakdown) over \verb{baseline_indicator_panel_<country>}, \code{.dta} or \code{.csv}, runs
+\verb{trade_indicator_panel_<CTY>} (it adds exporter status as a
+breakdown) over \verb{baseline_indicator_panel_<CTY>}, \code{.dta} or \code{.csv}, runs
 \code{\link[=compute_top_scalers]{compute_top_scalers()}} twice (without and with \code{joint_growth}) and
 \code{\link[=compute_midcap_crossings]{compute_midcap_crossings()}}, and writes to \code{config$output_dir}:
 \itemize{
-\item \verb{hgs_top_scalers_<country>.csv} (both versions, column \code{joint_growth});
-\item \verb{hgs_midcap_incidence_<country>.csv}, \verb{hgs_midcap_entry_<country>.csv},
-\verb{hgs_midcap_by_year_<country>.csv}, \verb{hgs_midcap_coverage_<country>.csv},
-\verb{hgs_midcap_hazard_<country>.csv}.
+\item \verb{hgs_top_scalers_<CTY>.csv} (both versions, column \code{joint_growth});
+\item \verb{hgs_midcap_incidence_<CTY>.csv}, \verb{hgs_midcap_entry_<CTY>.csv},
+\verb{hgs_midcap_by_year_<CTY>.csv}, \verb{hgs_midcap_coverage_<CTY>.csv},
+\verb{hgs_midcap_hazard_<CTY>.csv}.
 }
 }
 \details{

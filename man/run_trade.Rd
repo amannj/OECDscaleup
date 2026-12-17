@@ -14,13 +14,13 @@ Invisibly, a list with the tables \code{trade_characteristics} and
 \code{trade_exporting_scalers}.
 }
 \description{
-Reads \verb{baseline_financials_<country>}, \verb{trade_transactions_<country>} and (if
-present) \verb{baseline_plants_<country>} (\code{.dta}, or \code{.csv} with a schema) from
+Reads \verb{baseline_financials_<CTY>}, \verb{trade_transactions_<CTY>} and (if
+present) \verb{baseline_plants_<CTY>} (\code{.dta}, or \code{.csv} with a schema) from
 \code{config$input_dir}; runs \code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}} and
-\code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}}; writes \verb{trade_indicator_panel_<country>}
+\code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}}; writes \verb{trade_indicator_panel_<CTY>}
 (in the format of \code{baseline_financials}) to \code{config$input_dir} and
-\verb{trade_characteristics_<country>.csv} and
-\verb{trade_exporting_scalers_<country>.csv} to \code{config$output_dir}. The
+\verb{trade_characteristics_<CTY>.csv} and
+\verb{trade_exporting_scalers_<CTY>.csv} to \code{config$output_dir}. The
 reference tables are those set in \code{\link[=config_scaleup]{config_scaleup()}}. \code{\link[=run_baseline]{run_baseline()}} is
 not needed first: the trade extension builds its own panel.
 }

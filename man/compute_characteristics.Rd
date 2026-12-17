@@ -13,7 +13,7 @@ compute_characteristics(config, indicator_panel)
 }
 \value{
 A data frame, one row per \verb{(sample, category, group, year)} cell,
-with the columns of \verb{baseline_characteristics_<country>.csv} (see
+with the columns of \verb{baseline_characteristics_<CTY>.csv} (see
 \code{vignette("output-tables")}).
 }
 \description{

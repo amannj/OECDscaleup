@@ -14,8 +14,8 @@ compute_trade_characteristics(config, trade_indicator_panel)
 }
 \value{
 A list with the data frames \code{trade_characteristics} and
-\code{trade_exporting_scalers}, written as \verb{trade_characteristics_<country>.csv}
-and \verb{trade_exporting_scalers_<country>.csv}.
+\code{trade_exporting_scalers}, written as \verb{trade_characteristics_<CTY>.csv}
+and \verb{trade_exporting_scalers_<CTY>.csv}.
 }
 \description{
 A variant of \code{\link[=compute_characteristics]{compute_characteristics()}}:

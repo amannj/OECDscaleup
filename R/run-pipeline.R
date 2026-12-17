@@ -5,7 +5,7 @@
 #' by the four independent downstream stages ([compute_characteristics()],
 #' [compute_persistence()], [compute_contribution()], [compute_predictors()]),
 #' and writes every output CSV to `config$output_dir` plus the intermediate
-#' panel `baseline_indicator_panel_<country>` back to `config$input_dir`, in the
+#' panel `baseline_indicator_panel_<CTY>` back to `config$input_dir`, in the
 #' format of `baseline_financials` (`.dta`, or `.csv` with its schema).
 #'
 #' This is the only function in the package that performs file I/O; every
@@ -64,13 +64,13 @@ run_baseline <- function(config) {
 
 #' Run the trade extension, reading and writing files on disk
 #'
-#' Reads `baseline_financials_<country>`, `trade_transactions_<country>` and (if
-#' present) `baseline_plants_<country>` (`.dta`, or `.csv` with a schema) from
+#' Reads `baseline_financials_<CTY>`, `trade_transactions_<CTY>` and (if
+#' present) `baseline_plants_<CTY>` (`.dta`, or `.csv` with a schema) from
 #' `config$input_dir`; runs [build_trade_indicator_panel()] and
-#' [compute_trade_characteristics()]; writes `trade_indicator_panel_<country>`
+#' [compute_trade_characteristics()]; writes `trade_indicator_panel_<CTY>`
 #' (in the format of `baseline_financials`) to `config$input_dir` and
-#' `trade_characteristics_<country>.csv` and
-#' `trade_exporting_scalers_<country>.csv` to `config$output_dir`. The
+#' `trade_characteristics_<CTY>.csv` and
+#' `trade_exporting_scalers_<CTY>.csv` to `config$output_dir`. The
 #' reference tables are those set in [config_scaleup()]. [run_baseline()] is
 #' not needed first: the trade extension builds its own panel.
 #'

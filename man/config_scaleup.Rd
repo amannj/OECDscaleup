@@ -23,11 +23,12 @@ config_scaleup(
 }
 \arguments{
 \item{country}{ISO 3166-1 alpha-3 country code (three letters, e.g.
-\code{"FRA"}). It names the input and output files and selects the
-country-specific defaults of \link{country_settings}.}
+\code{"FRA"}). It names the input and output files (\verb{<CTY>} in the file names
+of the documentation) and selects the country-specific defaults of
+\link{country_settings}.}
 
-\item{input_dir}{Folder holding \verb{baseline_financials_<country>} (and
-\verb{baseline_plants_<country>} if available), as \code{.dta} files or \code{.csv} files
+\item{input_dir}{Folder holding \verb{baseline_financials_<CTY>} (and
+\verb{baseline_plants_<CTY>} if available), as \code{.dta} files or \code{.csv} files
 with a schema (\code{\link[=write_input_schema]{write_input_schema()}}). Must already exist.}
 
 \item{output_dir}{Folder the final CSV outputs and logs are written to.
@@ -64,7 +65,7 @@ EUR thousand otherwise. The build stops when turnover per employee does
 not fit EUR thousand after this step.}
 
 \item{trade_monetary_unit}{The monetary unit of the trade extension
-(\code{trade_value} in \verb{trade_transactions_<country>}): \code{"EUR"} (divided by
+(\code{trade_value} in \verb{trade_transactions_<CTY>}): \code{"EUR"} (divided by
 1000) or \code{"EUR thousand"}. \code{NULL} (the default): EUR for the countries
 in \code{country_settings$trade_values_in_eur}, EUR thousand otherwise. Each
 extension with data of its own has its own \verb{<extension>_monetary_unit}.}

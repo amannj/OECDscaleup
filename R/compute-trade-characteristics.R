@@ -17,8 +17,8 @@
 #' @param trade_indicator_panel The output of
 #'   [build_trade_indicator_panel()].
 #' @return A list with the data frames `trade_characteristics` and
-#'   `trade_exporting_scalers`, written as `trade_characteristics_<country>.csv`
-#'   and `trade_exporting_scalers_<country>.csv`.
+#'   `trade_exporting_scalers`, written as `trade_characteristics_<CTY>.csv`
+#'   and `trade_exporting_scalers_<CTY>.csv`.
 #' @export
 compute_trade_characteristics <- function(config, trade_indicator_panel) {
   data <- trade_indicator_panel
