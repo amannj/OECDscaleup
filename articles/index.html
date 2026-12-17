@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">OECDscaleup</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,12 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/OECDscaleup.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-input-data" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Input data</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-input-data"><li><a class="dropdown-item" href="../articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
+    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
+  </ul></li>
+<li class="nav-item"><a class="nav-link" href="../articles/output-tables.html">Output tables</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -33,13 +39,30 @@
     </div>
 
     <div class="section ">
-      <h3>All vignettes</h3>
+      <h3>Getting started</h3>
       <div class="section-desc"></div>
 
-      <dl><dt><a href="OECDscaleup.html">Getting Started with OECDscaleup</a></dt>
+      <dl><dt><a href="OECDscaleup.html">Get started</a></dt>
         <dd>
       </dd></dl></div>
-  </main></div>
+    <div class="section ">
+      <h3>Input data</h3>
+      <div class="section-desc"><p>What each input variable should contain and what the package does with it.</p></div>
+
+      <dl><dt><a href="input-data.html">Input data: base_financials and plants_RAW</a></dt>
+        <dd>
+        </dd><dt><a href="input-trade-data.html">Input data for the trade package: trade_RAW</a></dt>
+        <dd>
+      </dd></dl></div>
+    <div class="section ">
+      <h3>Output tables</h3>
+      <div class="section-desc"><p>Every column of every output table, and the codes the tables use.</p></div>
+
+      <dl><dt><a href="output-tables.html">Output tables</a></dt>
+        <dd>
+      </dd></dl></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

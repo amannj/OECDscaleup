@@ -1,59 +1,60 @@
 # OECDscaleup
 
-`OECDscaleup` builds the firm-level “high-growth firm” (HGF) / scale-up
-indicators used in the OECD Scale Up project from confidential national
-firm microdata, and produces the disclosure-checked aggregate
-tabulations (characteristics, transitions/evolutions, contribution,
-predictors) shared back with the OECD.
+> **Development version.** OECDscaleup is under active development, so
+> functions and outputs may still change. Please report problems and
+> suggestions as an [issue on
+> GitHub](https://github.com/amannj/OECDscaleup/issues) or to
+> <scaleup@oecd.org>. Use synthetic data in a report (for example from
+> [`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)),
+> never confidential firm data.
 
-It is a behaviour-preserving translation of the OECD’s original Stata
-pipeline (`MASTER_OECD_p2.do` and 5 worker `.do` files, package version
-1.3) — see the
-[changelog](https://amannj.github.io/OECDscaleup/NEWS.md).
+OECDscaleup computes indicators on high-growth firms (“scalers”) from
+national firm-level microdata, for the OECD Scale Up project. It is part
+of the OECD’s work to understand SMEs and their potential to scale up:
+see [Helping SMEs scale
+up](https://www.oecd.org/en/about/programmes/helping-smes-scale-up.html).
+It builds on previous OECD routines written in Stata.
 
-## Verification against the Stata code
+The firm-level data never leave the national statistical institute that
+holds them: the package produces aggregate tables, with the statistics
+needed to check them for confidentiality before they are shared. It
+covers:
 
-The R output has been compared table by table with the original Stata
-code (run in Stata 19.5) on 9 synthetic scenarios built to reach every
-branch (country-specific rescaling, exchange rates and region
-aggregation, optional variables, short panels, dominance statistics, …)
-and on one full national firm-level dataset (confidential). All output
-tables match: rows, keys, labels and counts exactly, other values within
-a relative 1e-4.
-
-This branch (`Stata-to-R`) keeps this first version, 0.1.0. The
-development version, with the trade routines, the scaler analysis and
-the full documentation, is on the default branch `ScalerAnalysis`.
-
-Running on a full national panel needs a lot of memory (tens of GB for a
-panel of several million firm-years); reducing it is planned.
-
-Firm-level microdata is confidential and never leaves the country whose
-national statistical institute holds it, so **no real data ships with
-this package** — every input this package needs is documented in
-`variable_dictionary_v1.xlsx` from the original Stata package.
+- **the baseline**: a firm-year panel of indicators, and tables on the
+  characteristics of scalers, what happens before and after scaling,
+  their contribution to job and turnover creation, and the predictors of
+  scaling;
+- **the scaler analysis**: the fastest-growing scalers, and scalers that
+  grow into mid-caps;
+- **trade** (optional): exporters, importers and exporting scalers, from
+  firm-level trade in goods.
 
 ## Installation
 
-This package isn’t on CRAN — it’s distributed internally to the OECD
-Scale Up project’s participating national statistical institutes.
-Install from source:
+The package is not on CRAN. Install it from GitHub with `devtools`:
 
 ``` r
 
-# from a local clone/copy of the package source
-devtools::install_local("path/to/OECDscaleup")
-
-# or, from a git remote your organisation hosts internally
-devtools::install_git("https://your-internal-git-host/OECDscaleup.git")
+# install.packages("devtools")
+devtools::install_github("amannj/OECDscaleup", build_vignettes = TRUE)
 ```
 
-The package uses [renv](https://rstudio.github.io/renv/) to pin its
-exact dependency versions (`renv.lock`); run
-[`renv::restore()`](https://rstudio.github.io/renv/reference/restore.html)
-after cloning the source repository if you’re developing on it directly.
+## Getting started
 
-## Usage
+- [Get
+  started](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.html):
+  a step-by-step walkthrough of the whole analysis on simulated data.
+- [Input
+  data](https://amannj.github.io/OECDscaleup/articles/input-data.html)
+  and [Input data for
+  trade](https://amannj.github.io/OECDscaleup/articles/input-trade-data.html):
+  every input variable, how it is defined and what the package does with
+  it.
+- [Output
+  tables](https://amannj.github.io/OECDscaleup/articles/output-tables.html):
+  every column of every output table, and the codes the tables use.
+
+In short, with the input files of a country in `input_dir`:
 
 ``` r
 
@@ -61,30 +62,27 @@ library(OECDscaleup)
 
 cfg <- config_scaleup(
   country = "FR",
-  input_dir = "path/to/input",   # base_financials_FR.dta, etc.
-  output_dir = "path/to/output"
+  input_dir = "path/to/input",   # base_financials_FR.dta or .csv, ...
+  output_dir = "path/to/output",
+  nace_revision = "2"            # the NACE revision of the sector codes: "2" or "2.1"
 )
 
-# reads the raw .dta inputs, runs the full pipeline, writes every output CSV
-outputs <- run_scaleup_pipeline(cfg)
+check_inputs(cfg)          # checks the input files (counts only)
+run_scaleup_pipeline(cfg)  # the baseline tables
+run_scaler_analysis(cfg)   # top scalers and scalers to mid-caps
+run_trade_pipeline(cfg)    # optional: trade
 ```
 
-Every pipeline stage is also available as a pure function (data frame
-in, data frame out) if you already have your data loaded in R:
+No real data ship with the package;
+[`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)
+simulates input data to try it.
 
-``` r
+## Versions
 
-accounts_indicators <- build_accounts_indicators(cfg, base_financials)
-characteristics     <- compute_characteristics(cfg, accounts_indicators)
-persistence         <- compute_persistence(cfg, accounts_indicators)
-contribution        <- compute_contribution(cfg, accounts_indicators)
-predictors          <- compute_predictors(cfg, accounts_indicators)
-```
-
-See
-[`vignette("OECDscaleup")`](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.md)
-for a complete walkthrough with a synthetic worked example, including
-how to use the `dominance` confidentiality-check statistics.
+- The default branch `ScalerAnalysis` holds the development version
+  described here.
+- The branch `Stata-to-R` holds version 0.1.0, the first translation of
+  the OECD routines to R.
 
 ## Development
 
@@ -101,5 +99,5 @@ for more.
 
 ## License
 
-MIT — see
+CC0 1.0 Universal (public domain dedication) — see
 [`LICENSE.md`](https://amannj.github.io/OECDscaleup/LICENSE.md).
