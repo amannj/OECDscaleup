@@ -1,8 +1,7 @@
 # Winsorize the upper tail to `NA`
 
-`x` is set to `NA` wherever it exceeds its own 99th percentile (Stata
-algorithm — see
-[`percentile_stata()`](https://amannj.github.io/OECDscaleup/reference/percentile_stata.md));
+`x` is set to `NA` wherever it exceeds its own 99th percentile (see
+[`percentile_type2()`](https://amannj.github.io/OECDscaleup/reference/percentile_type2.md));
 values at or below the 99th percentile, and missing values, are returned
 unchanged.
 

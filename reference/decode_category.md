@@ -1,8 +1,8 @@
 # Decode a category column to its readable string label
 
-Generic dispatcher used everywhere the source calls
-`decode <cat>, gen (group)` on a loop variable that could be any of
-several category columns. If `cat_name` has an entry in
+Generic dispatcher used wherever a loop variable that could be any of
+several category columns becomes the `group` column of an output table.
+If `cat_name` has an entry in
 [value_labels](https://amannj.github.io/OECDscaleup/reference/value_labels.md),
 look up each value there; otherwise (e.g. `region_2d`, `ind_a38`,
 `reg_techgrad`) the column is already a plain string and is returned

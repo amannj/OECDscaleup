@@ -1,10 +1,10 @@
 # Annual average euro exchange rates
 
 Annual averages of the euro exchange rate (units of national currency
-per euro) for the non-euro countries in `country_patches$non_euro`:
+per euro) for the non-euro countries in `country_settings$non_euro`:
 Canada (CAD), Denmark (DKK), Croatia (HRK), Hungary (HUF) and Romania
 (RON).
-[`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
+[`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md)
 converts `turnover` to national currency with them before computing
 turnover growth, so that growth rates are not moved by the exchange
 rate. Without a rate for a year, the turnover growth of that year is
@@ -36,7 +36,7 @@ A data frame with one row per currency and year:
 
 - country:
 
-  2-letter country code, joined with `year` to the data.
+  ISO3 country code, joined with `year` to the data.
 
 ## Source
 
@@ -47,7 +47,7 @@ ECB, <https://data.ecb.europa.eu/data/datasets/EXR>. Built by
 
 ## Details
 
-**Version.** Package version 0.2.0.9000 covers **2008-2025**:
+**Version.** Package version 0.2.0 covers **2008-2025**:
 
 - CAD, DKK, HUF, RON: Eurostat `ert_bil_eur_a`, as extracted from the
   update of 8 July 2026;
@@ -66,6 +66,6 @@ same Eurostat values for CAD, DKK, HUF and RON; for HRK values within
 for the versions by package version.
 
 An `exchange_rates.dta` in the input folder replaces this table in
-[`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
+[`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md)
 and
-[`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md).
+[`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md).

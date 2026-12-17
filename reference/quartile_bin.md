@@ -1,4 +1,4 @@
-# Grouped equal-frequency quartile bins (Stata's `xtile ..., nq(4)`)
+# Grouped equal-frequency quartile bins
 
 Thin wrapper around
 [`statar::xtile()`](https://rdrr.io/pkg/statar/man/xtile.html)
@@ -31,11 +31,8 @@ An integer vector of bin numbers `1..n` (or `NA`).
 
 ## Details
 
-Stata's own `xtile` uses a percentile algorithm equivalent to R's
-`quantile(type = 2)` (see
-[`percentile_stata()`](https://amannj.github.io/OECDscaleup/reference/percentile_stata.md)).
-[`statar::xtile()`](https://rdrr.io/pkg/statar/man/xtile.html) is an
-independent reimplementation; its quartile assignments matched Stata
-19.5 exactly in the reproduction runs (every predictor type and
-desc_predictors cell, nine synthetic scenarios), provided the input is
-stored as Stata stores it (`float`, see `stata_float()`).
+The bins follow the percentile definition of
+[`percentile_type2()`](https://amannj.github.io/OECDscaleup/reference/percentile_type2.md)
+(`quantile(type = 2)`). They depend on the stored precision of the
+input, so the predictors are binned as stored (`float`, see
+`as_float32()`).

@@ -3,9 +3,7 @@
 Returns `1` only on the earliest `time` value (per `id`) at which
 `x == 1` — not the first row of each subsequent episode, the single
 first occurrence ever. `NA` values in `x` are treated as "not an event"
-and do not break the chain (matching Stata's
-[`sum()`](https://rdrr.io/r/base/sum.html) treating missing as `0` in
-the cumulative-sum idiom the source uses for this same purpose).
+and do not break the chain.
 
 ## Usage
 

@@ -1,6 +1,7 @@
-# 6-tier FOLLOW/LEAD classification (Stata's sequential-overwrite rules)
+# 6-tier follow/lead classification (sequential-overwrite rules: a later rule wins)
 
-6-tier FOLLOW/LEAD classification (Stata's sequential-overwrite rules)
+6-tier follow/lead classification (sequential-overwrite rules: a later
+rule wins)
 
 ## Usage
 

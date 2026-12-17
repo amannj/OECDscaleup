@@ -1,11 +1,12 @@
 # Variable dictionary of the input data
 
 The input variables the OECD Scale Up project asks for, one row per
-variable of each input file: the firm-level panel `base_financials`, the
-optional establishment file `plants_RAW` and, for the trade package, the
-transaction-level `trade_RAW`. It carries the OECD variable dictionary
-(definitions, formats, codings, sources, priorities and notes) and adds
-what this package does with each variable.
+variable of each input file: the firm-level panel `baseline_financials`,
+the optional establishment file `baseline_plants` and, for the trade
+extension, the transaction-level `trade_transactions`. It carries the
+OECD variable dictionary (definitions, formats, codings, sources,
+priorities and notes) and adds what this package does with each
+variable.
 [`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md)
 and
 [`vignette("input-trade-data")`](https://amannj.github.io/OECDscaleup/articles/input-trade-data.md)
@@ -23,12 +24,13 @@ A data frame with one row per dataset and variable:
 
 - dataset:
 
-  `"base_financials"`, `"plants_RAW"` or `"trade_RAW"`.
+  `"baseline_financials"`, `"baseline_plants"` or
+  `"trade_transactions"`.
 
 - file:
 
-  File name the pipeline reads from `input_dir`; `<CT>` is the
-  two-letter country code of
+  File name the pipeline reads from `input_dir`; `<CTY>` is the ISO3
+  country code of
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
 - variable:
@@ -81,8 +83,8 @@ A data frame with one row per dataset and variable:
 - money:
 
   `TRUE` for money variables, expected in EUR thousand and divided by
-  1000 when `financials_unit = "EUR"` (for `trade_value`:
-  `trade_value_unit = "EUR"`).
+  1000 when `monetary_unit = "EUR"` (for `trade_value`:
+  `trade_monetary_unit = "EUR"`).
 
 - negatives_missing:
 

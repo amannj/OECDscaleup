@@ -1,4 +1,4 @@
-# Gap-aware panel lag (Stata's `Ln.var`, e.g. `l3.employment`)
+# Gap-aware panel lag (e.g. employment 3 years earlier)
 
 Returns the value of `x` for the same panel unit (`id`) at `n` periods
 earlier in `time` — read from the record with that exact

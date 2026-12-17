@@ -7,13 +7,13 @@ entrant/incumbent/exiting status). The cohorts are set by
 `config_scaleup(analysis_years = )`, see
 [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md).
 Iterates over 8 `(hgstub, def)` HGF-definition combinations, each
-starting fresh from `accounts_indicators` — nothing computed for one
+starting fresh from `indicator_panel` — nothing computed for one
 combination carries into the next.
 
 ## Usage
 
 ``` r
-compute_persistence(config, accounts_indicators)
+compute_persistence(config, indicator_panel)
 ```
 
 ## Arguments
@@ -23,15 +23,16 @@ compute_persistence(config, accounts_indicators)
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- accounts_indicators:
+- indicator_panel:
 
   The output of
-  [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md).
+  [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md).
 
 ## Value
 
-A named list with up to 3 elements — `transitions`, `evolutions_p1`,
-`evolutions_p2` — each a data frame matching PDF Table 3.4, or absent
-from the list if this country's panel was too short to satisfy any
-`(hgstub, def)` combination's length requirement for that output
-(mirrors the source: a short panel may produce none of the 3 CSVs).
+A named list with up to 3 elements — `transitions`, `evolutions`,
+`evolutions_by_entry` — each a data frame (see
+[`vignette("output-tables")`](https://amannj.github.io/OECDscaleup/articles/output-tables.md)),
+or absent from the list if this country's panel was too short to satisfy
+any `(hgstub, def)` combination's length requirement for that output (a
+short panel may produce none of the 3 CSVs).

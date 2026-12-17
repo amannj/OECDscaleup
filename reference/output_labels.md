@@ -1,8 +1,7 @@
 # Value labels of the classification codes written to the output CSVs
 
-Stata's `export delimited` writes the value label instead of the code
-(unless `nolabel` is given), so these columns carry the label text in
-the original output files.
+These columns of the output tables carry the label text instead of the
+code (see `output_codes`).
 
 ## Usage
 

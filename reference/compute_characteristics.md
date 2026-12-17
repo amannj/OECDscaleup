@@ -12,7 +12,7 @@ concentration statistics.
 ## Usage
 
 ``` r
-compute_characteristics(config, accounts_indicators)
+compute_characteristics(config, indicator_panel)
 ```
 
 ## Arguments
@@ -22,13 +22,13 @@ compute_characteristics(config, accounts_indicators)
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- accounts_indicators:
+- indicator_panel:
 
   The output of
-  [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md).
+  [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md).
 
 ## Value
 
-A data frame, one row per `(sample, category, group, year)` cell,
-matching the column contract of `n13_characteristics_<country>.csv` (PDF
-Table 3.3).
+A data frame, one row per `(sample, category, group, year)` cell, with
+the columns of `baseline_characteristics_<country>.csv` (see
+[`vignette("output-tables")`](https://amannj.github.io/OECDscaleup/articles/output-tables.md)).

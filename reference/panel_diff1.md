@@ -1,4 +1,4 @@
-# First-difference panel operator (Stata's `D1.var`)
+# First-difference panel operator
 
 `x - panel_lag(x, 1, id, time)`.
 

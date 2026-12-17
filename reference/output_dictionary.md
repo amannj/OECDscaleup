@@ -1,9 +1,9 @@
 # Output dictionary: every column of every output table
 
 One row per column of the tables the pipelines write
-([`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md),
-[`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md),
-[`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md)),
+([`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md),
+[`run_high_growth_scalers()`](https://amannj.github.io/OECDscaleup/reference/run_high_growth_scalers.md),
+[`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md)),
 with its definition. The codes those tables use (samples, categories,
 classes, types, model terms) are in
 [output_codes](https://amannj.github.io/OECDscaleup/reference/output_codes.md).
@@ -27,12 +27,12 @@ A data frame with one row per table and column:
 
 - file:
 
-  The file written to `output_dir`; `<CT>` is the country code of
+  The file written to `output_dir`; `<CTY>` is the country code of
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
 - part:
 
-  `"Baseline"`, `"Scaler analysis"` or `"Trade (optional)"`.
+  `"Baseline"`, `"High-growth scalers"` or `"Trade extension"`.
 
 - function:
 
@@ -41,7 +41,7 @@ A data frame with one row per table and column:
 - column:
 
   The column name; `dom_<var>` stands for one column per variable in
-  `dom_vars` (only with `dominance = TRUE`).
+  `dominance_vars` (only with `dominance = TRUE`).
 
 - definition:
 

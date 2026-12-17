@@ -36,20 +36,20 @@ example_scaleup_data(n_firms = 3000, years = 2010:2022, seed = 1)
 
 A list of three data frames:
 
-- `base_financials`: one row per firm and year (`idf`, `year`,
+- `baseline_financials`: one row per firm and year (`idf`, `year`,
   `birth_year`, sector, region, employment and the financial variables,
   `independent`, `uco`, `exit_acq`); money in EUR thousand;
 
-- `plants_raw`: one row per plant and year (`idf`, `idp`, `year`);
+- `baseline_plants`: one row per plant and year (`idf`, `idp`, `year`);
 
-- `trade_raw`: one row per firm, year, flow, destination and product
-  (`idf`, `year`, `trade_type`, `trade_value`, `code_destin`,
+- `trade_transactions`: one row per firm, year, flow, destination and
+  product (`idf`, `year`, `trade_type`, `trade_value`, `code_destin`,
   `prod_code`).
 
 ## Details
 
 The data are random and mean nothing: the sizes, growth rates and ratios
-are only roughly plausible. The country is France (`"FR"`), so the
+are only roughly plausible. The country is France (`"FRA"`), so the
 region codes are real French NUTS codes that link to
 [tl3_typology](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)
 (TL2024).
@@ -59,9 +59,9 @@ region codes are real French NUTS codes that link to
 ``` r
 ex <- example_scaleup_data(n_firms = 200)
 sapply(ex, nrow)
-#> base_financials      plants_raw       trade_raw 
-#>            1614            2181            3199 
-head(ex$base_financials)
+#> baseline_financials     baseline_plants  trade_transactions 
+#>                1614                2181                3199 
+head(ex$baseline_financials)
 #>   idf year birth_year sector_1d sector_2d sector_3d region_2d region_3d
 #> 1   1 2010       1998         C        25       251      FRB0     FRB02
 #> 2   1 2011       1998         C        25       251      FRB0     FRB02
@@ -84,10 +84,10 @@ head(ex$base_financials)
 #> 5     167.1          677.4       1967.7            1244.1           37.3
 #> 6     166.4          674.6       1959.4            1238.9           37.2
 #>   independent uco exit_acq
-#> 1           1  FR        0
-#> 2           1  FR        0
-#> 3           1  FR        0
-#> 4           1  FR        0
-#> 5           1  FR        0
-#> 6           1  FR        0
+#> 1           1 FRA        0
+#> 2           1 FRA        0
+#> 3           1 FRA        0
+#> 4           1 FRA        0
+#> 5           1 FRA        0
+#> 6           1 FRA        0
 ```

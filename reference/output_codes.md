@@ -5,7 +5,7 @@ The values of the code columns of the output tables (see
 scaler definitions, samples, categories (breakdowns) and their groups,
 persistence classes, scaler types, regression terms and mid-cap
 definitions. A code in angle brackets is a pattern, e.g.
-`<scaler>_nonscaler_pool` for `HGE20_nonscaler_pool`.
+`<scaler>_nonscaler` for `HGE20_nonscaler`.
 
 ## Usage
 

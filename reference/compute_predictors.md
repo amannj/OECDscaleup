@@ -2,8 +2,8 @@
 
 The entire procedure is a no-op unless `added_value`,
 `tangible_fixed_assets`, and `labour_costs` all exist in
-`accounts_indicators`. First classifies first-time-eligible scalers into
-6 "driver" types based on which pre-period predictor(s) (productivity,
+`indicator_panel`. First classifies first-time-eligible scalers into 6
+"driver" types based on which pre-period predictor(s) (productivity,
 capital intensity, wages) sit in the top sector-year quartile, then fits
 a battery of linear-probability regressions of scaling on those same
 predictors.
@@ -11,7 +11,7 @@ predictors.
 ## Usage
 
 ``` r
-compute_predictors(config, accounts_indicators)
+compute_predictors(config, indicator_panel)
 ```
 
 ## Arguments
@@ -21,15 +21,17 @@ compute_predictors(config, accounts_indicators)
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- accounts_indicators:
+- indicator_panel:
 
   The output of
-  [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md).
+  [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md).
 
 ## Value
 
-A named list with `desc_predictors` and `regs_predictors` data frames
-(PDF Tables 3.6/3.7), or an empty list if the precondition isn't met.
+A named list with `predictor_types` and `predictor_regressions` data
+frames (see
+[`vignette("output-tables")`](https://amannj.github.io/OECDscaleup/articles/output-tables.md)),
+or an empty list if the precondition isn't met.
 
 ## Details
 

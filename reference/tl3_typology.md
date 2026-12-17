@@ -2,7 +2,7 @@
 
 The OECD territorial classification of small (TL3) regions, with their
 typologies.
-[`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
+[`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md)
 joins it to `region_3d` to give the urban/rural breakdown `typology_UR`
 (from the access-to-cities typology), for the classification declared in
 `config_scaleup(tl_classification = )`: `"TL2024"` (the default; NUTS
@@ -73,7 +73,7 @@ OECD territorial correspondence table TL2024 (version of 20 November
 
 ## Details
 
-**Version.** Package version 0.2.0.9000 ships the OECD territorial
+**Version.** Package version 0.2.0 ships the OECD territorial
 correspondence table TL2024, version of **20 November 2026**: its TL2024
 regions (2,628 TL3 regions in 49 countries) and its TL2021 regions
 (2,598 regions in 44 countries). The OECD revises the typologies in this
@@ -93,7 +93,7 @@ and Türkiye).
 reports how many region codes of the data match each classification.
 
 A `tl3_typology.dta` in the input folder replaces this table in
-[`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
+[`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md)
 and
-[`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md);
+[`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md);
 a table without a `classification` column is used as it is.

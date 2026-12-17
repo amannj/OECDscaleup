@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 600" width="720" height="600" role="img" aria-labelledby="wf-title wf-desc" font-family="Helvetica, Arial, sans-serif">
+  <title id="wf-title">The OECDscaleup workflow</title>
+  <desc id="wf-desc">The input data go through the configuration and the input checks into the indicator panel. From the indicator panel the package computes the four baseline tables (characteristics, before and after scaling, contribution, predictors) and the high-growth scalers (top scalers, scalers to mid-caps); trade is an optional extension. All output tables carry the statistics for the confidentiality checks.</desc>
+  <defs>
+    <marker id="wf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a7a7a"/>
+    </marker>
+  </defs>
+  <style>
+    .box { stroke-width: 1.5; }
+    .t { font-size: 15px; font-weight: bold; fill: #1a1a1a; }
+    .s { font-size: 13px; fill: #1a1a1a; }
+    .f { font-size: 12.5px; fill: #3a3a3a; font-family: Menlo, Consolas, monospace; }
+    .a { stroke: #7a7a7a; stroke-width: 2; fill: none; marker-end: url(#wf-arrow); }
+    .ad { stroke: #7a7a7a; stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#wf-arrow); }
+  </style>
+
+  <!-- input files -->
+  <rect class="box" x="160" y="10" width="400" height="58" rx="8" fill="#eeeeee" stroke="#7a7a7a"/>
+  <text class="t" x="360" y="33" text-anchor="middle">Input data</text>
+  <text class="f" x="360" y="54" text-anchor="middle">base_financials, plants (.dta or .csv)</text>
+  <line class="a" x1="360" y1="68" x2="360" y2="92"/>
+
+  <!-- 1 configuration -->
+  <rect class="box" x="160" y="94" width="400" height="54" rx="8" fill="#e3ecf8" stroke="#2f5c9a"/>
+  <text class="t" x="360" y="116" text-anchor="middle">1. Configuration</text>
+  <text class="f" x="360" y="137" text-anchor="middle">config_scaleup()</text>
+  <line class="a" x1="360" y1="148" x2="360" y2="172"/>
+
+  <!-- 2 check the inputs -->
+  <rect class="box" x="160" y="174" width="400" height="54" rx="8" fill="#e3ecf8" stroke="#2f5c9a"/>
+  <text class="t" x="360" y="196" text-anchor="middle">2. Check the inputs</text>
+  <text class="f" x="360" y="217" text-anchor="middle">check_inputs()</text>
+  <line class="a" x1="360" y1="228" x2="360" y2="252"/>
+
+  <!-- 3 indicator panel -->
+  <rect class="box" x="160" y="254" width="400" height="54" rx="8" fill="#e3ecf8" stroke="#2f5c9a"/>
+  <text class="t" x="360" y="276" text-anchor="middle">3. The indicator panel</text>
+  <text class="f" x="360" y="297" text-anchor="middle">build_indicator_panel()</text>
+
+  <!-- fan out -->
+  <path class="a" d="M 290 308 L 290 330 L 140 330 L 140 352"/>
+  <path class="a" d="M 400 308 L 400 330 L 380 330 L 380 352"/>
+  <path class="ad" d="M 520 308 L 520 330 L 600 330 L 600 352"/>
+
+  <!-- baseline tables -->
+  <rect class="box" x="10" y="354" width="260" height="140" rx="8" fill="#e4f3e7" stroke="#2e7d46"/>
+  <text class="t" x="140" y="377" text-anchor="middle">Baseline</text>
+  <text class="s" x="26" y="402">4. Characteristics of scalers</text>
+  <text class="s" x="26" y="424">5. Before and after scaling</text>
+  <text class="s" x="26" y="446">6. Contribution to job and</text>
+  <text class="s" x="44" y="464">turnover creation</text>
+  <text class="s" x="26" y="486">7. Predictors of scaling</text>
+
+  <!-- scaler analysis -->
+  <rect class="box" x="285" y="354" width="190" height="140" rx="8" fill="#fdf1dc" stroke="#b7791f"/>
+  <text class="t" x="380" y="377" text-anchor="middle">High-growth scalers</text>
+  <text class="s" x="300" y="402">8. Top scalers</text>
+  <text class="s" x="300" y="424">9. Scalers to mid-caps</text>
+
+  <!-- trade -->
+  <rect class="box" x="490" y="354" width="220" height="140" rx="8" fill="#f2f2f2" stroke="#7a7a7a" stroke-dasharray="6 4"/>
+  <text class="t" x="600" y="377" text-anchor="middle">Trade extension</text>
+  <text class="s" x="600" y="399" text-anchor="middle">(optional)</text>
+  <text class="f" x="600" y="424" text-anchor="middle">+ trade_transactions</text>
+  <text class="s" x="600" y="446" text-anchor="middle">exporters, importers,</text>
+  <text class="s" x="600" y="464" text-anchor="middle">exporting scalers</text>
+
+  <!-- into outputs -->
+  <line class="a" x1="140" y1="494" x2="140" y2="526"/>
+  <line class="a" x1="380" y1="494" x2="380" y2="526"/>
+  <line class="ad" x1="600" y1="494" x2="600" y2="526"/>
+
+  <!-- output tables -->
+  <rect class="box" x="10" y="528" width="700" height="62" rx="8" fill="#e3ecf8" stroke="#2f5c9a"/>
+  <text class="t" x="360" y="552" text-anchor="middle">Output tables (CSV), aggregates only</text>
+  <text class="s" x="360" y="575" text-anchor="middle">10. Confidentiality checks: dominance statistics and approximate medians in every table</text>
+</svg>

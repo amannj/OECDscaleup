@@ -1,4 +1,4 @@
-# n-period difference panel operator (Stata's `Sn.var`, e.g. `S3.employment`)
+# n-period difference panel operator (e.g. `S3employment`)
 
 `x - panel_lag(x, n, id, time)` — a single subtraction against the value
 `n` periods ago (not an iterated first-difference).

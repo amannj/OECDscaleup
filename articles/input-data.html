@@ -4,12 +4,24 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Input data: base_financials and plants_RAW • OECDscaleup</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Baseline input data: baseline_financials and baseline_plants • OECDscaleup</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Input data: base_financials and plants_RAW">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Baseline input data: baseline_financials and baseline_plants">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">OECDscaleup</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,12 +45,12 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-input-data" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Input data</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-input-data">
-<li><a class="dropdown-item" href="../articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
-    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
+<li><a class="dropdown-item" href="../articles/input-data.html">Baseline input data (baseline_financials, baseline_plants)</a></li>
+    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_transactions)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/output-tables.html">Output tables</a></li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -57,23 +69,20 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Input data: base_financials and plants_RAW</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Baseline input data: baseline_financials and baseline_plants</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/0.2.0.9000/vignettes/input-data.Rmd" class="external-link"><code>vignettes/input-data.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/main/vignettes/input-data.Rmd" class="external-link"><code>vignettes/input-data.Rmd</code></a></small>
       <div class="d-none name"><code>input-data.Rmd</code></div>
     </div>
 
     
     
-<p>OECD project on SME scaling up. For information: <a href="mailto:scaleup@oecd.org" class="email">scaleup@oecd.org</a>, <a href="mailto:juergen.amann@oecd.org" class="email">juergen.amann@oecd.org</a>.</p>
-<p>This article describes the firm-level input data of the scale-up
-pipeline (<code><a href="../reference/run_scaleup_pipeline.html">run_scaleup_pipeline()</a></code>): what each variable
-should contain, how high a priority it has, and what the package does
-with it. The trade package’s extra input is described in
-<code><a href="../articles/input-trade-data.html">vignette("input-trade-data")</a></code>. The same information is in
-the package dataset <code>variable_dictionary</code>
+<p>This article describes the input data of the baseline
+(<code><a href="../reference/run_baseline.html">run_baseline()</a></code>): what each variable should contain, how
+high a priority it has, and what the package does with it. The extra
+input of the trade extension is described in <a href="input-trade-data.html">Trade input data</a>. The same information
+is in the package dataset <code>variable_dictionary</code>
 (<code><a href="../reference/variable_dictionary.html">?variable_dictionary</a></code>), for use in code.</p>
 <p>Before a run, <code>check_inputs(cfg)</code> checks the files in
 <code>input_dir</code> against this dictionary: what would stop the
@@ -83,11 +92,14 @@ records, so it can be shared with the OECD team.</p>
 <div class="section level2">
 <h2 id="files">Files<a class="anchor" aria-label="anchor" href="#files"></a>
 </h2>
-<p>The pipeline reads its inputs from <code>config$input_dir</code>.
-Each file may be a Stata <code>.dta</code> file or a CSV file with a
-schema (see <a href="#csv-files">CSV files</a> below): the package reads
-what it gets. <code>&lt;CT&gt;</code> is the two-letter country code
-given to <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>.</p>
+<p>The baseline reads its input files from
+<code>config$input_dir</code>. Each file may be a <code>.dta</code> file
+or a CSV file with a schema (see <a href="#csv-files">CSV files</a>
+below): the package reads what it gets. <code>&lt;CTY&gt;</code> is the
+ISO3 country code (ISO 3166-1 alpha-3, for example <code>FRA</code> for
+France or <code>DEU</code> for Germany) given to
+<code>config_scaleup(country = )</code>; the package accepts no other
+form of country code.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -102,7 +114,7 @@ given to <code><a href="../reference/config_scaleup.html">config_scaleup()</a></
 <tbody>
 <tr class="odd">
 <td>
-<code>base_financials_&lt;CT&gt;.dta</code> or
+<code>baseline_financials_&lt;CTY&gt;.dta</code> or
 <code>.csv</code>
 </td>
 <td>Firm-level panel: one row per firm and year, basic variables with a
@@ -112,46 +124,64 @@ like)</td>
 </tr>
 <tr class="even">
 <td>
-<code>plants_RAW_&lt;CT&gt;.dta</code> or <code>.csv</code>
+<code>baseline_plants_&lt;CTY&gt;.dta</code> or
+<code>.csv</code>
 </td>
 <td>Establishment-level data: one row per plant and year</td>
 <td>optional (gives <code>multiplant</code>)</td>
 </tr>
+</tbody>
+</table>
+<p>The baseline writes the indicator panel
+<code>baseline_indicator_panel_&lt;CTY&gt;</code> back to the input
+folder, in the format of <code>baseline_financials</code>.</p>
+<div class="section level3">
+<h3 id="reference-tables">Reference tables<a class="anchor" aria-label="anchor" href="#reference-tables"></a>
+</h3>
+<p>Two reference tables are optional: by default the package uses its
+own (see <a href="#reference-data">Reference data</a> below).</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Table</th>
+<th>Content</th>
+<th>Default</th>
+</tr></thead>
+<tbody>
 <tr class="odd">
-<td>
-<code>tl3_typology.dta</code> or <code>.csv</code>
-</td>
-<td>OECD regional typology of TL3 regions</td>
-<td>not needed: replaces the package’s <code>tl3_typology</code>
-</td>
+<td><code>tl3_typology</code></td>
+<td>OECD regional typology of TL3 regions, for the urban/rural
+breakdown</td>
+<td>the package’s: the OECD territorial correspondence table TL2024
+(TL2024 and TL2021 regions)</td>
 </tr>
 <tr class="even">
-<td>
-<code>exchange_rates.dta</code> or <code>.csv</code>
-</td>
-<td>Annual average euro exchange rates</td>
-<td>not needed: replaces the package’s <code>exchange_rates</code>
-</td>
+<td><code>exchange_rates</code></td>
+<td>Annual average euro exchange rates of the non-euro countries</td>
+<td>the package’s, 2008-2025</td>
 </tr>
 </tbody>
 </table>
-<p>The regional typology and the exchange rates ship with the package
-(see <a href="#reference-data">Reference data</a> below). A
-<code>tl3_typology</code> or <code>exchange_rates</code> file in the
-input folder replaces them; remove such files from earlier rounds to use
-the package’s current tables. <code><a href="../reference/check_inputs.html">check_inputs()</a></code> says which
-tables are used.</p>
-<p>The pipeline writes the indicator panel
-<code>accounts_indicators_&lt;CT&gt;</code> back to the input folder, in
-the format of <code>base_financials</code>.</p>
+<p>A different table can be used instead, but it must be given
+explicitly in the configuration,
+<code>config_scaleup(tl3_typology = )</code> or
+<code>config_scaleup(exchange_rates = )</code>, as a data frame or as
+the path of a <code>.dta</code> or <code>.csv</code> file; a file in the
+input folder is not picked up. See <a href="OECDscaleup.html#configuration">Get started: configuration</a> for
+an example.</p>
+</div>
 <div class="section level3">
 <h3 id="csv-files">CSV files<a class="anchor" aria-label="anchor" href="#csv-files"></a>
 </h3>
 <p>A file in both formats stops the run: keep one. A CSV file comes with
 a <strong>schema</strong>, a small CSV file next to it named
 <code>&lt;file&gt;_schema.csv</code> (for example
-<code>base_financials_FR_schema.csv</code>), with one row per column of
-the data file and two columns:</p>
+<code>baseline_financials_FRA_schema.csv</code>), with one row per
+column of the data file and two columns:</p>
 <table class="table">
 <thead><tr class="header">
 <th>variable</th>
@@ -163,32 +193,72 @@ the data file and two columns:</p>
 <td><code>numeric</code></td>
 </tr>
 <tr class="even">
+<td><code>turnover</code></td>
+<td><code>numeric</code></td>
+</tr>
+<tr class="odd">
 <td><code>region_2d</code></td>
 <td><code>string</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>…</td>
 <td>…</td>
 </tr>
 </tbody>
 </table>
-<p>The type is <code>numeric</code>, <code>integer</code> or
-<code>string</code>. The package reads each column with its type, so
-codes keep their letters and leading zeros (as <code>string</code>) and
-numbers are numbers. <code>write_input_schema(cfg)</code> writes a
-schema for each file, as a template: with the columns of the CSV file if
-it is already there (types from this dictionary, and <code>string</code>
-for columns the dictionary does not have, with a message to check them),
-otherwise with the variables of this dictionary.</p>
+<p>The type is one of three:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Type</th>
+<th>What it holds</th>
+<th>Example</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>numeric</code></td>
+<td>Any number, with or without decimals</td>
+<td>
+<code>turnover</code> = <code>1234.5</code> (EUR thousand)</td>
+</tr>
+<tr class="even">
+<td><code>integer</code></td>
+<td>Whole numbers only; <code>numeric</code> works for them too</td>
+<td>
+<code>year</code> = <code>2019</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>string</code></td>
+<td>Text, including codes made of digits whose leading zeros count</td>
+<td>
+<code>region_2d</code> = <code>"FR10"</code>, <code>prod_code</code>
+= <code>"01012100"</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The package reads each column with its type, so codes keep their
+letters and leading zeros (as <code>string</code>) and numbers are
+numbers. A number stored as <code>string</code> cannot be used in a
+computation; a code stored as <code>numeric</code> loses its leading
+zeros. <code>write_input_schema(cfg)</code> writes a schema for each
+file, as a template: with the columns of the CSV file if it is already
+there (types from this dictionary, and <code>string</code> for columns
+the dictionary does not have, with a message to check them), otherwise
+with the variables of this dictionary.</p>
 <p>The CSV files themselves are <strong>comma-separated</strong>, use a
 <strong>decimal point</strong> and no thousands separator, are encoded
 in <strong>UTF-8</strong>, and write missing values as an empty field,
-<code>.</code> or <code>NA</code> (so a country code “NA” for Namibia
-reads as missing). <code><a href="../reference/check_inputs.html">check_inputs()</a></code> reports a file in both
-formats, a missing schema, columns not in the schema (and schema rows
-without a column), and numeric columns with values that are not numbers
-(for example a decimal comma), with the number of rows only. Numbers are
-read exactly, so a CSV file gives the same results as a
+<code>.</code> or <code>NA</code>. <code><a href="../reference/check_inputs.html">check_inputs()</a></code> reports a
+file in both formats, a missing schema, columns not in the schema (and
+schema rows without a column), and numeric columns with values that are
+not numbers (for example a decimal comma), with the number of rows only.
+Numbers are read exactly, so a CSV file gives the same results as a
 <code>.dta</code> file with the same values stored in double
 precision.</p>
 </div>
@@ -204,30 +274,41 @@ reads an empty string as missing.</li>
 <li>
 <strong>Money variables are in EUR thousand</strong>, at current
 (nominal) prices. Values in national currency are converted to euros
-with the Eurostat annual average exchange rates (<a href="https://ec.europa.eu/eurostat/databrowser/view/ERT_BIL_EUR_A/default/table?lang=en" class="external-link">ERT_BIL_EUR_A</a>).
+with the Eurostat annual average exchange rates <span class="citation">(<a href="#ref-eurostat_exr">Eurostat 2026</a>)</span>.
 A panel delivered in euros is declared with
-<code>config_scaleup(financials_unit = "EUR")</code>, and the build
+<code>config_scaleup(monetary_unit = "EUR")</code>, and the build
 divides the money variables (column “Cleaning” below) by 1000. The build
 stops if the median turnover per employee of firms with 10 to 49
 employees does not fit EUR thousand (above 5,000 or below 1).</li>
 <li>
 <strong>Sector codes</strong> follow NACE Rev. 2 or NACE Rev. 2.1
-(or ISIC Rev. 4), not ISIC Rev. 3 or NACE Rev. 1.1. The revision is
-declared with <code>config_scaleup(nace_revision = "2")</code> or
-<code>"2.1"</code>. A panel that switches from Rev. 2 to Rev. 2.1 gives
-the first Rev. 2.1 year as <code>nace_rev21_from</code>. The build
-checks the section letters against the divisions for the declared
-revision, stops on a mismatch, and converts Rev. 2.1 codes to Rev. 2,
-for which the sector rules are written.</li>
+<span class="citation">(<a href="#ref-nace_rev2">Eurostat 2008</a>; <a href="#ref-nace_rev21">European Commission 2023</a>)</span> (or ISIC
+Rev. 4), not ISIC Rev. 3 or NACE Rev. 1.1. The NACE revision is declared
+with <code>config_scaleup(nace_revision = "2")</code> or
+<code>"2.1"</code>. A panel that switches from NACE Rev. 2 to NACE
+Rev. 2.1 gives the first NACE Rev. 2.1 year as
+<code>nace_rev21_from</code>. The build checks the section letters
+against the divisions for the declared NACE revision, stops on a
+mismatch, and converts NACE Rev. 2.1 codes to NACE Rev. 2, for which the
+sector rules are written. The analysis covers the business economy
+excluding agriculture, finance and insurance, public administration and
+households.</li>
 <li>
-<strong>Regions</strong> are codes of the OECD territorial
+<strong>Regions</strong> are codes of the OECD territorial (TL)
 classification: TL2 and TL3 regions, which are the NUTS 2 and NUTS 3
-regions in EU countries. The classification is declared with
-<code>config_scaleup(tl_classification =)</code>: <code>"TL2024"</code>
-(the default; NUTS 2024) or <code>"TL2021"</code> (NUTS 2021). It
-selects the regional typology used for the urban/rural breakdown;
-<code><a href="../reference/check_inputs.html">check_inputs()</a></code> reports how many of the region codes are
-found in each.</li>
+regions in EU countries. The TL classification is declared with
+<code>config_scaleup(tl_classification = )</code>: <code>"TL2024"</code>
+(the default; NUTS
+<ol start="2024" style="list-style-type: decimal">
+<li>or <code>"TL2021"</code> (NUTS 2021). It selects the regional
+typology used for the urban/rural breakdown; <code><a href="../reference/check_inputs.html">check_inputs()</a></code>
+reports how many of the region codes are found in each.</li>
+</ol>
+</li>
+<li>
+<strong>Country codes</strong> are ISO3 codes, like
+<code>&lt;CTY&gt;</code>: <code>uco</code> (the ultimate country of
+ownership) is <code>"DEU"</code>, not <code>"DE"</code>.</li>
 <li>
 <strong><code>year</code></strong> is the calendar year the data
 refer to, not the year the accounts were filed. A firm appears at most
@@ -237,23 +318,25 @@ once per year.</li>
 <code>independent</code> and <code>uco</code> hold the owner of the firm
 in that year. Several tables break the results down by ownership three
 years earlier, at the start of the growth window (for example, the share
-of scalers that were foreign-owned at t-3). Some data sources only hold
-the current owner and copy it to every year. Then a firm bought by a
-foreign group after it grew shows as foreign-owned before it grew, and
-the breakdown mixes up cause and effect: fast-growing firms are bought,
-rather than owned firms growing fast. <code><a href="../reference/check_inputs.html">check_inputs()</a></code>
-reports whether these values ever change within a firm (a warning if
-they never do) and whether the changes bunch up in one year (a warning:
-probably a change of coding or source, so the years before and after are
-not comparable).</li>
+of scalers that were foreign-owned at <em>t</em>-3). Some data sources
+only hold the current owner and copy it to every year. Then a firm
+bought by a foreign group after it grew shows as foreign-owned before it
+grew, and the breakdown mixes up cause and effect: fast-growing firms
+are bought, rather than owned firms growing fast.
+<code><a href="../reference/check_inputs.html">check_inputs()</a></code> reports whether these values ever change
+within a firm (a warning if they never do) and whether the changes bunch
+up in one year (a warning: probably a change of coding or source, so the
+years before and after are not comparable).</li>
 </ol>
 </div>
 <div class="section level2">
-<h2 id="priorities">Priorities<a class="anchor" aria-label="anchor" href="#priorities"></a>
+<h2 id="variables">Variables<a class="anchor" aria-label="anchor" href="#variables"></a>
 </h2>
+<p>Each variable has a priority, the OECD’s request to the data
+providers:</p>
 <ul>
 <li>
-<strong>Must-have</strong>: the pipeline does not run without it, or
+<strong>Must-have</strong>: the baseline does not run without it, or
 its core indicators depend on it.</li>
 <li>
 <strong>Nice-to-have, first order</strong>: used for important
@@ -262,666 +345,882 @@ breakdowns and indicators; please supply it if it is available.</li>
 <strong>Nice-to-have, second order</strong>: supply it if it is easy
 to.</li>
 </ul>
-<p>The priority is the OECD’s request to the data providers. What the
-package itself needs is in the second table of each section: some
-variables are derived when absent (<code>age</code>, <code>exit</code>),
-and some are collected for future work and not used yet.</p>
-</div>
-<div class="section level2">
-<h2 id="base_financials">base_financials<a class="anchor" aria-label="anchor" href="#base_financials"></a>
-</h2>
+<p>What the package itself needs is in the right-hand part of each
+table: some variables are derived when absent (<code>age</code>,
+<code>exit</code>), and some are collected for future work and not used
+yet.</p>
+<p>The column “Source” names the statistics a variable usually comes
+from: BR = business register; BD = business demography; SBS = structural
+business statistics, with the SBS variable code <span class="citation">(<a href="#ref-eurostat2021sbs">Eurostat
+2021</a>)</span>; ITGS = international trade in goods statistics <span class="citation">(<a href="#ref-eurostat2022itgs">Eurostat
+2022</a>)</span>; ITSS = international trade in services statistics;
+IFATS = inward foreign affiliates statistics; BACH and ERICA = the
+harmonised company accounts of the central balance-sheet data offices
+<span class="citation">(<a href="#ref-bach2015">BACH Working Group
+2015</a>; <a href="#ref-erica2018">ERICA Working Group 2018</a>)</span>.
+The full references are listed under <a href="#references">References</a>.</p>
 <div class="section level3">
-<h3 id="what-to-supply">What to supply<a class="anchor" aria-label="anchor" href="#what-to-supply"></a>
+<h3 id="baseline_financials">baseline_financials<a class="anchor" aria-label="anchor" href="#baseline_financials"></a>
 </h3>
-<table class="table">
-<colgroup>
-<col width="3%">
-<col width="3%">
-<col width="20%">
-<col width="10%">
-<col width="3%">
-<col width="58%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">Priority</th>
-<th align="left">Definition</th>
-<th align="left">Format and coding</th>
-<th align="left">Source (SBS code)</th>
-<th align="left">Notes</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">must-have</td>
-<td align="left">unique firm-level identifier</td>
-<td align="left">numeric</td>
-<td align="left">BR</td>
-<td align="left"></td>
+<div class="wide-block">
+<button class="wide-toggle" type="button">Full-width view</button>
+<div class="wide-body">
+<div id="mwlefoodfi" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mwlefoodfi table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#mwlefoodfi thead, #mwlefoodfi tbody, #mwlefoodfi tfoot, #mwlefoodfi tr, #mwlefoodfi td, #mwlefoodfi th {
+  border-style: none;
+}
+
+#mwlefoodfi p {
+  margin: 0;
+  padding: 0;
+}
+
+#mwlefoodfi .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: 0;
+  margin-right: auto;
+  color: #333333;
+  font-size: 82%;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#mwlefoodfi .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#mwlefoodfi .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#mwlefoodfi .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#mwlefoodfi .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#mwlefoodfi .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#mwlefoodfi .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#mwlefoodfi .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#mwlefoodfi .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#mwlefoodfi .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#mwlefoodfi .gt_row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#mwlefoodfi .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#mwlefoodfi .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_sourcenote {
+  font-size: 85%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_left {
+  text-align: left;
+}
+
+#mwlefoodfi .gt_center {
+  text-align: center;
+}
+
+#mwlefoodfi .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#mwlefoodfi .gt_font_normal {
+  font-weight: normal;
+}
+
+#mwlefoodfi .gt_font_bold {
+  font-weight: bold;
+}
+
+#mwlefoodfi .gt_font_italic {
+  font-style: italic;
+}
+
+#mwlefoodfi .gt_super {
+  font-size: 65%;
+}
+
+#mwlefoodfi .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#mwlefoodfi .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#mwlefoodfi .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#mwlefoodfi .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#mwlefoodfi .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#mwlefoodfi .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#mwlefoodfi .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#mwlefoodfi .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#mwlefoodfi div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<table class="table gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings gt_spanner_row">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="2" colspan="1" style="vertical-align: bottom;" scope="col" id="Variable">Variable</th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="5" style="font-weight: bold;" scope="colgroup" id="The-data:-what-to-supply">
+        <div class="gt_column_spanner">The data: what to supply</div>
+      </th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="3" style="font-weight: bold;" scope="colgroup" id="Our-work-on-them:-what-the-package-does">
+        <div class="gt_column_spanner">Our work on them: what the package does</div>
+      </th>
+    </tr>
+<tr class="gt_col_headings">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Priority">Priority</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Definition">Definition</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Format-and-coding">Format and coding</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Source-(SBS-code)">Source (SBS code)</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Notes">Notes</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="The-package-needs-it">The package needs it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="What-the-package-does-with-it">What the package does with it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Cleaning">Cleaning</th>
+    </tr>
+</thead>
+<tbody class="gt_table_body">
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>idf</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">unique firm-level identifier</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Firm key. A firm may appear only once per year: the build stops on duplicate (idf, year) pairs.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>year</code></td>
-<td align="left">must-have</td>
-<td align="left">calendar year the data refer to</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">Make sure it is not the year in which the balance sheet
-was filed.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>year</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">calendar year the data refer to</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Make sure it is not the year in which the balance sheet was filed.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Panel year. Years below the 1st or above the 99th percentile of all firm-years are dropped. Growth is measured over t-3 to t.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>birth_year</code></td>
-<td align="left">must-have</td>
-<td align="left">year of incorporation (or, alternatively, of start of
-activities)</td>
-<td align="left">numeric</td>
-<td align="left">BD</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>birth_year</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">year of incorporation (or, alternatively, of start of activities)</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BD</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required unless age_cat is supplied</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Gives age (year - birth_year), the age classes (0-5, 6-10, 11+ years) and entry. A firm’s earliest birth_year over its years is used. Firms born after 2011 form the ‘Entry’ group of the pre-scaling classification (compute_persistence(), evolutions).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>age</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">firm age</td>
-<td align="left">numeric</td>
-<td align="left">BD</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>age</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">firm age</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BD</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Computed as year - birth_year when absent; negative ages are set to missing.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>exit</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">indicator of a year when the company terminates
-operations</td>
-<td align="left">numeric; 1 = in the exit year, 0 = other years from the
-entry year / birth year</td>
-<td align="left">BR</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>exit</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">indicator of a year when the company terminates operations</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = in the exit year, 0 = other years from the entry year / birth year</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">When absent, a firm exits in its last year in the panel (unless that is the last panel year). Used by compute_contribution() (jobs lost by exits) and compute_persistence().</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>exit_acq</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">indicator of a year when the company terminates
-operations under its current legal identifier because it is acquired by
-domestic or foreign investors</td>
-<td align="left">numeric; 1 = in the acquisition year, 0 = other years
-from the entry year / birth year</td>
-<td align="left">BR</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>exit_acq</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">indicator of a year when the company terminates operations under its current legal identifier because it is acquired by domestic or foreign investors</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = in the acquisition year, 0 = other years from the entry year / birth year</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">compute_persistence(): a scaler acquired in the scaling year or the two years after it is classed ‘Acquisition’ instead of by its later growth.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>exit_close</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">indicator of a year when the company ceased its
-operations (i.e. closed)</td>
-<td align="left">numeric; 1 = in the closure year, 0 = other years from
-the entry year / birth year</td>
-<td align="left">BR</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>exit_close</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">indicator of a year when the company ceased its operations (i.e. closed)</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = in the closure year, 0 = other years from the entry year / birth year</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Not used yet. Together with exit_acq it would separate closures from acquisitions among exits.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>sector_3d</code></td>
-<td align="left">must-have</td>
-<td align="left">core sector, 3 digits, NACE Rev. 2 or Rev. 2.1 (or ISIC
-Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</td>
-<td align="left">numeric</td>
-<td align="left">BR</td>
-<td align="left">Declare the revision in config_scaleup(nace_revision =
-); a panel that switches from Rev. 2 to Rev. 2.1 also gives
-nace_rev21_from (the first Rev. 2.1 year).</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>sector_3d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">core sector, 3 digits, NACE Rev. 2 or Rev. 2.1 (or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the revision in config_scaleup(nace_revision = ); a panel that switches from Rev. 2 to Rev. 2.1 also gives nace_rev21_from (the first Rev. 2.1 year).</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Group 58.2 (software publishing) is Advanced services in tech_grad. Rev. 2.1 groups are converted to Rev. 2 (95.3 to 45.2).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>sector_2d</code></td>
-<td align="left">must-have</td>
-<td align="left">core sector, 2 digits (division), NACE Rev. 2 or
-Rev. 2.1 (or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</td>
-<td align="left">numeric</td>
-<td align="left">BR</td>
-<td align="left">Declare the revision in config_scaleup(nace_revision =
-); a panel that switches from Rev. 2 to Rev. 2.1 also gives
-nace_rev21_from (the first Rev. 2.1 year).</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>sector_2d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">core sector, 2 digits (division), NACE Rev. 2 or Rev. 2.1 (or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the revision in config_scaleup(nace_revision = ); a panel that switches from Rev. 2 to Rev. 2.1 also gives nace_rev21_from (the first Rev. 2.1 year).</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Sector groups (tech_grad) and OECD STAN A38 industries (ind_a38). Divisions 01-03, 64-66, 84 and 97-99 (agriculture, finance, public administration, households) are left out. Quartiles of the predictors are taken within division and year.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>sector_1d</code></td>
-<td align="left">must-have</td>
-<td align="left">core sector, section letter, NACE Rev. 2 or Rev. 2.1
-(or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</td>
-<td align="left">string (letter)</td>
-<td align="left">BR</td>
-<td align="left">Declare the revision in config_scaleup(nace_revision =
-); a panel that switches from Rev. 2 to Rev. 2.1 also gives
-nace_rev21_from (the first Rev. 2.1 year).</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>sector_1d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">core sector, section letter, NACE Rev. 2 or Rev. 2.1 (or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string (letter)</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the revision in config_scaleup(nace_revision = ); a panel that switches from Rev. 2 to Rev. 2.1 also gives nace_rev21_from (the first Rev. 2.1 year).</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Checked against the division for the declared revision (the build stops on a mismatch). Used to leave out sections A, K, O, T, U (Rev. 2 letters) only where the division is missing. Section L (real estate) is flagged.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>region_2d</code></td>
-<td align="left">must-have</td>
-<td align="left">TL2 region code (the NUTS 2 code for EU countries), of
-the declared TL classification</td>
-<td align="left">string</td>
-<td align="left">BR</td>
-<td align="left">Declare the classification in
-config_scaleup(tl_classification = ): “TL2024” (the default; NUTS 2024
-for EU countries) or “TL2021” (NUTS 2021).</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>region_2d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">TL2 region code (the NUTS 2 code for EU countries), of the declared TL classification</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the classification in config_scaleup(tl_classification = ): “TL2024” (the default; NUTS 2024 for EU countries) or “TL2021” (NUTS 2021).</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Regional breakdown (L3region_2d) and region dummies of the predictor regressions. In countries with small regions (country_settings$aggregate_small_regions), small NUTS2 regions are merged into their NUTS1 region. Region x sector group cells (reg_techgrad).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>region_3d</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">TL3 region code (the NUTS 3 code for EU countries), of
-the declared TL classification</td>
-<td align="left">string</td>
-<td align="left">BR</td>
-<td align="left">Declare the classification in
-config_scaleup(tl_classification = ): “TL2024” (the default; NUTS 2024
-for EU countries) or “TL2021” (NUTS 2021).</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>region_3d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">TL3 region code (the NUTS 3 code for EU countries), of the declared TL classification</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the classification in config_scaleup(tl_classification = ): “TL2024” (the default; NUTS 2024 for EU countries) or “TL2021” (NUTS 2021).</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Joined to the OECD TL3 regional typology of the declared classification (the package’s tl3_typology, unless a tl3_typology.dta is in the input folder) to give the urban/rural breakdown typology_UR (access to cities).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>employment</code></td>
-<td align="left">must-have</td>
-<td align="left">full-time equivalent (FTE) number of persons
-employed</td>
-<td align="left">numeric</td>
-<td align="left">SBS (220103)</td>
-<td align="left">If FTE is not available, the headcount (SBS code
-220102) can be used. Persons employed exclude owners and
-self-employed.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>employment</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">full-time equivalent (FTE) number of persons employed</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">SBS (220103)</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">If FTE is not available, the headcount (SBS code 220102) can be used. Persons employed exclude owners and self-employed.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Employment growth and the high-growth flags (HGE), size classes (0-9, 10-19, 20-49, 50-99, 100-249, 250+), employment creation (compute_contribution()), labour productivity. Implausible one-year spikes and dips are set to missing. High-growth scalers (run_high_growth_scalers()): the top-scaler ranking and the employment thresholds of the SME and mid-cap definitions.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>turnover</code></td>
-<td align="left">must-have</td>
-<td align="left">total sales or revenues in current prices, or value of
-output</td>
-<td align="left">numeric</td>
-<td align="left">SBS (250301)</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>turnover</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">total sales or revenues in current prices, or value of output</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">SBS (250301)</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Turnover growth and the high-growth flags (HGT), turnover creation, labour productivity (turnover per employee), labour share. Implausible one-year spikes and dips are set to missing. Non-euro countries: converted to national currency (exchange_rates.dta) for growth. The build checks that turnover per employee fits EUR thousand. High-growth scalers: the top-scaler ranking and the turnover ceilings of the EU SME and small mid-cap definitions.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>exp_revenues_goods</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">value of exports of goods</td>
-<td align="left">numeric</td>
-<td align="left">ITGS</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>exp_revenues_goods</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">value of exports of goods</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ITGS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled with the other money variables and kept in the panel; no output uses it (the trade extension uses trade_transactions instead).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>exp_revenues_services</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">value of exports of services</td>
-<td align="left">numeric</td>
-<td align="left">ITSS</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>exp_revenues_services</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">value of exports of services</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ITSS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled with the other money variables and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>labour_costs</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">total gross wages including social contributions</td>
-<td align="left">numeric</td>
-<td align="left">SBS (220301 + 220302 + 220303)</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>labour_costs</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">total gross wages including social contributions</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">SBS (220301 + 220302 + 220303)</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Labour share (labour_costs / turnover), average wage, the weights of multi-factor productivity (MFP), and gross profit in compute_predictors(). compute_predictors() needs it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>operating_costs</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">expenses that arise in the course of the ordinary
-activities of the firm. Source: income statement. See p. 8 of the ERICA
-methodological note for the items included.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>operating_costs</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">expenses that arise in the course of the ordinary activities of the firm. Source: income statement. See p. 8 of the ERICA methodological note for the items included.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>services_costs</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">expenses relating to external supplies and services in
-the period. Source: income statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.1 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>services_costs</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">expenses relating to external supplies and services in the period. Source: income statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.1 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>depr_amort</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">depreciation and amortisation of tangible and
-intangible assets recognised in the period. Source: income
-statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.1 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>depr_amort</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">depreciation and amortisation of tangible and intangible assets recognised in the period. Source: income statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.1 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Investment (capex = change in tangible fixed assets + depreciation) for the financial-dependence ratio findep_rat4.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>interest_costs</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">interest on financial debts, including financing costs
-recognised in the period. Source: income statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.1 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>interest_costs</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">interest on financial debts, including financing costs recognised in the period. Source: income statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.1 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Financial-dependence ratio findep_rat3 (interest_costs / total_liabilities).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>intangible_fixed_assets</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">intangible fixed assets at net book value: brands,
-patents, copyrights, licences, etc.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.2 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>intangible_fixed_assets</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">intangible fixed assets at net book value: brands, patents, copyrights, licences, etc.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.2 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>tangible_fixed_assets</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">property, plant and equipment from the balance sheet,
-at net book value</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.2 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>tangible_fixed_assets</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">property, plant and equipment from the balance sheet, at net book value</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.2 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Capital intensity (phys_assets = tangible_fixed_assets / turnover), the capital input of MFP, investment for findep_rat4. compute_predictors() needs it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>fixed_assets</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">tangible_fixed_assets + intangible_fixed_assets +
-financial fixed assets</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.2 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>fixed_assets</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">tangible_fixed_assets + intangible_fixed_assets + financial fixed assets</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.2 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>current_assets</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">cash, inventory and other assets expected to be
-converted to cash within a year. Source: balance sheet.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.2 of the BACH paper for the types of
-current assets.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>current_assets</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">cash, inventory and other assets expected to be converted to cash within a year. Source: balance sheet.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.2 of the BACH paper for the types of current assets.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Financial-dependence ratio findep_rat1 (current_assets / total_assets).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>total_assets</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">fixed assets + current assets</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>total_assets</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">fixed assets + current assets</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Financial-dependence ratios findep_rat1 and findep_rat2. High-growth scalers: the balance-sheet ceilings of the EU SME and small mid-cap definitions; without it, a firm below the employment threshold but with turnover above the ceiling has no status under those definitions.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>loans</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">current and non-current amounts owed to credit
-institutions. Source: balance sheet.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.3 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>loans</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">current and non-current amounts owed to credit institutions. Source: balance sheet.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.3 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cleaned and rescaled and kept in the panel; no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>total_liabilities</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">total liabilities from the balance sheet</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See Table A1.3 of the BACH paper.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>total_liabilities</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">total liabilities from the balance sheet</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See Table A1.3 of the BACH paper.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Financial-dependence ratios findep_rat2 (total_liabilities / total_assets) and findep_rat3.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>gross_profit</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">profit (loss) before tax. Source: income
-statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See p. 10 of the ERICA methodological note for the
-items included.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>gross_profit</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">profit (loss) before tax. Source: income statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See p. 10 of the ERICA methodological note for the items included.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Rescaled with the other money variables. compute_predictors() replaces it by added_value - labour_costs, so a supplied value is not used.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>profit_after_tax</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">profit (loss) after tax from continuing operations
-(before non-controlling interests). Source: income statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>profit_after_tax</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">profit (loss) after tax from continuing operations (before non-controlling interests). Source: income statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Kept in the panel as supplied (not rescaled); no output uses it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>added_value</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">value of gross output (or sales if gross output is not
-available) less intermediate inputs</td>
-<td align="left">numeric</td>
-<td align="left">SBS (250401)</td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>added_value</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">value of gross output (or sales if gross output is not available) less intermediate inputs</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">SBS (250401)</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Labour productivity (labour_prod = log value added per employee), MFP, gross profit. compute_predictors() needs it.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>cash_flow</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">cash flows from operating, investing or financing
-activities. Source: cash flow statement.</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">See p. 27 of the ERICA methodological note.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>cash_flow</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">cash flows from operating, investing or financing activities. Source: cash flow statement.</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See p. 27 of the ERICA methodological note.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Financial-dependence ratio findep_rat4 ((capex - cash_flow) / capex).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>independent</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">affiliation status</td>
-<td align="left">numeric; 1 = independent, 0 = affiliate</td>
-<td align="left">EuroGroups register</td>
-<td align="left">An independent company is not part of a domestic or
-foreign business group, i.e. its ultimate owner is not another company
-or a business entity owning several companies. Countries typically
-follow slightly different approaches in defining this variable. Record
-the value of each year (the owner in that year), not the current owner
-copied to every year: the breakdowns by ownership at t-3 read it three
-years back. check_inputs() reports whether the values change over
-time.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>independent</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">affiliation status</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = independent, 0 = affiliate</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">EuroGroups register</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">An independent company is not part of a domestic or foreign business group, i.e. its ultimate owner is not another company or a business entity owning several companies. Countries typically follow slightly different approaches in defining this variable. Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Breakdown (L3independent) and share of independent firms in the characteristics and persistence tables; a breakdown and a regressor in compute_predictors(). High-growth scalers: a breakdown and a covariate of the mid-cap hazard model (the EU definitions add up linked enterprises, the data are firm-level).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>uco</code></td>
-<td align="left">nice-to-have, first order</td>
-<td align="left">country in which the ultimate owner of the business
-group is headquartered (ultimate country of ownership)</td>
-<td align="left">string</td>
-<td align="left">IFATS</td>
-<td align="left">Two-letter country code, e.g. SE for Sweden; NSOs
-typically use this variable in Foreign Affiliates Statistics (FATS).
-Record the value of each year (the owner in that year), not the current
-owner copied to every year: the breakdowns by ownership at t-3 read it
-three years back. check_inputs() reports whether the values change over
-time.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>uco</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, first order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">country in which the ultimate owner of the business group is headquartered (ultimate country of ownership)</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">IFATS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ISO3 country code (ISO 3166-1 alpha-3), e.g. SWE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS). Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">foreign_owned = 1 when uco is a country other than the country of the data (config_scaleup(country = )); a breakdown and a share in the tables.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="section level3">
-<h3 id="what-the-package-does-with-it">What the package does with it<a class="anchor" aria-label="anchor" href="#what-the-package-does-with-it"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="4%">
-<col width="6%">
-<col width="81%">
-<col width="7%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">The package needs it</th>
-<th align="left">What the package does with it</th>
-<th align="left">Cleaning</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">required</td>
-<td align="left">Firm key. A firm may appear only once per year: the
-build stops on duplicate (idf, year) pairs.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>year</code></td>
-<td align="left">required</td>
-<td align="left">Panel year. Years below the 1st or above the 99th
-percentile of all firm-years are dropped. Growth is measured over t-3 to
-t.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>birth_year</code></td>
-<td align="left">required unless age_cat is supplied</td>
-<td align="left">Gives age (year - birth_year), the age classes (0-5,
-6-10, 11+ years) and entry. A firm’s earliest birth_year over its years
-is used. Firms born after 2011 form the ‘Entry’ group of the pre-scaling
-classification (compute_persistence(), evolutions).</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>age</code></td>
-<td align="left">optional</td>
-<td align="left">Computed as year - birth_year when absent; negative
-ages are set to missing.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>exit</code></td>
-<td align="left">optional</td>
-<td align="left">When absent, a firm exits in its last year in the panel
-(unless that is the last panel year). Used by compute_contribution()
-(jobs lost by exits) and compute_persistence().</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>exit_acq</code></td>
-<td align="left">optional</td>
-<td align="left">compute_persistence(): a scaler acquired in the scaling
-year or the two years after it is classed ‘Acquisition’ instead of by
-its later growth.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>exit_close</code></td>
-<td align="left">not used</td>
-<td align="left">Not used yet. Together with exit_acq it would separate
-closures from acquisitions among exits.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>sector_3d</code></td>
-<td align="left">required</td>
-<td align="left">Group 58.2 (software publishing) is Advanced services
-in tech_grad. Rev. 2.1 groups are converted to Rev. 2 (95.3 to
-45.2).</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>sector_2d</code></td>
-<td align="left">required</td>
-<td align="left">Sector groups (tech_grad) and OECD STAN A38 industries
-(ind_a38). Divisions 01-03, 64-66, 84 and 97-99 (agriculture, finance,
-public administration, households) are left out. Quartiles of the
-predictors are taken within division and year.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>sector_1d</code></td>
-<td align="left">required</td>
-<td align="left">Checked against the division for the declared revision
-(the build stops on a mismatch). Used to leave out sections A, K, O, T,
-U (Rev. 2 letters) only where the division is missing. Section L (real
-estate) is flagged.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>region_2d</code></td>
-<td align="left">required</td>
-<td align="left">Regional breakdown (L3region_2d) and region dummies of
-the predictor regressions. In countries with small regions
-(country_patches$aggregate_small_regions), small NUTS2 regions are
-merged into their NUTS1 region. Region x sector group cells
-(reg_techgrad).</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>region_3d</code></td>
-<td align="left">optional</td>
-<td align="left">Joined to the OECD TL3 regional typology of the
-declared classification (the package’s tl3_typology, unless a
-tl3_typology.dta is in the input folder) to give the urban/rural
-breakdown typology_UR (access to cities).</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>employment</code></td>
-<td align="left">required</td>
-<td align="left">Employment growth and the high-growth flags (HGE), size
-classes (0-9, 10-19, 20-49, 50-99, 100-249, 250+), employment creation
-(compute_contribution()), labour productivity. Implausible one-year
-spikes and dips are set to missing. Scaler analysis
-(run_scaler_analysis()): the top-scaler ranking and the employment
-thresholds of the SME and mid-cap definitions.</td>
-<td align="left">negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>turnover</code></td>
-<td align="left">required</td>
-<td align="left">Turnover growth and the high-growth flags (HGT),
-turnover creation, labour productivity (turnover per employee), labour
-share. Implausible one-year spikes and dips are set to missing. Non-euro
-countries: converted to national currency (exchange_rates.dta) for
-growth. The build checks that turnover per employee fits EUR thousand.
-Scaler analysis: the top-scaler ranking and the turnover ceilings of the
-EU SME and small mid-cap definitions.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>exp_revenues_goods</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled with the other money variables and
-kept in the panel; no output uses it (the trade package uses trade_RAW
-instead).</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>exp_revenues_services</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled with the other money variables and
-kept in the panel; no output uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>labour_costs</code></td>
-<td align="left">optional</td>
-<td align="left">Labour share (labour_costs / turnover), average wage,
-the weights of multi-factor productivity (MFP), and gross profit in
-compute_predictors(). compute_predictors() needs it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>operating_costs</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled and kept in the panel; no output
-uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>services_costs</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled and kept in the panel; no output
-uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>depr_amort</code></td>
-<td align="left">optional</td>
-<td align="left">Investment (capex = change in tangible fixed assets +
-depreciation) for the financial-dependence ratio findep_rat4.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>interest_costs</code></td>
-<td align="left">optional</td>
-<td align="left">Financial-dependence ratio findep_rat3 (interest_costs
-/ total_liabilities).</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>intangible_fixed_assets</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled and kept in the panel; no output
-uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>tangible_fixed_assets</code></td>
-<td align="left">optional</td>
-<td align="left">Capital intensity (phys_assets = tangible_fixed_assets
-/ turnover), the capital input of MFP, investment for findep_rat4.
-compute_predictors() needs it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>fixed_assets</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled and kept in the panel; no output
-uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>current_assets</code></td>
-<td align="left">optional</td>
-<td align="left">Financial-dependence ratio findep_rat1 (current_assets
-/ total_assets).</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>total_assets</code></td>
-<td align="left">optional</td>
-<td align="left">Financial-dependence ratios findep_rat1 and
-findep_rat2. Scaler analysis: the balance-sheet ceilings of the EU SME
-and small mid-cap definitions; without it, a firm below the employment
-threshold but with turnover above the ceiling has no status under those
-definitions.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>loans</code></td>
-<td align="left">not used</td>
-<td align="left">Cleaned and rescaled and kept in the panel; no output
-uses it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>total_liabilities</code></td>
-<td align="left">optional</td>
-<td align="left">Financial-dependence ratios findep_rat2
-(total_liabilities / total_assets) and findep_rat3.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>gross_profit</code></td>
-<td align="left">not used</td>
-<td align="left">Rescaled with the other money variables.
-compute_predictors() replaces it by added_value - labour_costs, so a
-supplied value is not used.</td>
-<td align="left">money variable</td>
-</tr>
-<tr class="even">
-<td align="left"><code>profit_after_tax</code></td>
-<td align="left">not used</td>
-<td align="left">Kept in the panel as supplied (not rescaled); no output
-uses it.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>added_value</code></td>
-<td align="left">optional</td>
-<td align="left">Labour productivity (labour_prod = log value added per
-employee), MFP, gross profit. compute_predictors() needs it.</td>
-<td align="left">money variable; negatives set to missing</td>
-</tr>
-<tr class="even">
-<td align="left"><code>cash_flow</code></td>
-<td align="left">optional</td>
-<td align="left">Financial-dependence ratio findep_rat4 ((capex -
-cash_flow) / capex).</td>
-<td align="left">money variable</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>independent</code></td>
-<td align="left">optional</td>
-<td align="left">Breakdown (L3independent) and share of independent
-firms in the characteristics and persistence tables; a breakdown and a
-regressor in compute_predictors(). Scaler analysis: a breakdown and a
-covariate of the mid-cap hazard model (the EU definitions add up linked
-enterprises, the data are firm-level).</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>uco</code></td>
-<td align="left">optional</td>
-<td align="left">foreign_owned = 1 when uco is a country other than the
-country of the data (config_scaleup(country = )); a breakdown and a
-share in the tables.</td>
-<td align="left"></td>
-</tr>
-</tbody>
-</table>
 </div>
-<div class="section level3">
-<h3 id="other-columns-the-package-reads">Other columns the package reads<a class="anchor" aria-label="anchor" href="#other-columns-the-package-reads"></a>
-</h3>
+</div>
+<div class="section level4 unnumbered">
+<h4 class="unnumbered" id="other-columns-the-package-reads">Other columns the package reads<a class="anchor" aria-label="anchor" href="#other-columns-the-package-reads"></a>
+</h4>
 <p>These are not part of the dictionary, but
-<code>base_financials</code> may carry them:</p>
+<code>baseline_financials</code> may carry them:</p>
 <ul>
 <li>
 <code>age_cat</code>: the age class instead of
@@ -931,234 +1230,1128 @@ age and entry and the supplied <code>age_cat</code> is kept as the age
 class.</li>
 <li>
 <code>number_plants</code>, <code>multiplant</code>: if already
-present in <code>base_financials</code> (from an earlier run), they are
-kept for the firm-years without records in <code>plants_RAW</code>.</li>
+present in <code>baseline_financials</code> (from an earlier run), they
+are kept for the firm-years without records in
+<code>baseline_plants</code>.</li>
 <li>
 <code>consolidation_code</code>: the type of accounts (codes as in
-Orbis). Where present, the scaler analysis
-(<code><a href="../reference/run_scaler_analysis.html">run_scaler_analysis()</a></code>) gives a mid-cap status only to
+Orbis). Where present, the high-growth scalers
+(<code><a href="../reference/run_high_growth_scalers.html">run_high_growth_scalers()</a></code>) give a mid-cap status only to
 unconsolidated accounts (<code>U1</code>, <code>U2</code>).</li>
 <li>
 <code>country</code>: dropped.</li>
 </ul>
 </div>
 </div>
-<div class="section level2">
-<h2 id="plants_raw">plants_RAW<a class="anchor" aria-label="anchor" href="#plants_raw"></a>
-</h2>
+<div class="section level3">
+<h3 id="baseline_plants">baseline_plants<a class="anchor" aria-label="anchor" href="#baseline_plants"></a>
+</h3>
 <p>The plant file is optional. Without it there is no
 <code>multiplant</code> indicator and the tables have no breakdown by
 single- and multi-plant firms.</p>
-<div class="section level3">
-<h3 id="what-to-supply-1">What to supply<a class="anchor" aria-label="anchor" href="#what-to-supply-1"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="5%">
-<col width="10%">
-<col width="25%">
-<col width="29%">
-<col width="6%">
-<col width="22%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">Priority</th>
-<th align="left">Definition</th>
-<th align="left">Format and coding</th>
-<th align="left">Source (SBS code)</th>
-<th align="left">Notes</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">must-have</td>
-<td align="left">unique firm-level identifier</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">Allows the data to be joined with base_financials.</td>
+<div class="wide-block">
+<button class="wide-toggle" type="button">Full-width view</button>
+<div class="wide-body">
+<div id="eexombwkke" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#eexombwkke table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#eexombwkke thead, #eexombwkke tbody, #eexombwkke tfoot, #eexombwkke tr, #eexombwkke td, #eexombwkke th {
+  border-style: none;
+}
+
+#eexombwkke p {
+  margin: 0;
+  padding: 0;
+}
+
+#eexombwkke .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: 0;
+  margin-right: auto;
+  color: #333333;
+  font-size: 82%;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#eexombwkke .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#eexombwkke .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#eexombwkke .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#eexombwkke .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#eexombwkke .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#eexombwkke .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#eexombwkke .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#eexombwkke .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#eexombwkke .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#eexombwkke .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#eexombwkke .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#eexombwkke .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#eexombwkke .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#eexombwkke .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#eexombwkke .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#eexombwkke .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#eexombwkke .gt_row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#eexombwkke .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#eexombwkke .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#eexombwkke .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#eexombwkke .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#eexombwkke .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#eexombwkke .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#eexombwkke .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#eexombwkke .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#eexombwkke .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#eexombwkke .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#eexombwkke .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#eexombwkke .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#eexombwkke .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#eexombwkke .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#eexombwkke .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#eexombwkke .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#eexombwkke .gt_sourcenote {
+  font-size: 85%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#eexombwkke .gt_left {
+  text-align: left;
+}
+
+#eexombwkke .gt_center {
+  text-align: center;
+}
+
+#eexombwkke .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#eexombwkke .gt_font_normal {
+  font-weight: normal;
+}
+
+#eexombwkke .gt_font_bold {
+  font-weight: bold;
+}
+
+#eexombwkke .gt_font_italic {
+  font-style: italic;
+}
+
+#eexombwkke .gt_super {
+  font-size: 65%;
+}
+
+#eexombwkke .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#eexombwkke .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#eexombwkke .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#eexombwkke .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#eexombwkke .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#eexombwkke .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#eexombwkke .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#eexombwkke .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#eexombwkke div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<table class="table gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings gt_spanner_row">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="2" colspan="1" style="vertical-align: bottom;" scope="col" id="Variable">Variable</th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="5" style="font-weight: bold;" scope="colgroup" id="The-data:-what-to-supply">
+        <div class="gt_column_spanner">The data: what to supply</div>
+      </th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="3" style="font-weight: bold;" scope="colgroup" id="Our-work-on-them:-what-the-package-does">
+        <div class="gt_column_spanner">Our work on them: what the package does</div>
+      </th>
+    </tr>
+<tr class="gt_col_headings">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Priority">Priority</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Definition">Definition</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Format-and-coding">Format and coding</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Source-(SBS-code)">Source (SBS code)</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Notes">Notes</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="The-package-needs-it">The package needs it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="What-the-package-does-with-it">What the package does with it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Cleaning">Cleaning</th>
+    </tr>
+</thead>
+<tbody class="gt_table_body">
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>idf</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">unique firm-level identifier</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Allows the data to be joined with baseline_financials.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required (if the file is supplied)</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Links baseline_plants to firms.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>idp</code></td>
-<td align="left">must-have</td>
-<td align="left">unique plant-level identifier</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">It should not change if a plant is acquired by a new
-firm.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>idp</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">unique plant-level identifier</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">It should not change if a plant is acquired by a new firm.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required (if the file is supplied)</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">number_plants = distinct baseline_plants of a firm in a year; multiplant = 1 with more than one plant, a breakdown (L3multiplant) and a share in the tables.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>year</code></td>
-<td align="left">must-have</td>
-<td align="left">calendar year</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>year</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">calendar year</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required (if the file is supplied)</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Plants are counted per firm and year.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>p_region_2d</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">plant location, TL2 (NUTS 2) code, same classification
-as region_2d</td>
-<td align="left">string</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>p_region_2d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">plant location, TL2 (NUTS 2) code, same classification as region_2d</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Not used.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>p_region_3d</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">plant location, TL3 (NUTS 3) code, same classification
-as region_3d</td>
-<td align="left">string</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>p_region_3d</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">plant location, TL3 (NUTS 3) code, same classification as region_3d</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Not used.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>hq</code></td>
-<td align="left">nice-to-have, second order</td>
-<td align="left">indicator of whether a plant is the firm’s
-headquarters</td>
-<td align="left">numeric; 1 = the plant is the firm’s headquarters, 0 =
-not the headquarters</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>hq</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">nice-to-have, second order</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">indicator of whether a plant is the firm’s headquarters</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = the plant is the firm’s headquarters, 0 = not the headquarters</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">not used</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Not used.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="section level3">
-<h3 id="what-the-package-does-with-it-1">What the package does with it<a class="anchor" aria-label="anchor" href="#what-the-package-does-with-it-1"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="6%">
-<col width="16%">
-<col width="71%">
-<col width="4%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">The package needs it</th>
-<th align="left">What the package does with it</th>
-<th align="left">Cleaning</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">required (if the file is supplied)</td>
-<td align="left">Links plants to firms.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>idp</code></td>
-<td align="left">required (if the file is supplied)</td>
-<td align="left">number_plants = distinct plants of a firm in a year;
-multiplant = 1 with more than one plant, a breakdown (L3multiplant) and
-a share in the tables.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>year</code></td>
-<td align="left">required (if the file is supplied)</td>
-<td align="left">Plants are counted per firm and year.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>p_region_2d</code></td>
-<td align="left">not used</td>
-<td align="left">Not used.</td>
-<td align="left"></td>
-</tr>
-<tr class="odd">
-<td align="left"><code>p_region_3d</code></td>
-<td align="left">not used</td>
-<td align="left">Not used.</td>
-<td align="left"></td>
-</tr>
-<tr class="even">
-<td align="left"><code>hq</code></td>
-<td align="left">not used</td>
-<td align="left">Not used.</td>
-<td align="left"></td>
-</tr>
-</tbody>
-</table>
+</div>
+</div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="reference-data">Reference data<a class="anchor" aria-label="anchor" href="#reference-data"></a>
 </h2>
-<p>Two reference tables ship with the package and are updated with
+<p>The two reference tables that ship with the package are updated with
 it:</p>
 <ul>
 <li>
 <code>tl3_typology</code>: the OECD regional typology of small (TL3)
-regions, from the OECD territorial correspondence table (<a href="https://www.oecd.org/en/data/datasets/oecd-geographical-definitions.html" class="external-link">OECD
-geographical definitions</a>, <a href="http://oe.cd/geostats" class="external-link uri">http://oe.cd/geostats</a>). The package uses its
-access-to-cities typology (large metropolitan, metropolitan, near a
-metropolitan area, near a small or medium city, remote) for the
-urban/rural breakdown, in the classification declared with
-<code>tl_classification</code>.</li>
+regions, from the OECD territorial correspondence table <span class="citation">(<a href="#ref-oecd_tl2024">OECD 2026</a>)</span>. The
+package uses its access-to-cities typology <span class="citation">(<a href="#ref-fadic2019">Fadic et al. 2019</a>)</span> (large metropolitan,
+metropolitan, near a metropolitan area, near a small or medium city,
+remote) for the urban/rural breakdown, in the TL classification declared
+with <code>tl_classification</code>.</li>
 <li>
 <code>exchange_rates</code>: annual average euro exchange rates for
-the non-euro countries (Canada, Denmark, Croatia, Hungary, Romania).
-Turnover is converted to national currency before growth is computed, so
-that growth rates do not move with the exchange rate.</li>
+the non-euro countries (Canada, Denmark, Croatia, Hungary, Romania)
+<span class="citation">(<a href="#ref-eurostat_exr">Eurostat 2026</a>;
+<a href="#ref-ecb_exr">European Central Bank 2023</a>)</span>. Turnover
+is converted to national currency before growth is computed, so that
+growth rates do not move with the exchange rate.</li>
 </ul>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th>Package version</th>
-<th>Regional typology (<code>tl3_typology</code>)</th>
-<th>Exchange rates (<code>exchange_rates</code>)</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>
-<strong>0.2.0.9000</strong> (current)</td>
-<td>OECD territorial correspondence table TL2024, <strong>version of 20
-November 2026</strong>: TL2024 (default) and TL2021</td>
-<td>
-<strong>2008-2025</strong>: Eurostat <code>ert_bil_eur_a</code>
-(update of 8 July 2026); Croatia: ECB annual averages to 2022, the fixed
-conversion rate 7.53450 from 2023 (euro adoption)</td>
+<div id="ulbfdpbcyv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ulbfdpbcyv table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#ulbfdpbcyv thead, #ulbfdpbcyv tbody, #ulbfdpbcyv tfoot, #ulbfdpbcyv tr, #ulbfdpbcyv td, #ulbfdpbcyv th {
+  border-style: none;
+}
+
+#ulbfdpbcyv p {
+  margin: 0;
+  padding: 0;
+}
+
+#ulbfdpbcyv .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: 0;
+  margin-right: auto;
+  color: #333333;
+  font-size: 90%;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#ulbfdpbcyv .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#ulbfdpbcyv .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#ulbfdpbcyv .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#ulbfdpbcyv .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ulbfdpbcyv .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#ulbfdpbcyv .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#ulbfdpbcyv .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#ulbfdpbcyv .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#ulbfdpbcyv .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#ulbfdpbcyv .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#ulbfdpbcyv .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#ulbfdpbcyv .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#ulbfdpbcyv .gt_row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#ulbfdpbcyv .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ulbfdpbcyv .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#ulbfdpbcyv .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#ulbfdpbcyv .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#ulbfdpbcyv .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ulbfdpbcyv .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#ulbfdpbcyv .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ulbfdpbcyv .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#ulbfdpbcyv .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ulbfdpbcyv .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ulbfdpbcyv .gt_sourcenote {
+  font-size: 85%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ulbfdpbcyv .gt_left {
+  text-align: left;
+}
+
+#ulbfdpbcyv .gt_center {
+  text-align: center;
+}
+
+#ulbfdpbcyv .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#ulbfdpbcyv .gt_font_normal {
+  font-weight: normal;
+}
+
+#ulbfdpbcyv .gt_font_bold {
+  font-weight: bold;
+}
+
+#ulbfdpbcyv .gt_font_italic {
+  font-style: italic;
+}
+
+#ulbfdpbcyv .gt_super {
+  font-size: 65%;
+}
+
+#ulbfdpbcyv .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#ulbfdpbcyv .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#ulbfdpbcyv .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#ulbfdpbcyv .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#ulbfdpbcyv .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#ulbfdpbcyv .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#ulbfdpbcyv .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#ulbfdpbcyv .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#ulbfdpbcyv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<table class="table gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead><tr class="gt_col_headings">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Package-version">Package version</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Regional-typology-(tl3_typology)">Regional typology (tl3_typology)</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Exchange-rates-(exchange_rates)">Exchange rates (exchange_rates)</th>
+    </tr></thead>
+<tbody class="gt_table_body">
+<tr>
+<td headers="Package-version" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><strong>0.2.0</strong> (current)</span></td>
+<td headers="Regional-typology-(tl3_typology)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">OECD territorial correspondence table TL2024, <strong>version of 20 November 2026</strong>: TL2024 (default) and TL2021</span></td>
+<td headers="Exchange-rates-(exchange_rates)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><strong>2008-2025</strong>: Eurostat <code>ert_bil_eur_a</code> (update of 8 July 2026); Croatia: ECB annual averages to 2022, the fixed conversion rate 7.53450 from 2023 (euro adoption)</span></td>
 </tr>
-<tr class="even">
-<td>0.1.0</td>
-<td>OECD TL2021 typology</td>
-<td>2008-2022</td>
+<tr>
+<td headers="Package-version" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">0.1.0</span></td>
+<td headers="Regional-typology-(tl3_typology)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">OECD TL2021 typology</span></td>
+<td headers="Exchange-rates-(exchange_rates)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">2008-2022</span></td>
 </tr>
 </tbody>
 </table>
-<p>The OECD revises the typology within a version of the classification:
-in the version of 20 November 2026, the access-to-cities typology of
-non-metropolitan regions in EU countries and of non-EU countries was
-still being updated, and Türkiye has no access-to-cities typology.
-Between TL2021 and TL2024 the TL3 codes changed in Germany, Finland, the
-United Kingdom, Latvia, the Netherlands, Norway and Portugal, and the
-typology changed for about 200 regions, so the urban/rural breakdown can
-differ from version 0.1.0. Details: <code><a href="../reference/tl3_typology.html">?tl3_typology</a></code>,
-<code><a href="../reference/exchange_rates.html">?exchange_rates</a></code>.</p>
 </div>
-<div class="section level2">
-<h2 id="sources-and-references">Sources and references<a class="anchor" aria-label="anchor" href="#sources-and-references"></a>
+<p>The OECD revises the typology within a version of the TL
+classification: in the version of 20 November 2026, the access-to-cities
+typology of non-metropolitan regions in EU countries and of non-EU
+countries was still being updated, and Türkiye has no access-to-cities
+typology. Between TL2021 and TL2024 the TL3 codes changed in Germany,
+Finland, the United Kingdom, Latvia, the Netherlands, Norway and
+Portugal, and the typology changed for about 200 regions, so the
+urban/rural breakdown can differ from version 0.1.0. Details:
+<code><a href="../reference/tl3_typology.html">?tl3_typology</a></code>, <code><a href="../reference/exchange_rates.html">?exchange_rates</a></code>.</p>
+</div>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Sources: BR = business register; BD = business demography; SBS =
-structural business statistics; ITGS = international trade in goods
-statistics; ITSS = international trade in services statistics; IFATS =
-inward foreign affiliates statistics.</p>
-<ul>
-<li>BACH Working Group (2015), <em>The Bank for the Accounts of
-Companies Harmonized (BACH) database</em>, ECB Statistics Paper No. 11:
-<a href="https://www.ecb.europa.eu/pub/pdf/scpsps/ecbsp11.en.pdf" class="external-link uri">https://www.ecb.europa.eu/pub/pdf/scpsps/ecbsp11.en.pdf</a>.</li>
-<li>ERICA Working Group (2018), <em>ERICA methodological note</em>: <a href="https://www.eccbso.org/system/files/inline-files/Doc3.4_ERICAWG_ERICA%20methodological%20note_2018_F.pdf" class="external-link uri">https://www.eccbso.org/system/files/inline-files/Doc3.4_ERICAWG_ERICA%20methodological%20note_2018_F.pdf</a>.</li>
-<li>The SBS codes are from Eurostat (2021), <em>Methodological manual on
-European structural business statistics, 2021 edition</em>: <a href="https://ec.europa.eu/eurostat/documents/3859598/13985433/KS-GQ-21-016-EN-N.pdf/e9410e2b-eba1-7a09-554b-dff3ac1df6bf?t=1639751446385" class="external-link uri">https://ec.europa.eu/eurostat/documents/3859598/13985433/KS-GQ-21-016-EN-N.pdf/e9410e2b-eba1-7a09-554b-dff3ac1df6bf?t=1639751446385</a>.</li>
-</ul>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-bach2015" class="csl-entry">
+BACH Working Group. 2015. <em>The Bank for the Accounts of Companies
+Harmonized (<span>BACH</span>) Database</em>. ECB Statistics Paper No.
+11. European Central Bank. <a href="https://www.ecb.europa.eu/pub/pdf/scpsps/ecbsp11.en.pdf" class="external-link">https://www.ecb.europa.eu/pub/pdf/scpsps/ecbsp11.en.pdf</a>.
+</div>
+<div id="ref-erica2018" class="csl-entry">
+ERICA Working Group. 2018. <em><span>ERICA</span> Methodological
+Note</em>. European Committee of Central Balance-Sheet Data Offices. <a href="https://www.eccbso.org/system/files/inline-files/Doc3.4_ERICAWG_ERICA%20methodological%20note_2018_F.pdf" class="external-link">https://www.eccbso.org/system/files/inline-files/Doc3.4_ERICAWG_ERICA%20methodological%20note_2018_F.pdf</a>.
+</div>
+<div id="ref-ecb_exr" class="csl-entry">
+European Central Bank. 2023. <em>Exchange Rates, Croatian Kuna Per Euro,
+Annual Averages (EXR.a.HRK.EUR.SP00.a)</em>. ECB Data Portal. <a href="https://data.ecb.europa.eu/data/datasets/EXR" class="external-link">https://data.ecb.europa.eu/data/datasets/EXR</a>.
+</div>
+<div id="ref-nace_rev21" class="csl-entry">
+European Commission. 2023. <em>Commission Delegated Regulation (EU)
+2023/137 of 10 October 2022 Amending Regulation (EC) No 1893/2006 of the
+European Parliament and of the Council Establishing the Statistical
+Classification of Economic Activities NACE Revision 2</em>. Official
+Journal of the European Union, L 19, 20 January 2023. <a href="https://eur-lex.europa.eu/eli/reg_del/2023/137/oj" class="external-link">https://eur-lex.europa.eu/eli/reg_del/2023/137/oj</a>.
+</div>
+<div id="ref-nace_rev2" class="csl-entry">
+Eurostat. 2008. <em><span>NACE</span> Rev. 2: Statistical Classification
+of Economic Activities in the European Community</em>. Office for
+Official Publications of the European Communities. <a href="https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-ra-07-015" class="external-link">https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-ra-07-015</a>.
+</div>
+<div id="ref-eurostat2021sbs" class="csl-entry">
+Eurostat. 2021. <em>Methodological Manual on European Structural
+Business Statistics, 2021 Edition</em>. Publications Office of the
+European Union. <a href="https://ec.europa.eu/eurostat/documents/3859598/13985433/KS-GQ-21-016-EN-N.pdf" class="external-link">https://ec.europa.eu/eurostat/documents/3859598/13985433/KS-GQ-21-016-EN-N.pdf</a>.
+</div>
+<div id="ref-eurostat2022itgs" class="csl-entry">
+Eurostat. 2022. <em>European Business Statistics Compilers’ Manual for
+International Trade in Goods Statistics, Detailed Data</em>.
+Publications Office of the European Union. <a href="https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008" class="external-link">https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008</a>.
+</div>
+<div id="ref-eurostat_exr" class="csl-entry">
+Eurostat. 2026. <em>Euro/ECU Exchange Rates, Annual Data
+(Ert_bil_eur_a), Update of 8 July 2026</em>. Eurostat database. <a href="https://ec.europa.eu/eurostat/databrowser/view/ERT_BIL_EUR_A/default/table?lang=en" class="external-link">https://ec.europa.eu/eurostat/databrowser/view/ERT_BIL_EUR_A/default/table?lang=en</a>.
+</div>
+<div id="ref-fadic2019" class="csl-entry">
+Fadic, Milenko, José Enrique Garcilazo, Ana Isabel Moreno-Monroy, and
+Paolo Veneri. 2019. <em>Classifying Small (<span>TL3</span>) Regions
+Based on Metropolitan Population, Low Density and Remoteness</em>. OECD
+Regional Development Working Papers 2019/06. OECD Publishing. <a href="https://doi.org/10.1787/b902cc00-en" class="external-link">https://doi.org/10.1787/b902cc00-en</a>.
+</div>
+<div id="ref-oecd_tl2024" class="csl-entry">
+OECD. 2026. <em><span>OECD</span> Territorial Correspondence Table
+<span>TL2024</span>, Version of 20 November 2026</em>. OECD geographical
+definitions. <a href="https://www.oecd.org/en/data/datasets/oecd-geographical-definitions.html" class="external-link">https://www.oecd.org/en/data/datasets/oecd-geographical-definitions.html</a>.
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

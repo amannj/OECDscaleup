@@ -10,7 +10,7 @@ in the format of
 ``` r
 compute_top_scalers(
   config,
-  accounts_indicators,
+  indicator_panel,
   cutoffs = c(top50 = 50, p1 = 0.01, p5 = 0.05, p10 = 0.1, p25 = 0.25),
   joint_growth = FALSE
 )
@@ -23,10 +23,10 @@ compute_top_scalers(
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- accounts_indicators:
+- indicator_panel:
 
   The output of
-  [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
+  [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md)
   (with the trade columns when built with a trade panel: then
   `L3exporter` is a breakdown too).
 
@@ -40,7 +40,7 @@ compute_top_scalers(
   If `TRUE`, rank only scalers whose other variable also grew over
   t-3..t (turnover for employment scalers, employment for turnover
   scalers).
-  [`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md)
+  [`run_high_growth_scalers()`](https://amannj.github.io/OECDscaleup/reference/run_high_growth_scalers.md)
   reports both versions.
 
 ## Value

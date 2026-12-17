@@ -12,7 +12,7 @@ each data file, as a template to check:
 ``` r
 write_input_schema(
   config,
-  datasets = c("base_financials", "plants_RAW", "trade_RAW"),
+  datasets = c("baseline_financials", "baseline_plants", "trade_transactions"),
   dir = config$input_dir,
   overwrite = FALSE
 )
@@ -27,8 +27,8 @@ write_input_schema(
 
 - datasets:
 
-  The files to write a schema for: any of `"base_financials"`,
-  `"plants_RAW"`, `"trade_RAW"`.
+  The files to write a schema for: any of `"baseline_financials"`,
+  `"baseline_plants"`, `"trade_transactions"`.
 
 - dir:
 
@@ -60,8 +60,8 @@ separator, UTF-8, and missing values written as an empty field, `.` or
 
 ``` r
 dir <- tempfile(); dir.create(dir)
-cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = dir, nace_revision = "2")
-p <- write_input_schema(cfg, "base_financials")
+cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
+p <- write_input_schema(cfg, "baseline_financials")
 head(read.csv(p))
 #>     variable    type
 #> 1        idf numeric

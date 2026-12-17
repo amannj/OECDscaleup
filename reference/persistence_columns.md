@@ -1,6 +1,6 @@
-# The columns of accounts_indicators one (hgstub, def) pass uses
+# The columns of indicator_panel one (hgstub, def) pass uses
 
-The columns of accounts_indicators one (hgstub, def) pass uses
+The columns of indicator_panel one (hgstub, def) pass uses
 
 ## Usage
 

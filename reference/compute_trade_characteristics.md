@@ -1,4 +1,4 @@
-# Characteristics of exporting and non-exporting scalers (trade package)
+# Characteristics of exporting and non-exporting scalers (trade extension)
 
 A variant of
 [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md):
@@ -6,7 +6,7 @@ A variant of
 ## Usage
 
 ``` r
-compute_trade_characteristics(config, trade_accounts_indicators)
+compute_trade_characteristics(config, trade_indicator_panel)
 ```
 
 ## Arguments
@@ -16,26 +16,31 @@ compute_trade_characteristics(config, trade_accounts_indicators)
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- trade_accounts_indicators:
+- trade_indicator_panel:
 
   The output of
-  [`build_trade_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_trade_accounts_indicators.md).
+  [`build_trade_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_trade_indicator_panel.md).
 
 ## Value
 
-A list with data frames `p1` and `p2`, matching
-`trade_characteristics_p1_<country>.csv` and `..._p2_...`.
+A list with the data frames `trade_characteristics` and
+`trade_exporting_scalers`, written as
+`trade_characteristics_<country>.csv` and
+`trade_exporting_scalers_<country>.csv`.
 
 ## Details
 
-- **p1**: scalers, non-scalers and heavy/light exporting turnover
-  scalers (`HGX`/`HGNX`) by exporter status, size-age group, sector
-  group x exporter and digital intensity (all at t-3). The second
-  package's statistics plus medians of export value, products and
-  partners, the mean share of the core product, and the shares of
-  first-time exporters and importers. `HGX`/`HGNX` samples are not
-  broken down by size-age or digital intensity.
+- **trade_characteristics**: scalers, non-scalers and heavy/light
+  exporting turnover scalers (`HGX`/`HGNX`) by exporter status, size-age
+  group, sector group x exporter and digital intensity (all at t-3). The
+  statistics of
+  [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md)
+  plus medians of export value, products and partners, the mean share of
+  the core product, and the shares of first-time exporters and
+  importers. `HGX`/`HGNX` samples are not broken down by size-age or
+  digital intensity.
 
-- **p2**: exporting scalers only (exporter at t), by the second
-  package's breakdowns, trade statistics only plus the share of heavy
-  exporters.
+- **trade_exporting_scalers**: exporting scalers only (exporter at t),
+  by the breakdowns of
+  [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md),
+  trade statistics only plus the share of heavy exporters.

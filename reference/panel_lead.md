@@ -1,4 +1,4 @@
-# Gap-aware panel lead (Stata's `Fn.var`, e.g. `f3.employment`)
+# Gap-aware panel lead (e.g. employment 3 years later)
 
 Symmetric to
 [`panel_lag()`](https://amannj.github.io/OECDscaleup/reference/panel_lag.md):

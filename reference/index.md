@@ -3,23 +3,23 @@
 ## Configuration and input checks
 
 - [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)
-  : Build a Scale-Up pipeline configuration
+  : Configuration of a country's run
 - [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md)
   : The years each table covers
 - [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
   : Check the input data against the variable dictionary
 - [`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md)
   : Write a schema for CSV input files
-- [`country_patches`](https://amannj.github.io/OECDscaleup/reference/country_patches.md)
-  : Country-specific data patches
+- [`country_settings`](https://amannj.github.io/OECDscaleup/reference/country_settings.md)
+  : Country-specific settings
 
-## Scale-up pipeline
+## Baseline
 
-The baseline indicators, from files or step by step.
+The indicator panel and the baseline tables, from files or step by step.
 
-- [`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
-  : Run the full Scale-Up pipeline, reading and writing files on disk
-- [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
+- [`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md)
+  : Run the baseline, reading and writing files on disk
+- [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md)
   : Build the firm-year analytical panel and its derived indicators
 - [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md)
   : Descriptive characteristics of scaler and non-scaler populations
@@ -32,37 +32,36 @@ The baseline indicators, from files or step by step.
   : Classify scalers by pre-period predictor quartile and regress
   scaling on them
 
-## Scaler analysis
+## High-growth scalers
 
 The fastest-growing scalers and scalers growing into mid-caps.
 
-- [`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md)
-  : Run the scaler analysis (top scalers, scalers to mid-caps) from
+- [`run_high_growth_scalers()`](https://amannj.github.io/OECDscaleup/reference/run_high_growth_scalers.md)
+  : Run the high-growth scalers (top scalers, scalers to mid-caps) from
   files
 - [`compute_top_scalers()`](https://amannj.github.io/OECDscaleup/reference/compute_top_scalers.md)
   : Top scalers: the fastest-growing high-growth firms
-- [`compute_midcap_transitions()`](https://amannj.github.io/OECDscaleup/reference/compute_midcap_transitions.md)
+- [`compute_midcap_crossings()`](https://amannj.github.io/OECDscaleup/reference/compute_midcap_crossings.md)
   : Scalers to mid-caps: crossings into mid-cap status
 
-## Trade (optional)
+## Trade extension
 
 Firm-level international trade in goods.
 
-- [`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md)
-  : Run the trade package, reading and writing files on disk
+- [`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md)
+  : Run the trade extension, reading and writing files on disk
 
-- [`build_trade_panel()`](https://amannj.github.io/OECDscaleup/reference/build_trade_panel.md)
+- [`aggregate_trade_flows()`](https://amannj.github.io/OECDscaleup/reference/aggregate_trade_flows.md)
   : Collapse transaction-level trade data to a firm-year panel
 
-- [`build_trade_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_trade_accounts_indicators.md)
+- [`build_trade_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_trade_indicator_panel.md)
   :
 
-  Build the trade package's firm-year panel
-  (`trade_accounts_indicators`)
+  Build the trade extension's firm-year panel (`trade_indicator_panel`)
 
 - [`compute_trade_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_trade_characteristics.md)
   : Characteristics of exporting and non-exporting scalers (trade
-  package)
+  extension)
 
 ## Confidentiality statistics
 

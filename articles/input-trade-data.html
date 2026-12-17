@@ -4,12 +4,24 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Input data for the trade package: trade_RAW • OECDscaleup</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Trade input data: trade_transactions • OECDscaleup</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Input data for the trade package: trade_RAW">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Trade input data: trade_transactions">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">OECDscaleup</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,12 +45,12 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-input-data" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Input data</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-input-data">
-<li><a class="dropdown-item" href="../articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
-    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
+<li><a class="dropdown-item" href="../articles/input-data.html">Baseline input data (baseline_financials, baseline_plants)</a></li>
+    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_transactions)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/output-tables.html">Output tables</a></li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -57,35 +69,32 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Input data for the trade package: trade_RAW</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Trade input data: trade_transactions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/0.2.0.9000/vignettes/input-trade-data.Rmd" class="external-link"><code>vignettes/input-trade-data.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/main/vignettes/input-trade-data.Rmd" class="external-link"><code>vignettes/input-trade-data.Rmd</code></a></small>
       <div class="d-none name"><code>input-trade-data.Rmd</code></div>
     </div>
 
     
     
-<p>OECD project on SME scaling up. For information: <a href="mailto:scaleup@oecd.org" class="email">scaleup@oecd.org</a>, <a href="mailto:juergen.amann@oecd.org" class="email">juergen.amann@oecd.org</a>.</p>
-<p>The trade package (<code><a href="../reference/run_trade_pipeline.html">run_trade_pipeline()</a></code>) adds firm-level
-international trade in goods to the scale-up indicators. It reads the
-same <code>base_financials_&lt;CT&gt;</code> (and, if present,
-<code>plants_RAW_&lt;CT&gt;</code>, <code>tl3_typology</code>,
-<code>exchange_rates</code>) as the scale-up pipeline, described in
-<code><a href="../articles/input-data.html">vignette("input-data")</a></code>, plus one trade file. The same
-information is in the package dataset <code>variable_dictionary</code>
-(<code><a href="../reference/variable_dictionary.html">?variable_dictionary</a></code>). <code>check_inputs(cfg)</code> also
-checks <code>trade_RAW_&lt;CT&gt;</code> when it is in
+<p>The trade extension (<code><a href="../reference/run_trade.html">run_trade()</a></code>) adds firm-level
+international trade in goods to the baseline. It reads the input files
+of the baseline, <code>baseline_financials_&lt;CTY&gt;</code> and, if
+present, <code>baseline_plants_&lt;CTY&gt;</code> (see <a href="input-data.html">Baseline input data</a>), plus one trade file.
+The same information is in the package dataset
+<code>variable_dictionary</code> (<code><a href="../reference/variable_dictionary.html">?variable_dictionary</a></code>).
+<code>check_inputs(cfg)</code> also checks
+<code>trade_transactions_&lt;CTY&gt;</code> when it is in
 <code>input_dir</code>.</p>
 <div class="section level2">
 <h2 id="file">File<a class="anchor" aria-label="anchor" href="#file"></a>
 </h2>
-<p><code>trade_RAW_&lt;CT&gt;.dta</code>, or
-<code>trade_RAW_&lt;CT&gt;.csv</code> with its schema (see <a href="input-data.html#csv-files">Input data: CSV files</a>;
+<p><code>trade_transactions_&lt;CTY&gt;.dta</code>, or
+<code>trade_transactions_&lt;CTY&gt;.csv</code> with its schema (see <a href="input-data.html#csv-files">Baseline input data: CSV files</a>;
 <code>prod_code</code> and <code>code_destin</code> are
 <code>string</code>), in <code>config$input_dir</code>, where
-<code>&lt;CT&gt;</code> is the two-letter country code given to
+<code>&lt;CTY&gt;</code> is the ISO3 country code given to
 <code><a href="../reference/config_scaleup.html">config_scaleup()</a></code>. It holds transaction-level international
 trade in goods statistics (ITGS): one row per firm, year, flow (import
 or export), destination country and 8-digit CN product.</p>
@@ -101,161 +110,584 @@ reads an empty string as missing.</li>
 <li>
 <strong><code>trade_value</code> is in EUR thousand.</strong> Values
 in euros are declared with
-<code>config_scaleup(trade_value_unit = "EUR")</code>, and the build
-divides them by
-<ol start="1000" style="list-style-type: decimal">
-<li>(For PT and HU, which delivered euros in earlier rounds,
-<code>"EUR"</code> is the default.)</li>
-</ol>
-</li>
-<li>Definitions follow the Eurostat (2022) <em>European business
-statistics compilers’ manual for international trade in goods
-statistics, detailed data</em>: <a href="https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008" class="external-link uri">https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008</a>.</li>
+<code>config_scaleup(trade_monetary_unit = "EUR")</code>, and the build
+divides them by 1000. This is the monetary unit of the trade extension;
+the baseline has its own, <code>monetary_unit</code>. (For PRT and HUN,
+which delivered euros in earlier rounds, <code>"EUR"</code> is the
+default.)</li>
+<li>
+<strong>Non-euro countries</strong> deliver <code>trade_value</code>
+in EUR thousand too, like the money variables of the baseline. For the
+export growth of the heavy and light exporting scalers, the build
+converts exports to national currency with the same annual average
+exchange rates as turnover (see <a href="OECDscaleup.html#configuration">Get started: configuration</a>),
+so that growth does not move with the exchange rate.</li>
+<li>
+<strong>Partner countries</strong> (<code>code_destin</code>) are
+ISO3 codes, for example <code>DEU</code> for Germany and
+<code>GRC</code> for Greece.</li>
+<li>Definitions follow the Eurostat compilers’ manual for international
+trade in goods statistics (ITGS) <span class="citation">(<a href="#ref-eurostat2022itgs">Eurostat 2022</a>)</span>.</li>
 </ol>
 </div>
 <div class="section level2">
-<h2 id="priorities">Priorities<a class="anchor" aria-label="anchor" href="#priorities"></a>
+<h2 id="variables">Variables<a class="anchor" aria-label="anchor" href="#variables"></a>
 </h2>
-<p>All the variables of <code>trade_RAW</code> are must-have: the trade
-build stops if one is missing.</p>
-</div>
-<div class="section level2">
-<h2 id="what-to-supply">What to supply<a class="anchor" aria-label="anchor" href="#what-to-supply"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="5%">
-<col width="3%">
-<col width="35%">
-<col width="19%">
-<col width="2%">
-<col width="32%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">Priority</th>
-<th align="left">Definition</th>
-<th align="left">Format and coding</th>
-<th align="left">Source</th>
-<th align="left">Notes</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">must-have</td>
-<td align="left">unique firm-level identifier</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left">Allows the data to be joined with base_financials.</td>
+<p>All the variables of <code>trade_transactions</code> are must-have:
+the trade build stops if one is missing. The column “Source” names the
+statistics a variable usually comes from: ITGS = international trade in
+goods statistics <span class="citation">(<a href="#ref-eurostat2022itgs">Eurostat 2022</a>)</span>. The full
+references are listed under <a href="#references">References</a>.</p>
+<div class="wide-block">
+<button class="wide-toggle" type="button">Full-width view</button>
+<div class="wide-body">
+<div id="mwlefoodfi" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mwlefoodfi table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#mwlefoodfi thead, #mwlefoodfi tbody, #mwlefoodfi tfoot, #mwlefoodfi tr, #mwlefoodfi td, #mwlefoodfi th {
+  border-style: none;
+}
+
+#mwlefoodfi p {
+  margin: 0;
+  padding: 0;
+}
+
+#mwlefoodfi .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: 0;
+  margin-right: auto;
+  color: #333333;
+  font-size: 82%;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#mwlefoodfi .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#mwlefoodfi .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#mwlefoodfi .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#mwlefoodfi .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #7A7A7A;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#mwlefoodfi .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#mwlefoodfi .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#mwlefoodfi .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#mwlefoodfi .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#mwlefoodfi .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#mwlefoodfi .gt_row {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#mwlefoodfi .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#mwlefoodfi .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_sourcenote {
+  font-size: 85%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_left {
+  text-align: left;
+}
+
+#mwlefoodfi .gt_center {
+  text-align: center;
+}
+
+#mwlefoodfi .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#mwlefoodfi .gt_font_normal {
+  font-weight: normal;
+}
+
+#mwlefoodfi .gt_font_bold {
+  font-weight: bold;
+}
+
+#mwlefoodfi .gt_font_italic {
+  font-style: italic;
+}
+
+#mwlefoodfi .gt_super {
+  font-size: 65%;
+}
+
+#mwlefoodfi .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#mwlefoodfi .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#mwlefoodfi .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#mwlefoodfi .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#mwlefoodfi .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#mwlefoodfi .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#mwlefoodfi .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#mwlefoodfi .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#mwlefoodfi div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<table class="table gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_col_headings gt_spanner_row">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="2" colspan="1" style="vertical-align: bottom;" scope="col" id="Variable">Variable</th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="5" style="font-weight: bold;" scope="colgroup" id="The-data:-what-to-supply">
+        <div class="gt_column_spanner">The data: what to supply</div>
+      </th>
+      <th class="gt_center gt_columns_top_border gt_column_spanner_outer" rowspan="1" colspan="3" style="font-weight: bold;" scope="colgroup" id="Our-work-on-them:-what-the-package-does">
+        <div class="gt_column_spanner">Our work on them: what the package does</div>
+      </th>
+    </tr>
+<tr class="gt_col_headings">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Priority">Priority</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Definition">Definition</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Format-and-coding">Format and coding</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Source-(SBS-code)">Source (SBS code)</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Notes">Notes</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="The-package-needs-it">The package needs it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="What-the-package-does-with-it">What the package does with it</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="vertical-align: bottom;" scope="col" id="Cleaning">Cleaning</th>
+    </tr>
+</thead>
+<tbody class="gt_table_body">
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>idf</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">unique firm-level identifier</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Allows the data to be joined with baseline_financials.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Links the trade records to baseline_financials. Firm-years of baseline_financials without trade records are non-traders (value 0); trade records of firms not in baseline_financials are dropped.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>year</code></td>
-<td align="left">must-have</td>
-<td align="left">calendar year</td>
-<td align="left">numeric</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>year</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">calendar year</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Trade is summed per firm and year.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>trade_type</code></td>
-<td align="left">must-have</td>
-<td align="left">indicator of import or export</td>
-<td align="left">numeric; 1 = import; 2 = export</td>
-<td align="left"></td>
-<td align="left"></td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>trade_type</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">indicator of import or export</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric; 1 = import; 2 = export</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Splits the flows into imports (imp_<em>) and exports (exp_</em>). A missing trade_type stops the build. A file with only one flow gives missing values for the other.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>trade_value</code></td>
-<td align="left">must-have</td>
-<td align="left">statistical value, in EUR thousand</td>
-<td align="left">numeric</td>
-<td align="left">ITGS</td>
-<td align="left">See 8.7.1.2 of the ITGS compilers’ manual.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>trade_value</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">statistical value, in EUR thousand</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">numeric</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ITGS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See 8.7.1.2 of the ITGS compilers’ manual.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Summed to exp_value / imp_value per firm-year (exporter, importer, heavy and light exporting scalers HGX / HGNX). Products whose 6-digit total is below 1 (EUR thousand) are left out. Declare config_scaleup(trade_monetary_unit = “EUR”) for values in euros.</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable</span></td>
 </tr>
-<tr class="odd">
-<td align="left"><code>code_destin</code></td>
-<td align="left">must-have</td>
-<td align="left">the last country to which it is known, at the time of
-export, that the goods are to be exported</td>
-<td align="left">string; two-letter country code, e.g. SE for
-Sweden</td>
-<td align="left">ITGS</td>
-<td align="left">See 8.5.3.1 and 8.5.2.1 of the ITGS compilers’ manual.
-Non-missing for trade_type == 2.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>code_destin</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">the last country to which it is known, at the time of export, that the goods are to be exported</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string; ISO3 country code (ISO 3166-1 alpha-3), e.g. SWE for Sweden</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ITGS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See 8.5.3.1 and 8.5.2.1 of the ITGS compilers’ manual. Non-missing for trade_type == 2.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Number of export destinations (exp_all_partners) and of EU destinations (exp_eu_partners, EU membership of the year).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
-<tr class="even">
-<td align="left"><code>prod_code</code></td>
-<td align="left">must-have</td>
-<td align="left">goods code at CN level (8 digits)</td>
-<td align="left">string</td>
-<td align="left">ITGS</td>
-<td align="left">See 8.4.1 of the ITGS compilers’ manual.</td>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"><code>prod_code</code></span></td>
+<td headers="Priority" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">must-have</span></td>
+<td headers="Definition" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">goods code at CN level (8 digits)</span></td>
+<td headers="Format-and-coding" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">string</span></td>
+<td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">ITGS</span></td>
+<td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">See 8.4.1 of the ITGS compilers’ manual.</span></td>
+<td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Cut to its first 6 characters (HS6): number of products (exp_products, imp_products) and the share of the largest product (exp_core_prod, imp_core_prod).</span></td>
+<td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="section level2">
-<h2 id="what-the-package-does-with-it">What the package does with it<a class="anchor" aria-label="anchor" href="#what-the-package-does-with-it"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="4%">
-<col width="7%">
-<col width="87%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Variable</th>
-<th align="left">The package needs it</th>
-<th align="left">What the package does with it</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><code>idf</code></td>
-<td align="left">required</td>
-<td align="left">Links the trade records to base_financials. Firm-years
-of base_financials without trade records are non-traders (value 0);
-trade records of firms not in base_financials are dropped.</td>
-</tr>
-<tr class="even">
-<td align="left"><code>year</code></td>
-<td align="left">required</td>
-<td align="left">Trade is summed per firm and year.</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>trade_type</code></td>
-<td align="left">required</td>
-<td align="left">Splits the flows into imports (imp_<em>) and exports
-(exp_</em>). A missing trade_type stops the build. A file with only one
-flow gives missing values for the other.</td>
-</tr>
-<tr class="even">
-<td align="left"><code>trade_value</code></td>
-<td align="left">required</td>
-<td align="left">Summed to exp_value / imp_value per firm-year
-(exporter, importer, heavy and light exporting scalers HGX / HGNX).
-Products whose 6-digit total is below 1 (EUR thousand) are left out.
-Declare config_scaleup(trade_value_unit = “EUR”) for values in
-euros.</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>code_destin</code></td>
-<td align="left">required</td>
-<td align="left">Number of export destinations (exp_all_partners) and of
-EU destinations (exp_eu_partners, EU membership of the year).</td>
-</tr>
-<tr class="even">
-<td align="left"><code>prod_code</code></td>
-<td align="left">required</td>
-<td align="left">Cut to its first 6 characters (HS6): number of products
-(exp_products, imp_products) and the share of the largest product
-(exp_core_prod, imp_core_prod).</td>
-</tr>
-</tbody>
-</table>
-<p>The trade build (<code><a href="../reference/build_trade_panel.html">build_trade_panel()</a></code> and
-<code><a href="../reference/build_trade_accounts_indicators.html">build_trade_accounts_indicators()</a></code>) collapses the
-transactions to one row per firm and year and merges them onto
-<code>base_financials</code>:</p>
+</div>
+</div>
+<p>The trade build (<code><a href="../reference/aggregate_trade_flows.html">aggregate_trade_flows()</a></code> and
+<code><a href="../reference/build_trade_indicator_panel.html">build_trade_indicator_panel()</a></code>) collapses the transactions
+to one row per firm and year and merges them onto
+<code>baseline_financials</code>:</p>
 <ul>
 <li>
 <code>exp_value</code>, <code>imp_value</code>: total exports and
@@ -269,18 +701,30 @@ of export destinations, all and in the EU;</li>
 6-digit products; <code>exp_core_prod</code>,
 <code>imp_core_prod</code>: share of the largest product;</li>
 <li>
-<code>y4_exporter</code>: first-time exporters over t-3 to t;</li>
+<code>y4_exporter</code>: first-time exporters over <em>t</em>-3 to
+<em>t</em>;</li>
 <li>
 <code>HGX10</code>, <code>HGX20</code>, <code>HGNX10</code>,
 <code>HGNX20</code>: turnover scalers whose export growth is at least
 (heavy exporting) or less than (light exporting) half the turnover
-growth that makes a high-growth firm;</li>
+growth that makes a turnover scaler;</li>
 <li>
 <code>sector_exporter</code>, <code>digit_sect</code>: sector group
 by export status, and by the digital intensity of the industry.</li>
 </ul>
 <p>Import partner countries are not part of the data, so there are no
 import partner counts.</p>
+</div>
+<div class="section level2 unnumbered">
+<h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-eurostat2022itgs" class="csl-entry">
+Eurostat. 2022. <em>European Business Statistics Compilers’ Manual for
+International Trade in Goods Statistics, Detailed Data</em>.
+Publications Office of the European Union. <a href="https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008" class="external-link">https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-22-008</a>.
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

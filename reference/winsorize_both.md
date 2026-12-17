@@ -1,8 +1,8 @@
 # Winsorize both tails to `NA`
 
 `x` is set to `NA` wherever it falls below its own 1st percentile or
-above its own 99th percentile (Stata algorithm — see
-[`percentile_stata()`](https://amannj.github.io/OECDscaleup/reference/percentile_stata.md)).
+above its own 99th percentile (see
+[`percentile_type2()`](https://amannj.github.io/OECDscaleup/reference/percentile_type2.md)).
 
 ## Usage
 

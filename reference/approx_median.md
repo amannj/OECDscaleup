@@ -27,6 +27,4 @@ A single numeric value (or `NA` if `x` has no non-missing values).
 
 Typically used inside a
 [`dplyr::summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
-/ grouped aggregation, one call per output cell, rather than reproducing
-the source's compute-then-collapse-then-mean row-broadcast mechanics
-(which reduce to exactly this value).
+/ grouped aggregation, one call per output cell.

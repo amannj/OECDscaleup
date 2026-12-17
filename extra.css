@@ -1,0 +1,52 @@
+/* Callouts in the articles: ::: {.callout-note}, {.callout-warning}, {.callout-important} */
+.callout-note, .callout-warning, .callout-important {
+  border-left: 4px solid;
+  border-radius: 4px;
+  padding: 0.7rem 1rem;
+  margin: 1rem 0;
+}
+.callout-note { border-color: #2f5c9a; background: rgba(47, 92, 154, 0.08); }
+.callout-warning { border-color: #b7791f; background: rgba(183, 121, 31, 0.10); }
+.callout-important { border-color: #b3261e; background: rgba(179, 38, 30, 0.07); }
+.callout-note p:last-child, .callout-warning p:last-child, .callout-important p:last-child {
+  margin-bottom: 0;
+}
+
+/* Folded output (<details>) in the articles */
+main details { margin: 0.5rem 0 1rem; }
+main details > summary { cursor: pointer; color: var(--bs-link-color); }
+main details[open] > summary { margin-bottom: 0.5rem; }
+
+/* Figures and diagrams: never wider than the text */
+main img { max-width: 100%; height: auto; }
+
+/* Wide tables and outputs: they stay in the text column (scrolling sideways if needed); a button
+   opens them as a floating panel over the page, closed with the button or Esc (pkgdown/extra.js) */
+.wide-block { position: relative; margin: 1rem 0; }
+.wide-block > .wide-body { overflow-x: auto; }
+.wide-block pre { white-space: pre; }
+.wide-toggle {
+  font-size: 0.85rem; padding: 0.15rem 0.6rem; margin-bottom: 0.4rem;
+  border: 1px solid #2f5c9a; border-radius: 4px; background: #fff; color: #2f5c9a; cursor: pointer;
+}
+.wide-toggle:hover { background: rgba(47, 92, 154, 0.08); }
+.wide-block.fullview {
+  position: fixed; top: 4.5rem; left: 2rem; right: 2rem; bottom: 2rem; z-index: 1050;
+  margin: 0; padding: 0.8rem 1.2rem; background: var(--bs-body-bg, #fff);
+  border-radius: 6px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column;
+}
+.wide-block.fullview > .wide-body { overflow: auto; flex: 1 1 auto; }
+.wide-block.fullview > .wide-toggle { align-self: flex-end; }
+body.has-fullview { overflow: hidden; }
+
+/* Home page: the logo beside the title, both above the title's line */
+.template-home .page-header {
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between;
+  gap: 1rem;
+}
+.template-home .page-header img.logo { float: none; width: 96px; height: auto; margin: 0; }
+.template-home .page-header h1 { margin: 0; }
+
+/* Footnotes on the home page */
+.footnotes { font-size: 0.9em; color: #555; }

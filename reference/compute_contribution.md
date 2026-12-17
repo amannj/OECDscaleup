@@ -10,7 +10,7 @@ value.
 ## Usage
 
 ``` r
-compute_contribution(config, accounts_indicators)
+compute_contribution(config, indicator_panel)
 ```
 
 ## Arguments
@@ -20,13 +20,13 @@ compute_contribution(config, accounts_indicators)
   A `scaleup_config` from
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md).
 
-- accounts_indicators:
+- indicator_panel:
 
   The output of
-  [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md).
+  [`build_indicator_panel()`](https://amannj.github.io/OECDscaleup/reference/build_indicator_panel.md).
 
 ## Value
 
-A named list with two data frames, `contribution_p1` (creation/
-destruction detail) and `contribution_p2` (undifferentiated aggregate),
-matching PDF Table 3.5.
+A named list with two data frames, `contribution` (creation/ destruction
+detail) and `contribution_totals` (undifferentiated aggregate); see
+[`vignette("output-tables")`](https://amannj.github.io/OECDscaleup/articles/output-tables.md).

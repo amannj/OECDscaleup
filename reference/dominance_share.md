@@ -1,15 +1,15 @@
 # Dominance-rule concentration share (disclosure-control statistic)
 
-The share of the total held by the `top_n` largest units — a standard
-"(n,k)-dominance rule" statistic. Missing values are treated as `0` when
-accumulating and sort last (never among the "top" units). Returns `NA`
-if the group has fewer than `top_n` units, or if the group's total is
-`0`.
+The share of the total held by the `n` largest units — the statistic of
+the (n, k) dominance rule of statistical disclosure control. Missing
+values are treated as `0` when accumulating and sort last (never among
+the "top" units). Returns `NA` if the group has fewer than `n` units, or
+if the group's total is `0`.
 
 ## Usage
 
 ``` r
-dominance_share(x, top_n)
+dominance_share(x, n)
 ```
 
 ## Arguments
@@ -19,10 +19,9 @@ dominance_share(x, top_n)
   A numeric vector (the values within one group, e.g. `employment` or
   `turnover`).
 
-- top_n:
+- n:
 
-  Number of top units defining the dominance ratio ( `dominance$dom_num`
-  from
+  Number of largest units (`dominance_n` in
   [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)).
 
 ## Value

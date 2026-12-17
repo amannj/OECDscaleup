@@ -1,6 +1,6 @@
 # Articles
 
-### Getting started
+### Get started
 
 - [Get
   started](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.md):
@@ -8,12 +8,12 @@
 ### Input data
 
 What each input variable should contain and what the package does with
-it.
+it, for the baseline and the trade extension.
 
-- [Input data: base_financials and
-  plants_RAW](https://amannj.github.io/OECDscaleup/articles/input-data.md):
-- [Input data for the trade package:
-  trade_RAW](https://amannj.github.io/OECDscaleup/articles/input-trade-data.md):
+- [Baseline input data: baseline_financials and
+  baseline_plants](https://amannj.github.io/OECDscaleup/articles/input-data.md):
+- [Trade input data:
+  trade_transactions](https://amannj.github.io/OECDscaleup/articles/input-trade-data.md):
 
 ### Output tables
 
