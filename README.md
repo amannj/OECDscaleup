@@ -69,7 +69,7 @@ devtools::install_github("amannj/OECDscaleup", build_vignettes = TRUE)
 
 ## Versions
 
-* The default branch `ScalerAnalysis` holds the current version, 0.2.0,
+* The default branch `main` holds the current version, 0.2.0,
   described here.
 * The branch `Stata-to-R` holds version 0.1.0, the first translation of the
   OECD routines to R.
