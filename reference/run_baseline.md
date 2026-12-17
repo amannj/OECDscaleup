@@ -8,9 +8,8 @@ followed by the four independent downstream stages
 [`compute_contribution()`](https://amannj.github.io/OECDscaleup/reference/compute_contribution.md),
 [`compute_predictors()`](https://amannj.github.io/OECDscaleup/reference/compute_predictors.md)),
 and writes every output CSV to `config$output_dir` plus the intermediate
-panel `baseline_indicator_panel_<country>` back to `config$input_dir`,
-in the format of `baseline_financials` (`.dta`, or `.csv` with its
-schema).
+panel `baseline_indicator_panel_<CTY>` back to `config$input_dir`, in
+the format of `baseline_financials` (`.dta`, or `.csv` with its schema).
 
 ## Usage
 

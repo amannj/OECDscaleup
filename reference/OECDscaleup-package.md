@@ -1,12 +1,14 @@
 # OECDscaleup: Measuring the Scale-Up of SMEs
 
-Builds the firm-level high-growth-firm (HGF) / scale-up indicators used
-in the OECD Scale Up project from confidential national firm microdata,
-and produces the aggregate tables (characteristics,
-transitions/evolutions, contribution, predictors, trade) shared back
-with the OECD, with the statistics needed for confidentiality checks.
-Also analyses the fastest-growing scalers and scalers growing into
-mid-caps. Builds on previous OECD routines written in Stata.
+Computes indicators on high-growth firms (scalers) from confidential
+national firm-level microdata for the OECD Scale Up project, and
+produces aggregate tables to be shared with the OECD, with the
+statistics needed for confidentiality checks. Three parts: the baseline
+(characteristics, transitions, evolutions, contribution and predictors
+of scalers), the high-growth scalers (the fastest-growing scalers and
+scalers growing into mid-caps) and an optional trade extension
+(exporters, importers and exporting scalers). Builds on previous OECD
+routines written in Stata.
 
 ## See also
 

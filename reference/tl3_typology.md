@@ -92,8 +92,6 @@ and Türkiye).
 [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
 reports how many region codes of the data match each classification.
 
-A `tl3_typology.dta` in the input folder replaces this table in
-[`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md)
-and
-[`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md);
-a table without a `classification` column is used as it is.
+`config_scaleup(tl3_typology = )` replaces this table with another (a
+data frame, or the path to a `.dta` or `.csv` file); a table without a
+`classification` column is used as it is.

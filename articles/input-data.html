@@ -966,7 +966,7 @@ The full references are listed under <a href="#references">References</a>.</p>
 <td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">BR</span></td>
 <td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Declare the classification in config_scaleup(tl_classification = ): “TL2024” (the default; NUTS 2024 for EU countries) or “TL2021” (NUTS 2021).</span></td>
 <td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">optional</span></td>
-<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Joined to the OECD TL3 regional typology of the declared classification (the package’s tl3_typology, unless a tl3_typology.dta is in the input folder) to give the urban/rural breakdown typology_UR (access to cities).</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Joined to the OECD TL3 regional typology of the declared classification (the package’s tl3_typology, or the table given in config_scaleup(tl3_typology = )) to give the urban/rural breakdown typology_UR (access to cities).</span></td>
 <td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 </tr>
 <tr>
@@ -988,7 +988,7 @@ The full references are listed under <a href="#references">References</a>.</p>
 <td headers="Source-(SBS-code)" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">SBS (250301)</span></td>
 <td headers="Notes" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md"></span></td>
 <td headers="The-package-needs-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">required</span></td>
-<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Turnover growth and the high-growth flags (HGT), turnover creation, labour productivity (turnover per employee), labour share. Implausible one-year spikes and dips are set to missing. Non-euro countries: converted to national currency (exchange_rates.dta) for growth. The build checks that turnover per employee fits EUR thousand. High-growth scalers: the top-scaler ranking and the turnover ceilings of the EU SME and small mid-cap definitions.</span></td>
+<td headers="What-the-package-does-with-it" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">Turnover growth and the high-growth flags (HGT), turnover creation, labour productivity (turnover per employee), labour share. Implausible one-year spikes and dips are set to missing. Non-euro countries: converted to national currency (exchange_rates) for growth. The build checks that turnover per employee fits EUR thousand. High-growth scalers: the top-scaler ranking and the turnover ceilings of the EU SME and small mid-cap definitions.</span></td>
 <td headers="Cleaning" class="gt_row gt_left" style="vertical-align: top;"><span class="gt_from_md">money variable; negatives set to missing</span></td>
 </tr>
 <tr>

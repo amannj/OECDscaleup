@@ -30,5 +30,5 @@ compute_characteristics(config, indicator_panel)
 ## Value
 
 A data frame, one row per `(sample, category, group, year)` cell, with
-the columns of `baseline_characteristics_<country>.csv` (see
+the columns of `baseline_characteristics_<CTY>.csv` (see
 [`vignette("output-tables")`](https://amannj.github.io/OECDscaleup/articles/output-tables.md)).

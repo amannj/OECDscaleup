@@ -78,13 +78,14 @@ passed to every function of the package.</p>
 
 <dl><dt id="arg-country">country<a class="anchor" aria-label="anchor" href="#arg-country"></a></dt>
 <dd><p>ISO 3166-1 alpha-3 country code (three letters, e.g.
-<code>"FRA"</code>). It names the input and output files and selects the
-country-specific defaults of <a href="country_settings.html">country_settings</a>.</p></dd>
+<code>"FRA"</code>). It names the input and output files (<code>&lt;CTY&gt;</code> in the file names
+of the documentation) and selects the country-specific defaults of
+<a href="country_settings.html">country_settings</a>.</p></dd>
 
 
 <dt id="arg-input-dir">input_dir<a class="anchor" aria-label="anchor" href="#arg-input-dir"></a></dt>
-<dd><p>Folder holding <code>baseline_financials_&lt;country&gt;</code> (and
-<code>baseline_plants_&lt;country&gt;</code> if available), as <code>.dta</code> files or <code>.csv</code> files
+<dd><p>Folder holding <code>baseline_financials_&lt;CTY&gt;</code> (and
+<code>baseline_plants_&lt;CTY&gt;</code> if available), as <code>.dta</code> files or <code>.csv</code> files
 with a schema (<code><a href="write_input_schema.html">write_input_schema()</a></code>). Must already exist.</p></dd>
 
 
@@ -137,7 +138,7 @@ not fit EUR thousand after this step.</p></dd>
 
 <dt id="arg-trade-monetary-unit">trade_monetary_unit<a class="anchor" aria-label="anchor" href="#arg-trade-monetary-unit"></a></dt>
 <dd><p>The monetary unit of the trade extension
-(<code>trade_value</code> in <code>trade_transactions_&lt;country&gt;</code>): <code>"EUR"</code> (divided by
+(<code>trade_value</code> in <code>trade_transactions_&lt;CTY&gt;</code>): <code>"EUR"</code> (divided by
 1000) or <code>"EUR thousand"</code>. <code>NULL</code> (the default): EUR for the countries
 in <code>country_settings$trade_values_in_eur</code>, EUR thousand otherwise. Each
 extension with data of its own has its own <code>&lt;extension&gt;_monetary_unit</code>.</p></dd>

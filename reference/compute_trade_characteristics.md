@@ -24,9 +24,8 @@ compute_trade_characteristics(config, trade_indicator_panel)
 ## Value
 
 A list with the data frames `trade_characteristics` and
-`trade_exporting_scalers`, written as
-`trade_characteristics_<country>.csv` and
-`trade_exporting_scalers_<country>.csv`.
+`trade_exporting_scalers`, written as `trade_characteristics_<CTY>.csv`
+and `trade_exporting_scalers_<CTY>.csv`.
 
 ## Details
 

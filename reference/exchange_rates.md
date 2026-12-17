@@ -65,7 +65,5 @@ same Eurostat values for CAD, DKK, HUF and RON; for HRK values within
 [`vignette("input-data")`](https://amannj.github.io/OECDscaleup/articles/input-data.md)
 for the versions by package version.
 
-An `exchange_rates.dta` in the input folder replaces this table in
-[`run_baseline()`](https://amannj.github.io/OECDscaleup/reference/run_baseline.md)
-and
-[`run_trade()`](https://amannj.github.io/OECDscaleup/reference/run_trade.md).
+`config_scaleup(exchange_rates = )` replaces this table with another (a
+data frame, or the path to a `.dta` or `.csv` file).

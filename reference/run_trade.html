@@ -5,21 +5,21 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Run the trade extension, reading and writing files on disk — run_trade"><meta name="description" content="Reads baseline_financials_&amp;lt;country&amp;gt;, trade_transactions_&amp;lt;country&amp;gt; and (if
-present) baseline_plants_&amp;lt;country&amp;gt; (.dta, or .csv with a schema) from
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><script src="../extra.js"></script><meta property="og:title" content="Run the trade extension, reading and writing files on disk — run_trade"><meta name="description" content="Reads baseline_financials_&amp;lt;CTY&amp;gt;, trade_transactions_&amp;lt;CTY&amp;gt; and (if
+present) baseline_plants_&amp;lt;CTY&amp;gt; (.dta, or .csv with a schema) from
 config$input_dir; runs build_trade_indicator_panel() and
-compute_trade_characteristics(); writes trade_indicator_panel_&amp;lt;country&amp;gt;
+compute_trade_characteristics(); writes trade_indicator_panel_&amp;lt;CTY&amp;gt;
 (in the format of baseline_financials) to config$input_dir and
-trade_characteristics_&amp;lt;country&amp;gt;.csv and
-trade_exporting_scalers_&amp;lt;country&amp;gt;.csv to config$output_dir. The
+trade_characteristics_&amp;lt;CTY&amp;gt;.csv and
+trade_exporting_scalers_&amp;lt;CTY&amp;gt;.csv to config$output_dir. The
 reference tables are those set in config_scaleup(). run_baseline() is
-not needed first: the trade extension builds its own panel."><meta property="og:description" content="Reads baseline_financials_&amp;lt;country&amp;gt;, trade_transactions_&amp;lt;country&amp;gt; and (if
-present) baseline_plants_&amp;lt;country&amp;gt; (.dta, or .csv with a schema) from
+not needed first: the trade extension builds its own panel."><meta property="og:description" content="Reads baseline_financials_&amp;lt;CTY&amp;gt;, trade_transactions_&amp;lt;CTY&amp;gt; and (if
+present) baseline_plants_&amp;lt;CTY&amp;gt; (.dta, or .csv with a schema) from
 config$input_dir; runs build_trade_indicator_panel() and
-compute_trade_characteristics(); writes trade_indicator_panel_&amp;lt;country&amp;gt;
+compute_trade_characteristics(); writes trade_indicator_panel_&amp;lt;CTY&amp;gt;
 (in the format of baseline_financials) to config$input_dir and
-trade_characteristics_&amp;lt;country&amp;gt;.csv and
-trade_exporting_scalers_&amp;lt;country&amp;gt;.csv to config$output_dir. The
+trade_characteristics_&amp;lt;CTY&amp;gt;.csv and
+trade_exporting_scalers_&amp;lt;CTY&amp;gt;.csv to config$output_dir. The
 reference tables are those set in config_scaleup(). run_baseline() is
 not needed first: the trade extension builds its own panel."><meta property="og:image" content="https://amannj.github.io/OECDscaleup/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -62,13 +62,13 @@ not needed first: the trade extension builds its own panel."><meta property="og:
     </div>
 
     <div class="ref-description section level2">
-    <p>Reads <code>baseline_financials_&lt;country&gt;</code>, <code>trade_transactions_&lt;country&gt;</code> and (if
-present) <code>baseline_plants_&lt;country&gt;</code> (<code>.dta</code>, or <code>.csv</code> with a schema) from
+    <p>Reads <code>baseline_financials_&lt;CTY&gt;</code>, <code>trade_transactions_&lt;CTY&gt;</code> and (if
+present) <code>baseline_plants_&lt;CTY&gt;</code> (<code>.dta</code>, or <code>.csv</code> with a schema) from
 <code>config$input_dir</code>; runs <code><a href="build_trade_indicator_panel.html">build_trade_indicator_panel()</a></code> and
-<code><a href="compute_trade_characteristics.html">compute_trade_characteristics()</a></code>; writes <code>trade_indicator_panel_&lt;country&gt;</code>
+<code><a href="compute_trade_characteristics.html">compute_trade_characteristics()</a></code>; writes <code>trade_indicator_panel_&lt;CTY&gt;</code>
 (in the format of <code>baseline_financials</code>) to <code>config$input_dir</code> and
-<code>trade_characteristics_&lt;country&gt;.csv</code> and
-<code>trade_exporting_scalers_&lt;country&gt;.csv</code> to <code>config$output_dir</code>. The
+<code>trade_characteristics_&lt;CTY&gt;.csv</code> and
+<code>trade_exporting_scalers_&lt;CTY&gt;.csv</code> to <code>config$output_dir</code>. The
 reference tables are those set in <code><a href="config_scaleup.html">config_scaleup()</a></code>. <code><a href="run_baseline.html">run_baseline()</a></code> is
 not needed first: the trade extension builds its own panel.</p>
     </div>
