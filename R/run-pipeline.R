@@ -1,11 +1,11 @@
 #' Run the full Scale-Up pipeline, reading and writing files on disk
 #'
 #' Reads the raw
-#' inputs from `config$input_dir`, runs [build_accounts_indicators()] followed
+#' inputs from `config$input_dir`, runs [build_indicator_panel()] followed
 #' by the four independent downstream stages ([compute_characteristics()],
 #' [compute_persistence()], [compute_contribution()], [compute_predictors()]),
 #' and writes every output CSV to `config$output_dir` plus the intermediate
-#' panel `accounts_indicators_<country>` back to `config$input_dir`, in the
+#' panel `indicator_panel_<country>` back to `config$input_dir`, in the
 #' format of `base_financials` (`.dta`, or `.csv` with its schema).
 #'
 #' This is the only function in the package that performs file I/O; every
@@ -26,29 +26,29 @@
 #' @return Invisibly, a named list of every non-`NULL` output table produced
 #'   (the same tables written to `config$output_dir`).
 #' @export
-run_scaleup_pipeline <- function(config) {
+run_baseline <- function(config) {
   dir <- config$input_dir
   base_financials_path <- require_input(dir, paste0("base_financials_", config$country))
   base_financials <- read_input(base_financials_path)
-  plants_raw <- read_optional_input(dir, paste0("plants_RAW_", config$country))
+  plants <- read_optional_input(dir, paste0("plants_", config$country))
   exchange_rates <- read_optional_input(dir, "exchange_rates")
   tl3_typology <- read_optional_input(dir, "tl3_typology")
 
-  accounts_indicators <- build_accounts_indicators(
+  indicator_panel <- build_indicator_panel(
     config, base_financials,
-    plants_raw = plants_raw, exchange_rates = exchange_rates, tl3_typology = tl3_typology,
+    plants = plants, exchange_rates = exchange_rates, tl3_typology = tl3_typology,
     storage_types = input_storage_types(base_financials_path)
   )
   # R lets garbage grow to a multiple of the live data before it collects, so
   # the raw input, if kept, raises the peak memory of every later stage
-  rm(base_financials, plants_raw)
-  write_panel(accounts_indicators, dir, paste0("accounts_indicators_", config$country),
+  rm(base_financials, plants)
+  write_panel(indicator_panel, dir, paste0("indicator_panel_", config$country),
               if (is_csv(base_financials_path)) "csv" else "dta")
 
-  characteristics <- compute_characteristics(config, accounts_indicators)
-  persistence <- compute_persistence(config, accounts_indicators)
-  contribution <- compute_contribution(config, accounts_indicators)
-  predictors <- compute_predictors(config, accounts_indicators)
+  characteristics <- compute_characteristics(config, indicator_panel)
+  persistence <- compute_persistence(config, indicator_panel)
+  contribution <- compute_contribution(config, indicator_panel)
+  predictors <- compute_predictors(config, indicator_panel)
 
   outputs <- list(characteristics = characteristics)
   outputs <- c(outputs, persistence)
@@ -67,32 +67,32 @@ run_scaleup_pipeline <- function(config) {
 #' Run the trade package, reading and writing files on disk
 #'
 #' Reads `base_financials_<country>`,
-#' `trade_RAW_<country>` and (if present) `plants_RAW_<country>`,
+#' `trade_transactions_<country>` and (if present) `plants_<country>`,
 #' `exchange_rates` and `tl3_typology` (`.dta`, or `.csv` with a schema; else the package's
 #' [exchange_rates] and [tl3_typology]) from `config$input_dir`; runs
-#' [build_trade_accounts_indicators()] and [compute_trade_characteristics()];
-#' writes `trade_accounts_indicators_<country>` (in the format of
+#' [build_trade_indicator_panel()] and [compute_trade_characteristics()];
+#' writes `trade_indicator_panel_<country>` (in the format of
 #' `base_financials`) to `config$input_dir` and
 #' `n16_trade_characteristics_p1_<country>.csv` / `..._p2_...` to
-#' `config$output_dir`. [run_scaleup_pipeline()] is not needed first: the
+#' `config$output_dir`. [run_baseline()] is not needed first: the
 #' trade package builds its own panel.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @return Invisibly, a list with the `p1` and `p2` tables.
 #' @export
-run_trade_pipeline <- function(config) {
+run_trade <- function(config) {
   dir <- config$input_dir
   bf_path <- require_input(dir, paste0("base_financials_", config$country))
-  trade_path <- require_input(dir, paste0("trade_RAW_", config$country))
-  trade_ai <- build_trade_accounts_indicators(
+  trade_path <- require_input(dir, paste0("trade_transactions_", config$country))
+  trade_ai <- build_trade_indicator_panel(
     config, read_input(bf_path), read_input(trade_path),
-    plants_raw = read_optional_input(dir, paste0("plants_RAW_", config$country)),
+    plants = read_optional_input(dir, paste0("plants_", config$country)),
     exchange_rates = read_optional_input(dir, "exchange_rates"),
     tl3_typology = read_optional_input(dir, "tl3_typology"),
     storage_types = input_storage_types(bf_path),
     trade_storage_types = input_storage_types(trade_path)
   )
-  write_panel(trade_ai, dir, paste0("trade_accounts_indicators_", config$country),
+  write_panel(trade_ai, dir, paste0("trade_indicator_panel_", config$country),
               if (is_csv(bf_path)) "csv" else "dta")
   out <- compute_trade_characteristics(config, trade_ai)
   for (p in names(out)) {

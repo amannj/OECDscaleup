@@ -8,27 +8,27 @@ test_that("round_half_up rounds half away from zero", {
   expect_false(isTRUE(all.equal(round(0.5), round_half_up(0.5))))
 })
 
-test_that("stata_num() gives definite (non-propagating) missing-value comparisons", {
+test_that("na_as_largest() gives definite (non-propagating) missing-value comparisons", {
   x <- c(5, NA, -3, 0)
-  expect_equal(stata_num(x) == 0, c(FALSE, FALSE, FALSE, TRUE))
-  expect_equal(stata_num(x) < 2, c(FALSE, FALSE, TRUE, TRUE))
-  expect_equal(stata_num(x) > 10, c(FALSE, TRUE, FALSE, FALSE))
-  expect_equal(stata_num(x) >= 5, c(TRUE, TRUE, FALSE, FALSE))
+  expect_equal(na_as_largest(x) == 0, c(FALSE, FALSE, FALSE, TRUE))
+  expect_equal(na_as_largest(x) < 2, c(FALSE, FALSE, TRUE, TRUE))
+  expect_equal(na_as_largest(x) > 10, c(FALSE, TRUE, FALSE, FALSE))
+  expect_equal(na_as_largest(x) >= 5, c(TRUE, TRUE, FALSE, FALSE))
   # contrast with base R's NA-propagating behaviour, to document *why* this helper exists
   expect_true(is.na((x == 0)[2]))
 })
 
-test_that("stata_replace preserves the current value when cond is NA (unlike dplyr::if_else)", {
+test_that("replace_where preserves the current value when cond is NA (unlike dplyr::if_else)", {
   cur <- c(1, 1, NA)
   cond <- c(TRUE, NA, TRUE)
-  expect_equal(stata_replace(cur, cond, 99), c(99, 1, 99))
+  expect_equal(replace_where(cur, cond, 99), c(99, 1, 99))
   # contrast with dplyr::if_else, to document *why* this helper exists
   expect_true(is.na(dplyr::if_else(cond, 99, cur)[2]))
 })
 
-test_that("cut_stata bins with lower-bound labels and an exclusive final breakpoint", {
+test_that("cut_lower bins with lower-bound labels and an exclusive final breakpoint", {
   x <- c(-1, 0, 5, 6, 10, 11, 50, 9998, 9999, 10000, NA)
-  out <- cut_stata(x, at = c(0, 6, 11, 9999))
+  out <- cut_lower(x, at = c(0, 6, 11, 9999))
   expect_equal(out, c(NA, 0, 0, 6, 6, 11, 11, 11, NA, NA, NA))
 })
 

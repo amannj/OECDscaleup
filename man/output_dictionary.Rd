@@ -13,7 +13,7 @@ of \code{\link[=config_scaleup]{config_scaleup()}}.}
 \item{part}{\code{"Baseline"}, \code{"Scaler analysis"} or \code{"Trade (optional)"}.}
 \item{function}{The function that computes the table.}
 \item{column}{The column name; \verb{dom_<var>} stands for one column per
-variable in \code{dom_vars} (only with \code{dominance = TRUE}).}
+variable in \code{dominance_vars} (only with \code{dominance = TRUE}).}
 \item{definition}{What the column holds.}
 \item{needs}{Input variables the column needs beyond the required ones
 (empty if none); without them the column is missing or empty.}
@@ -28,7 +28,7 @@ output_dictionary
 }
 \description{
 One row per column of the tables the pipelines write
-(\code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}}, \code{\link[=run_scaler_analysis]{run_scaler_analysis()}}, \code{\link[=run_trade_pipeline]{run_trade_pipeline()}}),
+(\code{\link[=run_baseline]{run_baseline()}}, \code{\link[=run_high_growth_scalers]{run_high_growth_scalers()}}, \code{\link[=run_trade]{run_trade()}}),
 with its definition. The codes those tables use (samples, categories,
 classes, types, model terms) are in \link{output_codes}. The article
 \code{vignette("output-tables")} presents both.

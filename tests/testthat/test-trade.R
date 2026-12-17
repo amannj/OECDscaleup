@@ -13,13 +13,13 @@ test_that("the trade panel counts distinct partners, EU partners and 6-digit pro
     code_destin = c("DE", "DE", "US", "EL", "", "."),
     prod_code = c("01012100", "01012190", "84713000", "84713000", "02031100", "02031190")
   )
-  p <- build_trade_panel(cfg_trade(), tr)
+  p <- aggregate_trade_flows(cfg_trade(), tr)
   expect_equal(nrow(p), 1)
   expect_equal(p$exp_value, 14)
   expect_equal(p$exp_all_partners, 3)   # DE, US, EL
   expect_equal(p$exp_eu_partners, 2)    # DE, EL
   expect_equal(p$exp_products, 2)       # 010121 and 847130
-  expect_equal(p$exp_core_prod, stata_float(9 / 14))
+  expect_equal(p$exp_core_prod, as_float32(9 / 14))
   expect_equal(p$imp_value, 7.5)
   expect_equal(p$imp_products, 1)       # both imports share 6-digit 020311
   # imports have no partner country: their partner counts are dropped
@@ -34,7 +34,7 @@ test_that("products below 1 (thousand) are blanked before the counts; an all-mis
     code_destin = c("DE", "FR", "", "DE", "", "US", ""),
     prod_code = c("01012100", "01012190", "84713000", "01012100", "84713000", "84713000", "84713000")
   )
-  p <- build_trade_panel(cfg_trade(), tr)
+  p <- aggregate_trade_flows(cfg_trade(), tr)
   one <- p[p$idf == 1, ]
   expect_equal(one$exp_value, 0)             # 0.4 + 0.5 < 1 within 010121: blanked, summed as 0
   expect_true(is.na(one$exp_all_partners))   # no partner left: missing, not 0
@@ -48,12 +48,12 @@ test_that("products below 1 (thousand) are blanked before the counts; an all-mis
 test_that("PT and HU trade values are divided by 1000, other countries' are not", {
   tr <- trade_rows(idf = 1, year = 2015, trade_type = c(2, 1), trade_value = c(5000, 3000),
                    code_destin = c("DE", ""), prod_code = "01012100")
-  expect_equal(build_trade_panel(cfg_trade("PT"), tr)$exp_value, 5)
-  expect_equal(build_trade_panel(cfg_trade("FR"), tr)$exp_value, 5000)
+  expect_equal(aggregate_trade_flows(cfg_trade("PT"), tr)$exp_value, 5)
+  expect_equal(aggregate_trade_flows(cfg_trade("FR"), tr)$exp_value, 5000)
   # a float trade_value stays float after the division
   tr$trade_value <- c(1234567, 3000)
-  p <- build_trade_panel(cfg_trade("PT"), tr, storage_types = c(trade_value = "float"))
-  expect_equal(p$exp_value, stata_float(1234.567))
+  p <- aggregate_trade_flows(cfg_trade("PT"), tr, storage_types = c(trade_value = "float"))
+  expect_equal(p$exp_value, as_float32(1234.567))
 })
 
 
@@ -64,7 +64,7 @@ test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it;
   t1 <- trade_rows(idf = 1, year = years, trade_type = 2,
                    trade_value = ifelse(years >= 2015, 3000, 1000), code_destin = "DE", prod_code = "84713000")
   t2 <- trade_rows(idf = 2, year = years, trade_type = 1, trade_value = 50, code_destin = "", prod_code = "84713000")
-  out <- build_trade_accounts_indicators(cfg_trade(), bf, rbind(t1, t2))
+  out <- build_trade_indicator_panel(cfg_trade(), bf, rbind(t1, t2))
   f <- function(id, y, v) out[[v]][out$idf == id & out$year == y]
   expect_equal(f(1, 2015, "exporter"), 1)
   expect_equal(f(2, 2015, "exporter"), 0)  # import-only: a non-exporter
@@ -93,8 +93,8 @@ test_that("compute_trade_characteristics returns p1 and p2 with their columns", 
     idf = i, year = 2011:2020, trade_type = rep(c(2, 1), length.out = 10),
     trade_value = stats::rlnorm(10, log(200)), code_destin = ifelse(rep(c(2, 1), length.out = 10) == 2, "DE", ""),
     prod_code = "84713000")))
-  ai <- build_trade_accounts_indicators(cfg_trade(dominance = TRUE, dom_vars = c("turnover", "exp_value")), bf, tr)
-  res <- compute_trade_characteristics(cfg_trade(dominance = TRUE, dom_vars = c("turnover", "exp_value")), ai)
+  ai <- build_trade_indicator_panel(cfg_trade(dominance = TRUE, dominance_vars = c("turnover", "exp_value")), bf, tr)
+  res <- compute_trade_characteristics(cfg_trade(dominance = TRUE, dominance_vars = c("turnover", "exp_value")), ai)
   expect_named(res, c("p1", "p2"))
   expect_true(all(c("year", "sample", "category", "group", "firm_count", "median_L3exp_value", "mean_exp_core_prod",
                     "share_y4_exporter", "share_importer", "dom_exp_value") %in% names(res$p1)))

@@ -91,7 +91,7 @@ test_that("compute_top_scalers runs on a built panel and keeps every cut-off", {
   fast <- bf$idf <= 15 # steady 30 % a year: high-growth scalers every year from 2014
   bf$employment[fast] <- round(20 * 1.3^(bf$year[fast] - 2011) * (1 + bf$idf[fast] / 100))
   bf$turnover[fast] <- bf$employment[fast] * 100
-  ai <- build_accounts_indicators(cfg, bf)
+  ai <- build_indicator_panel(cfg, bf)
   out <- compute_top_scalers(cfg, ai)
   cols <- c("year", "sample", "category", "group", "firm_count", "n_ranked", "rank_cutoff",
             "S3pos_employment", "share_creation_employment")

@@ -6,7 +6,7 @@
 \usage{
 write_input_schema(
   config,
-  datasets = c("base_financials", "plants_RAW", "trade_RAW"),
+  datasets = c("base_financials", "plants", "trade_transactions"),
   dir = config$input_dir,
   overwrite = FALSE
 )
@@ -15,7 +15,7 @@ write_input_schema(
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
 \item{datasets}{The files to write a schema for: any of
-\code{"base_financials"}, \code{"plants_RAW"}, \code{"trade_RAW"}.}
+\code{"base_financials"}, \code{"plants"}, \code{"trade_transactions"}.}
 
 \item{dir}{The folder of the data files; by default \code{config$input_dir}.}
 

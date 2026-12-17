@@ -14,7 +14,7 @@
 #' @param x A numeric vector (the expression, evaluated in double precision).
 #' @return `x` rounded to single precision, with non-finite values set to `NA`.
 #' @noRd
-stata_float <- function(x) {
+as_float32 <- function(x) {
   x <- as.double(x)
   ok <- is.finite(x)
   out <- rep(NA_real_, length(x))
@@ -27,14 +27,14 @@ stata_float <- function(x) {
 
 #' Value of an expression kept in double precision
 #'
-#' As `stata_float()` but without the float rounding: for a variable that is
+#' As `as_float32()` but without the float rounding: for a variable that is
 #' already `double`, or for intermediate values that are never stored
 #' (percentiles, group statistics).
 #'
 #' @param x A numeric vector.
 #' @return `x` with non-finite values set to `NA`.
 #' @noRd
-stata_double <- function(x) {
+finite_or_na <- function(x) {
   x <- as.double(x)
   x[!is.finite(x)] <- NA_real_
   x
@@ -51,8 +51,8 @@ stata_double <- function(x) {
 #' @param x,y Numeric vectors.
 #' @return `exp(log(x) * y)`, with non-finite results set to `NA`.
 #' @noRd
-stata_pow <- function(x, y) {
-  stata_double(suppressWarnings(exp(log(x) * y)))
+pow_exp_log <- function(x, y) {
+  finite_or_na(suppressWarnings(exp(log(x) * y)))
 }
 
 #' `x` rounded in units of `y`
@@ -65,7 +65,7 @@ stata_pow <- function(x, y) {
 #' @param y Rounding unit.
 #' @return Numeric vector.
 #' @noRd
-stata_round <- function(x, y) {
+round_to_unit <- function(x, y) {
   floor(x / y + 0.5) * y
 }
 
@@ -82,7 +82,7 @@ stata_round <- function(x, y) {
 #' @param existing Optional named numeric vector (label -> code) already defined.
 #' @return A named numeric vector: names are the strings, values their codes.
 #' @noRd
-stata_encode_levels <- function(x, existing = NULL) {
+code_table <- function(x, existing = NULL) {
   x <- sort(unique(x[!is.na(x) & x != ""]), method = "radix")
   if (is.null(existing) || !length(existing)) return(stats::setNames(as.double(seq_along(x)), x))
   new <- setdiff(x, names(existing))
@@ -92,9 +92,9 @@ stata_encode_levels <- function(x, existing = NULL) {
 #' A string category as a labelled numeric vector
 #'
 #' @param x A character vector.
-#' @param codes The code table, from `stata_encode_levels()`; defaults to `x`'s own.
+#' @param codes The code table, from `code_table()`; defaults to `x`'s own.
 #' @return A `haven_labelled` double vector.
 #' @noRd
-stata_encode <- function(x, codes = stata_encode_levels(x)) {
+encode_codes <- function(x, codes = code_table(x)) {
   haven::labelled(unname(codes[x]), labels = codes)
 }

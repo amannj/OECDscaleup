@@ -24,9 +24,9 @@ exchange_rates
 }
 \description{
 Annual averages of the euro exchange rate (units of national currency per
-euro) for the non-euro countries in \code{country_patches$non_euro}: Canada
+euro) for the non-euro countries in \code{country_settings$non_euro}: Canada
 (CAD), Denmark (DKK), Croatia (HRK), Hungary (HUF) and Romania (RON).
-\code{\link[=build_accounts_indicators]{build_accounts_indicators()}} converts \code{turnover} to national currency with
+\code{\link[=build_indicator_panel]{build_indicator_panel()}} converts \code{turnover} to national currency with
 them before computing turnover growth, so that growth rates are not moved
 by the exchange rate. Without a rate for a year, the turnover growth of that
 year is missing; \code{check_inputs()} reports such years.
@@ -49,6 +49,6 @@ ECB averages). See \code{vignette("input-data")} for the versions by package
 version.
 
 An \code{exchange_rates.dta} in the input folder replaces this table in
-\code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}} and \code{\link[=run_trade_pipeline]{run_trade_pipeline()}}.
+\code{\link[=run_baseline]{run_baseline()}} and \code{\link[=run_trade]{run_trade()}}.
 }
 \keyword{datasets}

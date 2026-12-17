@@ -36,22 +36,22 @@ nace_panel <- function(rev) {
 }
 
 test_that("Rev. 2.1 input gives the same panel as its Rev. 2 sibling; mismatches stop the build", {
-  ref <- build_accounts_indicators(cfg_n(nace_revision = "2"), nace_panel("2"))
+  ref <- build_indicator_panel(cfg_n(nace_revision = "2"), nace_panel("2"))
   expect_false(any(ref$idf %in% 11:15)) # finance left out
-  got <- build_accounts_indicators(cfg_n(nace_revision = "2.1"), nace_panel("2.1"))
+  got <- build_indicator_panel(cfg_n(nace_revision = "2.1"), nace_panel("2.1"))
   expect_equal(got, ref)
 
   # Rev. 2.1 codes declared as Rev. 2 (and the reverse): stop, with counts
-  expect_error(build_accounts_indicators(cfg_n(nace_revision = "2"), nace_panel("2.1")),
+  expect_error(build_indicator_panel(cfg_n(nace_revision = "2"), nace_panel("2.1")),
                "do not match the declared revision", class = "OECDscaleup_data_error")
-  expect_error(build_accounts_indicators(cfg_n(nace_revision = "2.1"), nace_panel("2")),
+  expect_error(build_indicator_panel(cfg_n(nace_revision = "2.1"), nace_panel("2")),
                "division 45", class = "OECDscaleup_data_error")
 
   # a panel that switches in 2016
   mixed <- nace_panel("2")
   late <- mixed$year >= 2016
   mixed[late, ] <- nace_panel("2.1")[late, ]
-  got_mixed <- build_accounts_indicators(cfg_n(nace_revision = "2", nace_rev21_from = 2016), mixed)
+  got_mixed <- build_indicator_panel(cfg_n(nace_revision = "2", nace_rev21_from = 2016), mixed)
   expect_equal(got_mixed, ref)
 })
 
@@ -59,7 +59,7 @@ test_that("the excluded sectors are found by division, and by letter only withou
   bf <- nace_panel("2")
   bf$sector_1d[bf$idf == 11] <- "." # finance with no letter: still left out (by division)
   bf$sector_2d[bf$idf == 12] <- NA  # finance with no division: left out by its letter K
-  ai <- build_accounts_indicators(cfg_n(nace_revision = "2"), bf)
+  ai <- build_indicator_panel(cfg_n(nace_revision = "2"), bf)
   expect_false(any(ai$idf %in% 11:12))
 })
 
@@ -77,21 +77,21 @@ test_that("findep_rat4 does not depend on the unit (capex that cancels to zero s
   expect_equal(r_eur[3], (150000 - 30000) / 150000, tolerance = 1e-6)
 })
 
-test_that("financials_unit: euros are rescaled when declared, and stop the build when not", {
+test_that("monetary_unit: euros are rescaled when declared, and stop the build when not", {
   bf <- make_base_financials_wide()
-  ref <- build_accounts_indicators(cfg_n(nace_revision = "2"), bf)
+  ref <- build_indicator_panel(cfg_n(nace_revision = "2"), bf)
   eur <- bf
   money <- c("turnover", "added_value", "labour_costs", "tangible_fixed_assets")
   eur[money] <- lapply(eur[money], function(x) x * 1000)
-  expect_error(build_accounts_indicators(cfg_n(nace_revision = "2"), eur), "looks like EUR",
+  expect_error(build_indicator_panel(cfg_n(nace_revision = "2"), eur), "looks like EUR",
                class = "OECDscaleup_data_error")
-  got <- build_accounts_indicators(cfg_n(nace_revision = "2", financials_unit = "EUR"), eur)
+  got <- build_indicator_panel(cfg_n(nace_revision = "2", monetary_unit = "EUR"), eur)
   expect_equal(got$turnover, ref$turnover)
   expect_equal(got$MFP, ref$MFP)
   # thousands declared as euros: too small after the division
-  expect_error(build_accounts_indicators(cfg_n(nace_revision = "2", financials_unit = "EUR"), bf),
+  expect_error(build_indicator_panel(cfg_n(nace_revision = "2", monetary_unit = "EUR"), bf),
                "too small", class = "OECDscaleup_data_error")
-  # the default follows country_patches$rescale_to_thousands
-  expect_equal(config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())$financials_unit, "EUR")
-  expect_equal(cfg_n(nace_revision = "2")$financials_unit, "EUR thousand")
+  # the default follows country_settings$rescale_to_thousands
+  expect_equal(config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())$monetary_unit, "EUR")
+  expect_equal(cfg_n(nace_revision = "2")$monetary_unit, "EUR thousand")
 })

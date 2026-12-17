@@ -26,19 +26,19 @@ VARS <- list(
   employment_futgrowth = c("employment growth over the next year, t to t+1 (values above the 99th percentile are left out)", ""),
   turnover_futgrowth = c("turnover growth over the next year, t to t+1 (values above the 99th percentile are left out)", ""),
   MFP_gr = c("MFP growth over the three years t-3 to t", "added_value, labour_costs, tangible_fixed_assets"),
-  exp_value = c("exports of goods, EUR thousand", "trade_RAW"),
-  exp_products = c("number of different exported goods (6-digit HS codes)", "trade_RAW"),
-  exp_all_partners = c("number of export destination countries", "trade_RAW"),
-  exp_eu_partners = c("number of export destination countries in the EU (EU membership of the year)", "trade_RAW"),
-  exp_core_prod = c("share of the largest exported good (6-digit HS) in the firm's exports", "trade_RAW"),
+  exp_value = c("exports of goods, EUR thousand", "trade_transactions"),
+  exp_products = c("number of different exported goods (6-digit HS codes)", "trade_transactions"),
+  exp_all_partners = c("number of export destination countries", "trade_transactions"),
+  exp_eu_partners = c("number of export destination countries in the EU (EU membership of the year)", "trade_transactions"),
+  exp_core_prod = c("share of the largest exported good (6-digit HS) in the firm's exports", "trade_transactions"),
   acquisition = c("growth by acquisition: one year's employment change is more than 80 % of the three-year change t-3 to t, and that change is more than 10 persons", ""),
-  multiplant = c("firms with more than one plant", "plants_RAW"),
+  multiplant = c("firms with more than one plant", "plants"),
   independent = c("independent firms (not part of a business group)", "independent"),
   foreign_owned = c("foreign-owned firms (ultimate owner in another country)", "uco"),
   young = c("young firms (0 to 5 years old)", ""),
-  y4_exporter = c("first-time exporters: the firm exported for the first time in t-3 to t (unknown while the firm's first year in the data lies in that window and it already exported then)", "trade_RAW"),
-  importer = c("importers (imports of goods above zero)", "trade_RAW"),
-  HGX = c("heavy exporters among the turnover scalers: export growth over t-3 to t of at least half the turnover growth that makes a turnover scaler (HGX10 in the rows of the 10 % samples, HGX20 in those of the 20 % samples)", "trade_RAW")
+  y4_exporter = c("first-time exporters: the firm exported for the first time in t-3 to t (unknown while the firm's first year in the data lies in that window and it already exported then)", "trade_transactions"),
+  importer = c("importers (imports of goods above zero)", "trade_transactions"),
+  HGX = c("heavy exporters among the turnover scalers: export growth over t-3 to t of at least half the turnover growth that makes a turnover scaler (HGX10 in the rows of the 10 % samples, HGX20 in those of the 20 % samples)", "trade_transactions")
 )
 var_def <- function(v) VARS[[v]][1]
 var_needs <- function(v) VARS[[v]][2]
@@ -72,7 +72,7 @@ COMMON <- list(
   N_firms = "Number of firms in the row.",
   hg = "The scaler definition of the row (see 'Scaler definitions').",
   N_scalers = "Number of scalers in the row.",
-  "dom_<var>" = "Dominance statistic of the row (only with config_scaleup(dominance = TRUE)): the share of the row's total of <var> (one column per variable in dom_vars) held by its dom_num largest firms. Used to decide which cells to suppress before publication; nothing is suppressed by the package."
+  "dom_<var>" = "Dominance statistic of the row (only with config_scaleup(dominance = TRUE)): the share of the row's total of <var> (one column per variable in dominance_vars) held by its dominance_n largest firms. Used to decide which cells to suppress before publication; nothing is suppressed by the package."
 )
 common <- function(col) list(definition = COMMON[[col]], needs = "")
 lvl <- function(var, when) sprintf("Sum of %s over the scalers of the row%s (missing values count as 0).", var, when)
@@ -213,7 +213,7 @@ TABLES <- list(
       lb95 = "Lower bound of the 95 % confidence interval of b.",
       ub95 = "Upper bound of the 95 % confidence interval of b.",
       df = "Residual degrees of freedom.",
-      "dom_<var>" = "Dominance statistic of the estimation sample (only with config_scaleup(dominance = TRUE)): the share of the sample's total of <var> held by its dom_num largest firms."
+      "dom_<var>" = "Dominance statistic of the estimation sample (only with config_scaleup(dominance = TRUE)): the share of the sample's total of <var> held by its dominance_n largest firms."
     )
   ),
   top_scalers = list(
@@ -239,7 +239,7 @@ TABLES <- list(
     )
   ),
   midcap_incidence = list(
-    file = "sa_midcap_incidence_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_transitions()",
+    file = "sa_midcap_incidence_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "step", "at_risk", "cross_mid", "cross_large", "exits",
              "censored", "cif_mid", "cif_large", "cif_exit"),
     specific = list(
@@ -258,7 +258,7 @@ TABLES <- list(
     )
   ),
   midcap_entry = list(
-    file = "sa_midcap_entry_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_transitions()",
+    file = "sa_midcap_entry_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "n_entering", "n_followed", "n_above_at_entry",
              "n_status_missing_at_entry", "n_no_followup"),
     specific = list(
@@ -273,7 +273,7 @@ TABLES <- list(
     )
   ),
   midcap_by_year = list(
-    file = "sa_midcap_by_year_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_transitions()",
+    file = "sa_midcap_by_year_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "year", "at_risk", "cross_mid", "cross_large", "exits",
              "status_missing"),
     specific = list(
@@ -289,7 +289,7 @@ TABLES <- list(
     )
   ),
   midcap_coverage = list(
-    file = "sa_midcap_coverage_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_transitions()",
+    file = "sa_midcap_coverage_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
     cols = c("year", "firm_years_100plus", "with_turnover_and_assets", "share_with_both"),
     specific = list(
       year = "The calendar year.",
@@ -299,7 +299,7 @@ TABLES <- list(
     )
   ),
   midcap_hazard = list(
-    file = "sa_midcap_hazard_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_transitions()",
+    file = "sa_midcap_hazard_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "window", "term", "b", "se", "z", "pval", "lb95", "ub95", "odds_ratio", "obs",
              "firms", "events", "mean_depvar", "ame_scaler", "converged"),
     specific = list(
@@ -324,7 +324,7 @@ TABLES <- list(
   ),
   trade_characteristics_p1 = list(
     file = "n16_trade_characteristics_p1_<CT>.csv", part = "Trade (optional)", fun = "compute_trade_characteristics()",
-    needs = "trade_RAW",
+    needs = "trade_transactions",
     cols = c("year", "sample", "category", "group", "firm_count",
              paste0("median_", c("L3age", "L3employment", "L3turnover", "L3labour_share", "L3avg_wage", "L3labour_prod",
                                  "L3findep_rat1", "L3findep_rat2", "L3findep_rat3", "L3findep_rat4", "L3phys_assets",
@@ -341,12 +341,12 @@ TABLES <- list(
              "share_y4_exporter", "share_L3importer", "share_importer", "dom_<var>"),
     specific = list(
       L3share_young = "Share of young firms (0 to 5 years old) at t-3 among the firms of the row (0 to 1).",
-      share_L3importer = c("Share of importers at t-3 among the firms of the row (0 to 1).", "trade_RAW")
+      share_L3importer = c("Share of importers at t-3 among the firms of the row (0 to 1).", "trade_transactions")
     )
   ),
   trade_characteristics_p2 = list(
     file = "n16_trade_characteristics_p2_<CT>.csv", part = "Trade (optional)", fun = "compute_trade_characteristics()",
-    needs = "trade_RAW",
+    needs = "trade_transactions",
     cols = c("year", "sample", "category", "group", "firm_count",
              paste0("median_", c("L3exp_value", "exp_value", "L3exp_products", "exp_products", "L3exp_all_partners",
                                  "exp_all_partners", "L3exp_eu_partners", "exp_eu_partners")),
@@ -354,7 +354,7 @@ TABLES <- list(
              "share_HGX", "dom_<var>"),
     specific = list(
       sample = "The scalers the row describes, among the firms exporting at t (see 'Samples').",
-      share_L3importer = c("Share of importers at t-3 among the firms of the row (0 to 1).", "trade_RAW")
+      share_L3importer = c("Share of importers at t-3 among the firms of the row (0 to 1).", "trade_transactions")
     )
   )
 )

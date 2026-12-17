@@ -1,8 +1,8 @@
 ---
-title: "Input data for the trade package: trade_RAW"
+title: "Input data for the trade package: trade_transactions"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Input data for the trade package: trade_RAW}
+  %\VignetteIndexEntry{Input data for the trade package: trade_transactions}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -12,7 +12,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
 library(OECDscaleup)
 source("article-style.R")
 text_table <- function(df) article_table(df, words = FALSE, md = names(df), full_width = TRUE)
-d <- variable_dictionary[variable_dictionary$dataset == "trade_RAW", ]
+d <- variable_dictionary[variable_dictionary$dataset == "trade_transactions", ]
 blank <- function(x) ifelse(is.na(x), "", x)
 ```
 
@@ -20,18 +20,18 @@ OECD project on SME scaling up. For information: scaleup@oecd.org,
 juergen.amann@oecd.org.
 
 The trade package
-(`run_trade_pipeline()`) adds
+(`run_trade()`) adds
 firm-level international trade in goods to the scale-up indicators. It
 reads the same `base_financials_<CT>` (and, if present,
-`plants_RAW_<CT>`, `tl3_typology`, `exchange_rates`) as the
+`plants_<CT>`, `tl3_typology`, `exchange_rates`) as the
 scale-up pipeline, described in `vignette("input-data")`, plus one trade
 file. The same information is in the package dataset `variable_dictionary`
-(`?variable_dictionary`). `check_inputs(cfg)` also checks `trade_RAW_<CT>`
+(`?variable_dictionary`). `check_inputs(cfg)` also checks `trade_transactions_<CT>`
 when it is in `input_dir`.
 
 ## File
 
-`trade_RAW_<CT>.dta`, or `trade_RAW_<CT>.csv` with its schema (see
+`trade_transactions_<CT>.dta`, or `trade_transactions_<CT>.csv` with its schema (see
 [Input data: CSV files](input-data.html#csv-files); `prod_code` and
 `code_destin` are `string`), in `config$input_dir`, where `<CT>` is the
 two-letter country code given to `config_scaleup()`. It holds transaction-level
@@ -43,7 +43,7 @@ flow (import or export), destination country and 8-digit CN product.
 1. **Missing values** are coded `.` in numeric variables and `"."` in
    string variables. The package also reads an empty string as missing.
 2. **`trade_value` is in EUR thousand.** Values in euros are declared with
-   `config_scaleup(trade_value_unit = "EUR")`, and the build divides them by
+   `config_scaleup(trade_monetary_unit = "EUR")`, and the build divides them by
    1000. (For PT and HU, which delivered euros in earlier rounds, `"EUR"` is
    the default.)
 3. Definitions follow the Eurostat (2022) *European business statistics
@@ -53,7 +53,7 @@ flow (import or export), destination country and 8-digit CN product.
 
 ## Priorities
 
-All the variables of `trade_RAW` are must-have: the trade build stops if
+All the variables of `trade_transactions` are must-have: the trade build stops if
 one is missing.
 
 ## What to supply
@@ -75,8 +75,8 @@ text_table(data.frame(
 ))
 ```
 
-The trade build (`build_trade_panel()`
-and `build_trade_accounts_indicators()`)
+The trade build (`aggregate_trade_flows()`
+and `build_trade_indicator_panel()`)
 collapses the transactions to one row per firm and year and merges them onto
 `base_financials`:
 

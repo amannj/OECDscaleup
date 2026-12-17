@@ -1,4 +1,4 @@
-# compute_midcap_transitions(): status rules, two-year crossing rule, risk set, competing exit.
+# compute_midcap_crossings(): status rules, two-year crossing rule, risk set, competing exit.
 
 test_that("midcap_status follows the EU thresholds, with three-valued logic for missing values", {
   emp <- c(300, 100, 100, 800, 3500, 100, 300, 100, 100, 749.9, 300, 250, 249.5)
@@ -49,9 +49,9 @@ midcap_fixture <- function() {
   ai
 }
 
-test_that("compute_midcap_transitions: entry, two-year rule, gaps, exit and censoring (hand-checked)", {
+test_that("compute_midcap_crossings: entry, two-year rule, gaps, exit and censoring (hand-checked)", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  res <- compute_midcap_transitions(cfg, midcap_fixture())
+  res <- compute_midcap_crossings(cfg, midcap_fixture())
   pick <- function(tab, d = "employment_250") tab[tab$definition == d & tab$sample == "HGE20" & tab$category == "ALL", ]
 
   ent <- pick(res$entry)
@@ -94,7 +94,7 @@ test_that("coverage and status_missing follow missing financials", {
   ai <- midcap_fixture()
   ai$total_assets[ai$year == 2012] <- NA
   ai$turnover[ai$year == 2012] <- 60000 # above EUR 50 m with no balance sheet: status undecidable
-  res <- compute_midcap_transitions(cfg, ai, top_cutoffs = NULL)
+  res <- compute_midcap_crossings(cfg, ai, top_cutoffs = NULL)
   expect_equal(res$coverage$share_with_both[res$coverage$year == 2012], 0)
   by <- res$by_year[res$by_year$definition == "small_midcap" & res$by_year$sample == "HGE20" & res$by_year$category == "ALL", ]
   expect_equal(by$status_missing[by$year == 2012], 5) # firms 1-5 at risk in 2012, none with a status
@@ -104,14 +104,14 @@ test_that("coverage and status_missing follow missing financials", {
 
 test_that("top-scaler samples are followed as risk sets of their own (the link to part 1)", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  res <- compute_midcap_transitions(cfg, midcap_fixture(), top_cutoffs = c(top50 = 50))
+  res <- compute_midcap_crossings(cfg, midcap_fixture(), top_cutoffs = c(top50 = 50))
   pick <- function(tab) tab[tab$definition == "employment_250" & tab$sample == "HGE20_rel_top50", ]
   # all 8 firms are ranked (each observed at t-3 and t); firm 7 has no status and firm 8 is above at t-3
   e <- pick(res$entry)
   expect_equal(c(e$n_entering, e$n_followed, e$n_above_at_entry, e$n_status_missing_at_entry), c(8, 6, 1, 1))
   expect_equal(unique(pick(res$incidence)$category), "ALL")
   expect_equal(pick(res$incidence)$cif_mid[9], 1 / 6 + 5 / 24)
-  expect_false(any(grepl("top50", compute_midcap_transitions(cfg, midcap_fixture(), top_cutoffs = NULL)$entry$sample)))
+  expect_false(any(grepl("top50", compute_midcap_crossings(cfg, midcap_fixture(), top_cutoffs = NULL)$entry$sample)))
 })
 
 test_that("midcap_person_periods: one row per step, outcome in the event step, covariates from t-1", {
@@ -160,7 +160,7 @@ test_that("the hazard table has the full model and the net one (years after the 
   ai$HGE20 <- as.integer(ai$year == 2013 & ai$idf %% 2 == 1)
   ai$HGE_pool <- as.integer(ai$year == 2013)
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  h <- compute_midcap_transitions(cfg, ai, top_cutoffs = NULL)$hazard
+  h <- compute_midcap_crossings(cfg, ai, top_cutoffs = NULL)$hazard
   h <- h[h$definition == "employment_250" & h$term == "scaler", ]
   expect_setequal(h$window, c("from_t-3", "after_window"))
   full <- h[h$window == "from_t-3", ]; net <- h[h$window == "after_window", ]
@@ -173,25 +173,25 @@ test_that("money_unit: euros are caught when thousands are declared, and rescale
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
   ai <- midcap_fixture()
   ai$employment[ai$idf == 4] <- 20 # a firm with 10-49 employees for the check
-  ref <- compute_midcap_transitions(cfg, ai)
+  ref <- compute_midcap_crossings(cfg, ai)
   eur <- ai
   eur$turnover <- eur$turnover * 1000 * 10 # EUR 500,000 per employee for the 20-employee firm
   eur$total_assets <- eur$total_assets * 1000
-  expect_error(compute_midcap_transitions(cfg, eur), "money_unit = \"EUR\"")
+  expect_error(compute_midcap_crossings(cfg, eur), "money_unit = \"EUR\"")
   eur$turnover <- ai$turnover * 1000
-  expect_equal(compute_midcap_transitions(cfg, eur, money_unit = "EUR"), ref)
+  expect_equal(compute_midcap_crossings(cfg, eur, money_unit = "EUR"), ref)
 })
 
 test_that("consolidated accounts get no status, and a status needs the financials it depends on", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
   ai <- midcap_fixture()
   ai$consolidation_code <- ifelse(ai$idf == 4 & ai$year == 2010, "C1", "U1")
-  ent <- compute_midcap_transitions(cfg, ai)$entry
+  ent <- compute_midcap_crossings(cfg, ai)$entry
   e <- ent[ent$definition == "employment_250" & ent$sample == "HGE20" & ent$category == "ALL", ]
   expect_equal(e$n_status_missing_at_entry, 2) # firm 7 and firm 4's consolidated entry year (t-3)
 
   ai <- midcap_fixture()
   ai$total_assets <- NULL
-  res <- compute_midcap_transitions(cfg, ai)
+  res <- compute_midcap_crossings(cfg, ai)
   expect_equal(unique(res$incidence$definition), "employment_250")
 })

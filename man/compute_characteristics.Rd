@@ -4,12 +4,12 @@
 \alias{compute_characteristics}
 \title{Descriptive characteristics of scaler and non-scaler populations}
 \usage{
-compute_characteristics(config, accounts_indicators)
+compute_characteristics(config, indicator_panel)
 }
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{accounts_indicators}{The output of \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}.}
+\item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
 A data frame, one row per \verb{(sample, category, group, year)} cell,

@@ -7,8 +7,8 @@
 check_inputs(
   config,
   base_financials = NULL,
-  plants_raw = NULL,
-  trade_raw = NULL,
+  plants = NULL,
+  trade_transactions = NULL,
   tl3_typology = NULL,
   exchange_rates = NULL
 )
@@ -16,12 +16,12 @@ check_inputs(
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{base_financials, plants_raw, trade_raw}{Data frames to check; \code{NULL}
-reads them from \code{config$input_dir} (\code{plants_raw} and \code{trade_raw} only
+\item{base_financials, plants, trade_transactions}{Data frames to check; \code{NULL}
+reads them from \code{config$input_dir} (\code{plants} and \code{trade_transactions} only
 when \code{base_financials} is \code{NULL} too).}
 
 \item{tl3_typology, exchange_rates}{Reference data replacing the package's
-\link{tl3_typology} and \link{exchange_rates}, as in \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}.
+\link{tl3_typology} and \link{exchange_rates}, as in \code{\link[=build_indicator_panel]{build_indicator_panel()}}.
 \code{NULL} (the default) uses the package's, or, when the files are read, a
 \code{tl3_typology.dta} / \code{exchange_rates.dta} in \code{config$input_dir}.}
 }
@@ -33,7 +33,7 @@ row per check: \code{dataset}, \code{variable} (\code{""} for checks of a whole 
 errors, warnings and notes.
 }
 \description{
-Run before \code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}} or \code{\link[=run_trade_pipeline]{run_trade_pipeline()}}: checks the
+Run before \code{\link[=run_baseline]{run_baseline()}} or \code{\link[=run_trade]{run_trade()}}: checks the
 input files of a country against \link{variable_dictionary} and the rules of
 the build, and lists what would stop the build (errors), what looks wrong
 or will be lost (warnings) and what the build will do to the data (notes).
@@ -45,13 +45,13 @@ values, so it can be shared, e.g. with the OECD team.
 
 With \code{base_financials = NULL} (the default) the files are read from
 \code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CT>}
-and, where they exist, \verb{plants_RAW_<CT>}, \verb{trade_RAW_<CT>},
+and, where they exist, \verb{plants_<CT>}, \verb{trade_transactions_<CT>},
 \code{tl3_typology} and \code{exchange_rates}, each a \code{.dta} or a \code{.csv} file with
 its schema (see \code{\link[=write_input_schema]{write_input_schema()}}; only the columns the checks need).
 A file in both formats, a CSV file without a schema or with a column not
 in it, and values that do not fit their type are errors. Otherwise the
 data frames given are checked, as the pure functions
-(\code{\link[=build_accounts_indicators]{build_accounts_indicators()}}, \code{\link[=build_trade_accounts_indicators]{build_trade_accounts_indicators()}}) take
+(\code{\link[=build_indicator_panel]{build_indicator_panel()}}, \code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}}) take
 them.
 
 Checks:
@@ -64,7 +64,7 @@ the country, region and product codes;
 groups within their division, section letters against the declared
 \code{nace_revision}, the sectors the analysis leaves out); \code{birth_year}
 after \code{year}; the money unit (turnover per employee, after
-\code{financials_unit}); the reference data: the region codes against the
+\code{monetary_unit}); the reference data: the region codes against the
 TL3 typology of the declared \code{tl_classification} (and how many are found
 under TL2024 and TL2021), the years of a non-euro country against the
 exchange rates, and which tables are used (the package's, unless files
@@ -75,9 +75,9 @@ a firm, and in which years. The breakdowns by ownership at t-3
 that never changes is probably the owner at the date of the data, copied
 to every year (a warning), and changes bunched in one year point to a
 change of coding or source (a warning);
-\item \code{plants_RAW} and \code{trade_RAW}: firms not in \code{base_financials}; for trade,
+\item \code{plants} and \code{trade_transactions}: firms not in \code{base_financials}; for trade,
 whether exports fit EUR thousand next to turnover (after
-\code{trade_value_unit}).
+\code{trade_monetary_unit}).
 }
 }
 \examples{

@@ -6,7 +6,7 @@
 \usage{
 compute_top_scalers(
   config,
-  accounts_indicators,
+  indicator_panel,
   cutoffs = c(top50 = 50, p1 = 0.01, p5 = 0.05, p10 = 0.1, p25 = 0.25),
   joint_growth = FALSE
 )
@@ -14,7 +14,7 @@ compute_top_scalers(
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{accounts_indicators}{The output of \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}
+\item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}
 (with the trade columns when built with a trade panel: then \code{L3exporter}
 is a breakdown too).}
 
@@ -23,7 +23,7 @@ below 1 a share of the ranked scalers.}
 
 \item{joint_growth}{If \code{TRUE}, rank only scalers whose other variable also
 grew over t-3..t (turnover for employment scalers, employment for
-turnover scalers). \code{\link[=run_scaler_analysis]{run_scaler_analysis()}} reports both versions.}
+turnover scalers). \code{\link[=run_high_growth_scalers]{run_high_growth_scalers()}} reports both versions.}
 }
 \value{
 A tibble.

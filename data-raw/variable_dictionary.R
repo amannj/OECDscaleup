@@ -60,13 +60,13 @@ rows <- list(
     "Checked against the division for the declared revision (the build stops on a mismatch). Used to leave out sections A, K, O, T, U (Rev. 2 letters) only where the division is missing. Section L (real estate) is flagged.",
     source = "BR", notes = NACE_NOTE),
   v(BF, "region_2d", "TL2 region code (the NUTS 2 code for EU countries), of the declared TL classification", "string", MUST, "required",
-    "Regional breakdown (L3region_2d) and region dummies of the predictor regressions. In countries with small regions (country_patches$aggregate_small_regions), small NUTS2 regions are merged into their NUTS1 region. Region x sector group cells (reg_techgrad).",
+    "Regional breakdown (L3region_2d) and region dummies of the predictor regressions. In countries with small regions (country_settings$aggregate_small_regions), small NUTS2 regions are merged into their NUTS1 region. Region x sector group cells (reg_techgrad).",
     source = "BR", notes = TL_NOTE),
   v(BF, "region_3d", "TL3 region code (the NUTS 3 code for EU countries), of the declared TL classification", "string", NICE1, "optional",
     "Joined to the OECD TL3 regional typology of the declared classification (the package's tl3_typology, unless a tl3_typology.dta is in the input folder) to give the urban/rural breakdown typology_UR (access to cities).",
     source = "BR", notes = TL_NOTE),
   v(BF, "employment", "full-time equivalent (FTE) number of persons employed", "numeric", MUST, "required",
-    "Employment growth and the high-growth flags (HGE), size classes (0-9, 10-19, 20-49, 50-99, 100-249, 250+), employment creation (compute_contribution()), labour productivity. Implausible one-year spikes and dips are set to missing. Scaler analysis (run_scaler_analysis()): the top-scaler ranking and the employment thresholds of the SME and mid-cap definitions.",
+    "Employment growth and the high-growth flags (HGE), size classes (0-9, 10-19, 20-49, 50-99, 100-249, 250+), employment creation (compute_contribution()), labour productivity. Implausible one-year spikes and dips are set to missing. Scaler analysis (run_high_growth_scalers()): the top-scaler ranking and the employment thresholds of the SME and mid-cap definitions.",
     source = "SBS", sbs_code = "220103",
     notes = "If FTE is not available, the headcount (SBS code 220102) can be used. Persons employed exclude owners and self-employed.",
     negatives_missing = TRUE),
@@ -74,7 +74,7 @@ rows <- list(
     "Turnover growth and the high-growth flags (HGT), turnover creation, labour productivity (turnover per employee), labour share. Implausible one-year spikes and dips are set to missing. Non-euro countries: converted to national currency (exchange_rates.dta) for growth. The build checks that turnover per employee fits EUR thousand. Scaler analysis: the top-scaler ranking and the turnover ceilings of the EU SME and small mid-cap definitions.",
     source = "SBS", sbs_code = "250301", money = TRUE, negatives_missing = TRUE),
   v(BF, "exp_revenues_goods", "value of exports of goods", "numeric", NICE2, "not used",
-    "Cleaned and rescaled with the other money variables and kept in the panel; no output uses it (the trade package uses trade_RAW instead).",
+    "Cleaned and rescaled with the other money variables and kept in the panel; no output uses it (the trade package uses trade_transactions instead).",
     source = "ITGS", money = TRUE, negatives_missing = TRUE),
   v(BF, "exp_revenues_services", "value of exports of services", "numeric", NICE2, "not used",
     "Cleaned and rescaled with the other money variables and kept in the panel; no output uses it.",
@@ -139,42 +139,42 @@ rows <- list(
     source = "IFATS",
     notes = paste("Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS).", OWN_NOTE)),
 
-  # ---- plants_RAW ------------------------------------------------------------------
-  v("plants_RAW", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",
+  # ---- plants ------------------------------------------------------------------
+  v("plants", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",
     "Links plants to firms.", notes = "Allows the data to be joined with base_financials."),
-  v("plants_RAW", "idp", "unique plant-level identifier", "numeric", MUST, "required (if the file is supplied)",
+  v("plants", "idp", "unique plant-level identifier", "numeric", MUST, "required (if the file is supplied)",
     "number_plants = distinct plants of a firm in a year; multiplant = 1 with more than one plant, a breakdown (L3multiplant) and a share in the tables.",
     notes = "It should not change if a plant is acquired by a new firm."),
-  v("plants_RAW", "year", "calendar year", "numeric", MUST, "required (if the file is supplied)",
+  v("plants", "year", "calendar year", "numeric", MUST, "required (if the file is supplied)",
     "Plants are counted per firm and year."),
-  v("plants_RAW", "p_region_2d", "plant location, TL2 (NUTS 2) code, same classification as region_2d", "string", NICE2, "not used", "Not used."),
-  v("plants_RAW", "p_region_3d", "plant location, TL3 (NUTS 3) code, same classification as region_3d", "string", NICE2, "not used", "Not used."),
-  v("plants_RAW", "hq", "indicator of whether a plant is the firm's headquarters", "numeric", NICE2, "not used", "Not used.",
+  v("plants", "p_region_2d", "plant location, TL2 (NUTS 2) code, same classification as region_2d", "string", NICE2, "not used", "Not used."),
+  v("plants", "p_region_3d", "plant location, TL3 (NUTS 3) code, same classification as region_3d", "string", NICE2, "not used", "Not used."),
+  v("plants", "hq", "indicator of whether a plant is the firm's headquarters", "numeric", NICE2, "not used", "Not used.",
     coding = "1 = the plant is the firm's headquarters, 0 = not the headquarters"),
 
-  # ---- trade_RAW ------------------------------------------------------------------
-  v("trade_RAW", "idf", "unique firm-level identifier", "numeric", MUST, "required",
+  # ---- trade_transactions ------------------------------------------------------------------
+  v("trade_transactions", "idf", "unique firm-level identifier", "numeric", MUST, "required",
     "Links the trade records to base_financials. Firm-years of base_financials without trade records are non-traders (value 0); trade records of firms not in base_financials are dropped.",
     notes = "Allows the data to be joined with base_financials."),
-  v("trade_RAW", "year", "calendar year", "numeric", MUST, "required", "Trade is summed per firm and year."),
-  v("trade_RAW", "trade_type", "indicator of import or export", "numeric", MUST, "required",
+  v("trade_transactions", "year", "calendar year", "numeric", MUST, "required", "Trade is summed per firm and year."),
+  v("trade_transactions", "trade_type", "indicator of import or export", "numeric", MUST, "required",
     "Splits the flows into imports (imp_*) and exports (exp_*). A missing trade_type stops the build. A file with only one flow gives missing values for the other.",
     coding = "1 = import; 2 = export"),
-  v("trade_RAW", "trade_value", "statistical value, in EUR thousand", "numeric", MUST, "required",
-    "Summed to exp_value / imp_value per firm-year (exporter, importer, heavy and light exporting scalers HGX / HGNX). Products whose 6-digit total is below 1 (EUR thousand) are left out. Declare config_scaleup(trade_value_unit = \"EUR\") for values in euros.",
+  v("trade_transactions", "trade_value", "statistical value, in EUR thousand", "numeric", MUST, "required",
+    "Summed to exp_value / imp_value per firm-year (exporter, importer, heavy and light exporting scalers HGX / HGNX). Products whose 6-digit total is below 1 (EUR thousand) are left out. Declare config_scaleup(trade_monetary_unit = \"EUR\") for values in euros.",
     source = "ITGS", notes = "See 8.7.1.2 of the ITGS compilers' manual.", money = TRUE),
-  v("trade_RAW", "code_destin", "the last country to which it is known, at the time of export, that the goods are to be exported",
+  v("trade_transactions", "code_destin", "the last country to which it is known, at the time of export, that the goods are to be exported",
     "string", MUST, "required",
     "Number of export destinations (exp_all_partners) and of EU destinations (exp_eu_partners, EU membership of the year).",
     coding = "two-letter country code, e.g. SE for Sweden", source = "ITGS",
     notes = "See 8.5.3.1 and 8.5.2.1 of the ITGS compilers' manual. Non-missing for trade_type == 2."),
-  v("trade_RAW", "prod_code", "goods code at CN level (8 digits)", "string", MUST, "required",
+  v("trade_transactions", "prod_code", "goods code at CN level (8 digits)", "string", MUST, "required",
     "Cut to its first 6 characters (HS6): number of products (exp_products, imp_products) and the share of the largest product (exp_core_prod, imp_core_prod).",
     source = "ITGS", notes = "See 8.4.1 of the ITGS compilers' manual.")
 )
 variable_dictionary <- do.call(rbind, rows)
-variable_dictionary$file <- c(base_financials = "base_financials_<CT>.dta or .csv", plants_RAW = "plants_RAW_<CT>.dta or .csv",
-                              trade_RAW = "trade_RAW_<CT>.dta or .csv")[variable_dictionary$dataset]
+variable_dictionary$file <- c(base_financials = "base_financials_<CT>.dta or .csv", plants = "plants_<CT>.dta or .csv",
+                              trade_transactions = "trade_transactions_<CT>.dta or .csv")[variable_dictionary$dataset]
 variable_dictionary <- variable_dictionary[c("dataset", "file", setdiff(names(variable_dictionary), c("dataset", "file")))]
 stopifnot(!anyDuplicated(variable_dictionary[c("dataset", "variable")]))
 variable_dictionary <- tibble::as_tibble(variable_dictionary)

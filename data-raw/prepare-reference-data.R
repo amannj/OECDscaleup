@@ -49,7 +49,7 @@ stopifnot(!anyDuplicated(tl3_typology[c("classification", "region_3d")]))
 tl3_typology <- tibble::as_tibble(tl3_typology)
 
 # ---- Exchange rates --------------------------------------------------------------------------
-# Annual averages, national currency per EUR, for the non-euro countries of country_patches$non_euro.
+# Annual averages, national currency per EUR, for the non-euro countries of country_settings$non_euro.
 # CAD, DKK, HUF, RON: Eurostat ert_bil_eur_a (as extracted: update of 8 July 2026).
 # HRK: no longer in ert_bil_eur_a since Croatia adopted the euro (1 January 2023): the ECB annual
 # averages (the source of the Eurostat series) to 2022, rounded to 4 decimals; from 2023 the fixed

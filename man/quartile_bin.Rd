@@ -23,8 +23,8 @@ package additionally imposes a minimum group size of 50 before calling this
 at all — see \code{compute_predictors()}).
 }
 \details{
-The bins follow the percentile definition of \code{percentile_stata()}
+The bins follow the percentile definition of \code{percentile_type2()}
 (\code{quantile(type = 2)}). They depend on the stored precision of the input,
-so the predictors are binned as stored (\code{float}, see \code{stata_float()}).
+so the predictors are binned as stored (\code{float}, see \code{as_float32()}).
 }
 \keyword{internal}

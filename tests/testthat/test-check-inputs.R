@@ -67,23 +67,23 @@ test_that("sector codes are checked against the declared revision", {
 test_that("the money units are checked", {
   d <- small_panel(); d$turnover <- d$turnover * 1000
   expect_equal(results(quiet_check(cfg_ci(), d), "turnover", "unit"), "error")
-  expect_equal(results(quiet_check(cfg_ci(financials_unit = "EUR"), d), "turnover", "unit"), "ok")
+  expect_equal(results(quiet_check(cfg_ci(monetary_unit = "EUR"), d), "turnover", "unit"), "ok")
   tr <- data.frame(idf = 1:40, year = 2020, trade_type = 2, trade_value = 500 * 1000, code_destin = "DE",
                    prod_code = "12345678", stringsAsFactors = FALSE)
-  rep <- quiet_check(cfg_ci(), small_panel(), trade_raw = tr)
+  rep <- quiet_check(cfg_ci(), small_panel(), trade_transactions = tr)
   expect_equal(results(rep, "trade_value", "unit"), "warning")
   expect_true("warning" %in% results(rep, "trade_type", "coding")) # no imports at all
-  rep <- quiet_check(cfg_ci(trade_value_unit = "EUR"), small_panel(), trade_raw = tr)
+  rep <- quiet_check(cfg_ci(trade_monetary_unit = "EUR"), small_panel(), trade_transactions = tr)
   expect_equal(results(rep, "trade_value", "unit"), "ok")
   # imports have no destination: code_destin is checked on the export rows only
   tr2 <- rbind(tr, transform(tr, trade_type = 1, code_destin = ""))
-  rep <- quiet_check(cfg_ci(trade_value_unit = "EUR"), small_panel(), trade_raw = tr2)
+  rep <- quiet_check(cfg_ci(trade_monetary_unit = "EUR"), small_panel(), trade_transactions = tr2)
   expect_equal(results(rep, "code_destin", "missing"), "ok")
   tr2$code_destin[1] <- "."
-  rep <- quiet_check(cfg_ci(trade_value_unit = "EUR"), small_panel(), trade_raw = tr2)
+  rep <- quiet_check(cfg_ci(trade_monetary_unit = "EUR"), small_panel(), trade_transactions = tr2)
   expect_match(rep$detail[rep$variable == "code_destin" & rep$check == "missing"], "1 of 40 .* export rows")
   tr$trade_type[1] <- NA
-  expect_true("error" %in% results(quiet_check(cfg_ci(), small_panel(), trade_raw = tr), "trade_type", "coding"))
+  expect_true("error" %in% results(quiet_check(cfg_ci(), small_panel(), trade_transactions = tr), "trade_type", "coding"))
 })
 
 test_that("values, codings and codes are reported as counts, never as values", {
@@ -133,12 +133,12 @@ test_that("reference data: the package's TL3 typology and exchange rates by defa
 
 test_that("plants and trade records are linked to base_financials", {
   pl <- data.frame(idf = c(1, 1, 99), idp = c(1, 2, 3), year = 2020)
-  rep <- quiet_check(cfg_ci(), small_panel(), plants_raw = pl)
-  expect_equal(results(rep[rep$dataset == "plants_RAW", ], "idf", "link"), "note")
-  expect_equal(results(rep[rep$dataset == "plants_RAW", ], "hq", "presence"), "note")
+  rep <- quiet_check(cfg_ci(), small_panel(), plants = pl)
+  expect_equal(results(rep[rep$dataset == "plants", ], "idf", "link"), "note")
+  expect_equal(results(rep[rep$dataset == "plants", ], "hq", "presence"), "note")
   pl$idp <- NULL
-  rep <- quiet_check(cfg_ci(), small_panel(), plants_raw = pl)
-  expect_equal(results(rep[rep$dataset == "plants_RAW", ], "idp", "presence"), "error")
+  rep <- quiet_check(cfg_ci(), small_panel(), plants = pl)
+  expect_equal(results(rep[rep$dataset == "plants", ], "idp", "presence"), "error")
 })
 
 test_that("ownership over time: snapshot, break year and plausible changes", {
@@ -189,5 +189,5 @@ test_that("check_inputs() reads the files of input_dir", {
   haven::write_dta(small_panel(), file.path(dir, "base_financials_FR.dta"))
   rep <- quiet_check(cfg)
   expect_false(any(rep$result == "error"))
-  expect_true(all(c("plants_RAW", "trade_RAW") %in% rep$dataset[rep$check == "file"]))
+  expect_true(all(c("plants", "trade_transactions") %in% rep$dataset[rep$check == "file"]))
 })

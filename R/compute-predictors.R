@@ -34,45 +34,45 @@ predictors_quartile_var <- function(data, var, ymin, end_year) {
 #' @keywords internal
 predictors_classify_type <- function(data) {
   type <- rep(0, nrow(data))
-  type <- stata_replace(
+  type <- replace_where(
     type,
     is.na(data$L3q4_MFP) | is.na(data$MFP_gr) | is.na(data$L3q4_phys_assets) | is.na(data$L3q4_avg_wage),
     9
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    type == 9 & (stata_num(data$L3less50_MFP) == 1 | stata_num(data$L3less50_phys_assets) == 1 |
-      stata_num(data$L3less50_avg_wage) == 1),
+    type == 9 & (na_as_largest(data$L3less50_MFP) == 1 | na_as_largest(data$L3less50_phys_assets) == 1 |
+      na_as_largest(data$L3less50_avg_wage) == 1),
     50
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    stata_num(data$L3q4_MFP) == 4 | stata_num(data$L3q4_phys_assets) == 4 | stata_num(data$L3q4_avg_wage) == 4,
+    na_as_largest(data$L3q4_MFP) == 4 | na_as_largest(data$L3q4_phys_assets) == 4 | na_as_largest(data$L3q4_avg_wage) == 4,
     1
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    stata_num(data$L3q4_MFP) == 4 & stata_num(data$L3q4_phys_assets) != 4 & stata_num(data$L3q4_avg_wage) != 4,
+    na_as_largest(data$L3q4_MFP) == 4 & na_as_largest(data$L3q4_phys_assets) != 4 & na_as_largest(data$L3q4_avg_wage) != 4,
     2
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    stata_num(data$L3q4_MFP) != 4 & stata_num(data$L3q4_phys_assets) == 4 & stata_num(data$L3q4_avg_wage) != 4,
+    na_as_largest(data$L3q4_MFP) != 4 & na_as_largest(data$L3q4_phys_assets) == 4 & na_as_largest(data$L3q4_avg_wage) != 4,
     3
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    stata_num(data$L3q4_MFP) != 4 & stata_num(data$L3q4_phys_assets) != 4 & stata_num(data$L3q4_avg_wage) == 4,
+    na_as_largest(data$L3q4_MFP) != 4 & na_as_largest(data$L3q4_phys_assets) != 4 & na_as_largest(data$L3q4_avg_wage) == 4,
     4
   )
   no_top_quartile <- !is.na(data$L3q4_MFP) & !is.na(data$L3q4_phys_assets) & !is.na(data$L3q4_avg_wage) &
     data$L3q4_MFP != 4 & data$L3q4_phys_assets != 4 & data$L3q4_avg_wage != 4
-  type <- stata_replace(
+  type <- replace_where(
     type,
-    no_top_quartile & (stata_num(data$MFP_gr) <= 0 | stata_num(data$gross_profit_gr) <= 0),
+    no_top_quartile & (na_as_largest(data$MFP_gr) <= 0 | na_as_largest(data$gross_profit_gr) <= 0),
     6
   )
-  type <- stata_replace(
+  type <- replace_where(
     type,
     no_top_quartile & ((!is.na(data$MFP_gr) & data$MFP_gr > 0) | (!is.na(data$gross_profit_gr) & data$gross_profit_gr > 0)),
     5
@@ -91,7 +91,7 @@ predictors_type_labels <- c(
 #'
 #' The
 #' entire procedure is a no-op unless `added_value`, `tangible_fixed_assets`,
-#' and `labour_costs` all exist in `accounts_indicators`. First classifies
+#' and `labour_costs` all exist in `indicator_panel`. First classifies
 #' first-time-eligible scalers into 6 "driver" types based on which
 #' pre-period predictor(s) (productivity, capital intensity, wages) sit in
 #' the top sector-year quartile, then fits a battery of linear-probability
@@ -103,20 +103,20 @@ predictors_type_labels <- c(
 #' / Expansionist types.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()].
+#' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A named list with `desc_predictors` and `regs_predictors` data
 #'   frames (see `vignette("output-tables")`), or an empty list if the
 #'   precondition isn't met.
 #' @export
-compute_predictors <- function(config, accounts_indicators) {
-  data <- accounts_indicators
+compute_predictors <- function(config, indicator_panel) {
+  data <- indicator_panel
   if (!(has_column(data, "added_value") && has_column(data, "tangible_fixed_assets") &&
     has_column(data, "labour_costs"))) {
     return(list())
   }
   # encode codes of region_2d (they appear in the regression term names, e.g. 3.L3region_2d)
-  region_codes <- attr(accounts_indicators, "stata_encode_levels")$region_2d
-  if (is.null(region_codes) && "region_2d" %in% names(data)) region_codes <- stata_encode_levels(data$region_2d)
+  region_codes <- attr(indicator_panel, "code_table")$region_2d
+  if (is.null(region_codes) && "region_2d" %in% names(data)) region_codes <- code_table(data$region_2d)
 
   # only the columns used below (the first row selection would copy them all)
   hg_cols <- c(outer(c("HGE", "HGT", "HGET"), c("10", "20", "_pool"), paste0))
@@ -125,7 +125,7 @@ compute_predictors <- function(config, accounts_indicators) {
     "avg_wage", "phys_assets", "MFP", "MFP_gr", "L3age_cat", "L3tech_grad", "L3region_2d", "L3typology_UR",
     "L3independent", "L3size_age", "L3size_cat", "L3young", "L3age", "L3employment", "L3turnover",
     "employment", "turnover", "employment_growth3y", "turnover_growth3y",
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   ))]
 
   # --- 1. Preparation ----------------------------------------------------------
@@ -139,8 +139,8 @@ compute_predictors <- function(config, accounts_indicators) {
     data[[paste0("f_", hg)]] <- first_occurrence_flag(data$idf, data$year, data[[hg]])
   }
 
-  data$gross_profit <- stata_float(data$added_value - data$labour_costs)
-  data$gross_profit_gr <- stata_float(data$gross_profit - panel_lag(data$gross_profit, 3, data$idf, data$year))
+  data$gross_profit <- as_float32(data$added_value - data$labour_costs)
+  data$gross_profit_gr <- as_float32(data$gross_profit - panel_lag(data$gross_profit, 3, data$idf, data$year))
 
   # --- 2. Predictor quartiles ---------------------------------------------------
   ymin <- min(data$year)
@@ -178,10 +178,10 @@ compute_predictors <- function(config, accounts_indicators) {
   )
 
   desc_cols <- intersect(c("type", "year", categories, median_vars, "employment_growth3y", "turnover_growth3y",
-                           if (isTRUE(config$dominance)) config$dom_vars), names(data))
+                           if (isTRUE(config$dominance)) config$dominance_vars), names(data))
   desc_acc <- list()
   for (scaler in scalers) {
-    in_scaler <- stata_num(data[[scaler]]) == 1
+    in_scaler <- na_as_largest(data[[scaler]]) == 1
     if (!any(in_scaler)) next
     scaler_df <- data[in_scaler, desc_cols] # copied once per scaler, with only the columns used
     for (cat in categories) {
@@ -194,13 +194,13 @@ compute_predictors <- function(config, accounts_indicators) {
         dplyr::summarise(
           N_firms = dplyr::n(),
           dplyr::across(dplyr::all_of(median_vars), approx_median, .names = "median_{.col}"),
-          dplyr::across(dplyr::all_of(c("employment_growth3y", "turnover_growth3y")), ~ stata_double(mean(.x, na.rm = TRUE))),
+          dplyr::across(dplyr::all_of(c("employment_growth3y", "turnover_growth3y")), ~ finite_or_na(mean(.x, na.rm = TRUE))),
           .groups = "drop"
         )
       if (isTRUE(config$dominance)) {
         dom <- grp %>%
           dplyr::summarise(
-            dplyr::across(dplyr::all_of(config$dom_vars), ~ dominance_share(.x, config$dom_num), .names = "dom_{.col}"),
+            dplyr::across(dplyr::all_of(config$dominance_vars), ~ dominance_share(.x, config$dominance_n), .names = "dom_{.col}"),
             .groups = "drop"
           )
         cell <- dplyr::left_join(cell, dom, by = c("type", cat, "year"))
@@ -230,7 +230,7 @@ compute_predictors <- function(config, accounts_indicators) {
 
   # --- 4. Regressions --------------------------------------------------------------
   for (v in c("L3q4_MFP", "L3q4_avg_wage", "L3q4_phys_assets", "q4_MFP_gr")) {
-    data[[paste0(v, "_d")]] <- as.integer(stata_num(data[[v]]) == 4)
+    data[[paste0(v, "_d")]] <- as.integer(na_as_largest(data[[v]]) == 4)
     data[[paste0(v, "_d")]][is.na(data[[v]])] <- NA
   }
   data$L3small <- as.integer(data$L3size_cat < 50)
@@ -249,7 +249,7 @@ compute_predictors <- function(config, accounts_indicators) {
 
   years <- table_years(config, min_year, end_year, "regressions")
   scalers2 <- c("HGE10", "HGT10", "HGET10", "HGE20", "HGT20", "HGET20")
-  # L3young/L3small are always created by build_accounts_indicators() for any
+  # L3young/L3small are always created by build_indicator_panel() for any
   # realistic dataset; intersect() guards only the pathological edge case
   # where age data is entirely absent (see the comment above
   # predictors_classify_type() and this function's tests).
@@ -282,26 +282,26 @@ compute_predictors <- function(config, accounts_indicators) {
             # this dependent variable (its HG pool: 10+ employees at t-3, growth known)
             # and have fewer than 250 employees at t-3.
             pool <- paste0(sub("[0-9]+$", "", scaler), "_pool")
-            row_filter <- !is.na(data$year) & data$year == year & stata_num(data[[sample]]) == 1 &
-              stata_num(data[[pool]]) == 1 & !is.na(data$L3employment) & data$L3employment < 250
-            fit_data <- data[row_filter, intersect(c(scaler, keyvars, used_cats, config$dom_vars), names(data))]
+            row_filter <- !is.na(data$year) & data$year == year & na_as_largest(data[[sample]]) == 1 &
+              na_as_largest(data[[pool]]) == 1 & !is.na(data$L3employment) & data$L3employment < 250
+            fit_data <- data[row_filter, intersect(c(scaler, keyvars, used_cats, config$dominance_vars), names(data))]
             complete <- stats::complete.cases(fit_data[c(scaler, keyvars, used_cats)])
             est_sample <- fit_data[complete, ]
             factors <- lapply(stats::setNames(used_cats, used_cats), function(cv) {
               x <- est_sample[[cv]]
               if (identical(cv, "L3region_2d")) unname(region_codes[x]) else as.double(x)
             })
-            fit <- stata_regress_robust(as.double(est_sample[[scaler]]), est_sample[keyvars], factors)
+            fit <- ols_robust(as.double(est_sample[[scaler]]), est_sample[keyvars], factors)
             if (is.null(fit)) {
               next # no fit (no observations); k still advances per keyvar group
             }
-            ymean <- stata_round(mean(est_sample[[scaler]]), 0.0001)
+            ymean <- round_to_unit(mean(est_sample[[scaler]]), 0.0001)
 
             dom_scalars <- list()
             if (isTRUE(config$dominance)) {
-              for (domvar in config$dom_vars) {
+              for (domvar in config$dominance_vars) {
                 if (domvar %in% names(est_sample)) {
-                  dom_scalars[[domvar]] <- stata_round(dominance_share(est_sample[[domvar]], config$dom_num), 0.0001)
+                  dom_scalars[[domvar]] <- round_to_unit(dominance_share(est_sample[[domvar]], config$dominance_n), 0.0001)
                 }
               }
             }

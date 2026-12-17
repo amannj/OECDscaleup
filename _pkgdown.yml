@@ -18,9 +18,9 @@ navbar:
     articles:
       text: Input data
       menu:
-      - text: Firm-level input data (base_financials, plants_RAW)
+      - text: Firm-level input data (base_financials, plants)
         href: articles/input-data.html
-      - text: Trade input data (trade_RAW)
+      - text: Trade input data (trade_transactions)
         href: articles/input-trade-data.html
     outputs:
       text: Output tables
@@ -47,12 +47,12 @@ reference:
   - table_years
   - check_inputs
   - write_input_schema
-  - country_patches
+  - country_settings
 - title: Scale-up pipeline
   desc: The baseline indicators, from files or step by step.
   contents:
-  - run_scaleup_pipeline
-  - build_accounts_indicators
+  - run_baseline
+  - build_indicator_panel
   - compute_characteristics
   - compute_persistence
   - compute_contribution
@@ -60,15 +60,15 @@ reference:
 - title: Scaler analysis
   desc: The fastest-growing scalers and scalers growing into mid-caps.
   contents:
-  - run_scaler_analysis
+  - run_high_growth_scalers
   - compute_top_scalers
-  - compute_midcap_transitions
+  - compute_midcap_crossings
 - title: Trade (optional)
   desc: Firm-level international trade in goods.
   contents:
-  - run_trade_pipeline
-  - build_trade_panel
-  - build_trade_accounts_indicators
+  - run_trade
+  - aggregate_trade_flows
+  - build_trade_indicator_panel
   - compute_trade_characteristics
 - title: Confidentiality statistics
   contents:

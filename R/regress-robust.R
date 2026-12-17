@@ -25,7 +25,7 @@
 #'   with `N`, `df_r` and `table` (one row per coefficient: `indepvar, b, se,
 #'   t, pval, lb95, ub95`).
 #' @noRd
-stata_regress_robust <- function(y, X, factors = list(), tol = 1e-12) {
+ols_robust <- function(y, X, factors = list(), tol = 1e-12) {
   n <- length(y)
   if (n < 2) return(NULL) # no observations / insufficient observations
 
@@ -71,7 +71,7 @@ stata_regress_robust <- function(y, X, factors = list(), tol = 1e-12) {
   V <- if (df_r > 0) XtX_inv %*% crossprod(Xm * e) %*% XtX_inv * (n / df_r) else matrix(NA_real_, k, k)
   se <- sqrt(pmax(diag(V), 0))
   se[!is.finite(se)] <- NA_real_
-  t <- stata_double(b / se)
+  t <- finite_or_na(b / se)
   p <- if (df_r > 0) 2 * stats::pt(-abs(t), df_r) else rep(NA_real_, k)
   crit <- if (df_r > 0) stats::qt(0.975, df_r) else NA_real_
 

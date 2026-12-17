@@ -1,6 +1,6 @@
 test_that("compute_contribution runs end-to-end with the expected shape", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   out <- compute_contribution(cfg, ai)
 
   expect_false(is.null(out$contribution_p1))
@@ -12,7 +12,7 @@ test_that("compute_contribution runs end-to-end with the expected shape", {
 
 test_that("an entrant's full current value is attributed as job creation", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   p1 <- compute_contribution(cfg, ai)$contribution_p1
 
   # firm 4 enters in 2014 with employment=15 and no prior record -> S3employment
@@ -26,7 +26,7 @@ test_that("an entrant's full current value is attributed as job creation", {
 
 test_that("an exiting firm's full prior value is attributed as job destruction", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   p1 <- compute_contribution(cfg, ai)$contribution_p1
 
   # firm 5's last real year is 2015 (employment=30); 3 years later (2017) it
@@ -40,7 +40,7 @@ test_that("an exiting firm's full prior value is attributed as job destruction",
 
 test_that("entrants never have a destruction row, and exiting firms never have a creation row", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   p1 <- compute_contribution(cfg, ai)$contribution_p1
 
   expect_equal(nrow(p1[p1$sample == "entrants" & p1$type == "destruction", ]), 0)
@@ -49,7 +49,7 @@ test_that("entrants never have a destruction row, and exiting firms never have a
 
 test_that("entrants are excluded from the L3age_cat category (explicit source exclusion)", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   p1 <- compute_contribution(cfg, ai)$contribution_p1
 
   expect_equal(nrow(p1[p1$sample == "entrants" & p1$category == "L3age_cat", ]), 0)
@@ -57,7 +57,7 @@ test_that("entrants are excluded from the L3age_cat category (explicit source ex
 
 test_that("the SMEs sample is relabelled non_micro_SMEs in the output", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   out <- compute_contribution(cfg, ai)
 
   expect_false("SMEs" %in% out$contribution_p1$sample)
@@ -66,11 +66,11 @@ test_that("the SMEs sample is relabelled non_micro_SMEs in the output", {
 
 test_that("dominance columns are consolidated from the exiting sample's L3 variant", {
   ai_cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(ai_cfg, make_base_financials())
+  ai <- build_indicator_panel(ai_cfg, make_base_financials())
 
   cfg_on <- config_scaleup(nace_revision = "2",
     country = "FR", input_dir = tempdir(), output_dir = tempdir(),
-    dominance = TRUE, dom_vars = "employment", dom_num = 1
+    dominance = TRUE, dominance_vars = "employment", dominance_n = 1
   )
   out <- compute_contribution(cfg_on, ai)
   expect_true("dom_employment" %in% names(out$contribution_p1))

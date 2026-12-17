@@ -4,12 +4,12 @@
 \alias{compute_persistence}
 \title{Growth trajectories before/after a scaling event ("transitions" and "evolutions")}
 \usage{
-compute_persistence(config, accounts_indicators)
+compute_persistence(config, indicator_panel)
 }
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{accounts_indicators}{The output of \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}.}
+\item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
 A named list with up to 3 elements — \code{transitions},
@@ -27,6 +27,6 @@ six years before to three years after, further split by
 entrant/incumbent/exiting status). The cohorts are set by
 \code{config_scaleup(analysis_years = )}, see \code{\link[=table_years]{table_years()}}. Iterates
 over 8 \verb{(hgstub, def)} HGF-definition combinations, each starting fresh
-from \code{accounts_indicators} — nothing computed for one combination carries
+from \code{indicator_panel} — nothing computed for one combination carries
 into the next.
 }

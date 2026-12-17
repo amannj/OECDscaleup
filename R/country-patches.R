@@ -3,7 +3,7 @@
 #' Three country-list rules of the build work around idiosyncrasies of specific
 #' national data sources — these are data-source patches, not general
 #' econometric rules (steps 6, 8 and 17 of
-#' [build_accounts_indicators()]). They are kept
+#' [build_indicator_panel()]). They are kept
 #' here as one explicit, documented table instead of scattered `if (country
 #' %in% c(...))` chains, so extending them as more countries join the project
 #' only requires editing this table.
@@ -12,7 +12,7 @@
 #' \describe{
 #'   \item{rescale_to_thousands}{Countries whose raw financial variables are
 #'     supplied in EUR and divided by 1000, unless the configuration says
-#'     otherwise ([config_scaleup()]'s `financials_unit`): `PT, ES, RO, SI, HU`.}
+#'     otherwise ([config_scaleup()]'s `monetary_unit`): `PT, ES, RO, SI, HU`.}
 #'   \item{non_euro}{Countries whose `turnover` needs converting to national
 #'     currency via `exchange_rates.dta` (used to detect the "20-200-20"
 #'     employment/turnover jump pattern in national-currency terms):
@@ -22,10 +22,10 @@
 #'     `AT, CA, HU, IT, NL, ES, RO`.}
 #'   \item{trade_values_in_eur}{Trade package: countries whose `trade_value`
 #'     is supplied in EUR and divided by 1000, unless the configuration says
-#'     otherwise ([config_scaleup()]'s `trade_value_unit`): `PT, HU`.}
+#'     otherwise ([config_scaleup()]'s `trade_monetary_unit`): `PT, HU`.}
 #' }
 #' @export
-country_patches <- list(
+country_settings <- list(
   rescale_to_thousands = c("PT", "ES", "RO", "SI", "HU"),
   non_euro = c("DK", "HU", "RO", "CA", "HR"),
   aggregate_small_regions = c("AT", "CA", "HU", "IT", "NL", "ES", "RO"),

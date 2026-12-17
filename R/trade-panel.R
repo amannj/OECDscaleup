@@ -13,15 +13,15 @@
 #' 0); a flow that is entirely absent stays missing for every firm.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param trade_raw Data frame with `idf, year, trade_type, trade_value`
-#'   (numeric) and `code_destin, prod_code` (string), as in the `trade_RAW`
+#' @param trade_transactions Data frame with `idf, year, trade_type, trade_value`
+#'   (numeric) and `code_destin, prod_code` (string), as in the `trade_transactions`
 #'   rows of [variable_dictionary] (`vignette("input-trade-data")`).
-#' @param storage_types Optional storage types of `trade_raw`'s columns
-#'   (see [build_accounts_indicators()]); used for the PT/HU rescaling.
-#' @return A data frame, one row per `(idf, year)` present in `trade_raw`.
+#' @param storage_types Optional storage types of `trade_transactions`'s columns
+#'   (see [build_indicator_panel()]); used for the PT/HU rescaling.
+#' @return A data frame, one row per `(idf, year)` present in `trade_transactions`.
 #' @export
-build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
-  d <- as.data.frame(trade_raw)
+aggregate_trade_flows <- function(config, trade_transactions, storage_types = NULL) {
+  d <- as.data.frame(trade_transactions)
   required <- trade_required_vars
   miss <- setdiff(required, names(d))
   if (length(miss)) {
@@ -39,22 +39,22 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   d$code_destin[is.na(d$code_destin)] <- ""
   d$prod_code[is.na(d$prod_code)] <- ""
 
-  # Trade values to EUR thousand when supplied in EUR (config$trade_value_unit;
-  # by default the countries in country_patches$trade_values_in_eur).
-  unit <- if (is.null(config$trade_value_unit)) {
-    if (config$country %in% country_patches$trade_values_in_eur) "EUR" else "EUR thousand"
-  } else config$trade_value_unit
+  # Trade values to EUR thousand when supplied in EUR (config$trade_monetary_unit;
+  # by default the countries in country_settings$trade_values_in_eur).
+  unit <- if (is.null(config$trade_monetary_unit)) {
+    if (config$country %in% country_settings$trade_values_in_eur) "EUR" else "EUR thousand"
+  } else config$trade_monetary_unit
   if (identical(unit, "EUR")) {
     orig_type <- if ("trade_value" %in% names(storage_types)) storage_types[["trade_value"]] else NA_character_
     d$trade_value <- d$trade_value / 1000
-    if (stata_replace_type(orig_type) == "float") d$trade_value <- stata_float(d$trade_value)
+    if (type_after_rescale(orig_type) == "float") d$trade_value <- as_float32(d$trade_value)
   }
 
   d$prod_code <- substr(d$prod_code, 1, 6)
   # group keys as integer ids (firm, year, flow)
   flow <- collapse::group(d$idf, d$year, d$trade_type)
   # the product total counts a missing value as 0 and is stored as float
-  value_prod_total <- stata_float(group_sum(d$trade_value, collapse::group(flow, d$prod_code)))
+  value_prod_total <- as_float32(group_sum(d$trade_value, collapse::group(flow, d$prod_code)))
 
   # Products are told apart by their 6-character code (as a string, so codes
   # with letters work and leading zeros count). "" and "." are a missing code.
@@ -72,7 +72,7 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   d$code_destin[small] <- ""
 
   # destination country (exports only)
-  country_code <- ifelse(stata_num(d$trade_type) == 2, d$code_destin, "")
+  country_code <- ifelse(na_as_largest(d$trade_type) == 2, d$code_destin, "")
   country_code[country_code == "."] <- ""
 
   # one row per distinct partner and product (the first; any one does)
@@ -82,9 +82,9 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   unique_product <- ifelse(!is.na(d$prod_code), as.integer(!duplicated(prod_key)), NA_integer_)
 
   # share of each product in the flow (totals and share stored as float)
-  total_tmp <- stata_float(group_sum(d$trade_value, flow))
-  total_prod <- stata_float(group_sum(d$trade_value, prod_key))
-  share_product <- ifelse(stata_num(unique_product) == 1, stata_float(total_prod / total_tmp), NA_real_)
+  total_tmp <- as_float32(group_sum(d$trade_value, flow))
+  total_prod <- as_float32(group_sum(d$trade_value, prod_key))
+  share_product <- ifelse(na_as_largest(unique_product) == 1, as_float32(total_prod / total_tmp), NA_real_)
   share_product[!is.finite(share_product)] <- NA_real_
 
   # EU partner (Greece as EL or GR), by EU membership in the year: the UK up to
@@ -94,7 +94,7 @@ build_trade_panel <- function(config, trade_raw, storage_types = NULL) {
   in_eu <- country_code %in% eu27
   in_eu[country_code == "HR" & d$year < 2013] <- FALSE
   in_eu[country_code %in% c("GB", "UK") & d$year <= 2020] <- TRUE
-  EU <- as.integer(in_eu & stata_num(unique_trade_partner) == 1)
+  EU <- as.integer(in_eu & na_as_largest(unique_trade_partner) == 1)
   EU[country_code == ""] <- NA
 
   g <- data.frame(idf = d$idf, year = d$year, trade_type = d$trade_type,
@@ -177,34 +177,34 @@ group_all <- function(x, g) {
   group_fill(as.integer(!x), as.integer(g), "max") == 0
 }
 
-#' Build the trade package's firm-year panel (`trade_accounts_indicators`)
+#' Build the trade package's firm-year panel (`trade_indicator_panel`)
 #'
-#' The panel of [build_accounts_indicators()] with the firm-year
-#' trade panel ([build_trade_panel()]) merged in, and exporter/importer flags,
+#' The panel of [build_indicator_panel()] with the firm-year
+#' trade panel ([aggregate_trade_flows()]) merged in, and exporter/importer flags,
 #' first-time exporters (`y4_exporter`), heavy/light exporting turnover
 #' scalers (`HGX10/20`, `HGNX10/20`), `sector_exporter` and `digit_sect`
 #' added. Regions are not aggregated and there is no `reg_techgrad`.
 #'
-#' @inheritParams build_accounts_indicators
-#' @param trade_raw The transaction-level trade data (see [build_trade_panel()]).
-#' @param trade_storage_types Optional storage types of `trade_raw`.
+#' @inheritParams build_indicator_panel
+#' @param trade_transactions The transaction-level trade data (see [aggregate_trade_flows()]).
+#' @param trade_storage_types Optional storage types of `trade_transactions`.
 #' @return A data frame, one row per `(idf, year)` of `base_financials`, ready
 #'   for [compute_trade_characteristics()].
 #' @export
-build_trade_accounts_indicators <- function(config,
+build_trade_indicator_panel <- function(config,
                                             base_financials,
-                                            trade_raw,
-                                            plants_raw = NULL,
+                                            trade_transactions,
+                                            plants = NULL,
                                             exchange_rates = NULL,
                                             tl3_typology = NULL,
                                             storage_types = NULL,
                                             trade_storage_types = NULL) {
-  panel <- build_trade_panel(config, trade_raw, storage_types = trade_storage_types)
+  panel <- aggregate_trade_flows(config, trade_transactions, storage_types = trade_storage_types)
   build_accounts_core(config, base_financials,
-    plants_raw = plants_raw, exchange_rates = exchange_rates,
+    plants = plants, exchange_rates = exchange_rates,
     tl3_typology = tl3_typology, storage_types = storage_types, trade_panel = panel
   )
 }
 
-# Columns of trade_RAW the trade build stops without; the trade_RAW rows of `variable_dictionary` (tested).
+# Columns of trade_transactions the trade build stops without; the trade_transactions rows of `variable_dictionary` (tested).
 trade_required_vars <- c("idf", "year", "trade_value", "trade_type", "code_destin", "prod_code")

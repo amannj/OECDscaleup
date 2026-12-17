@@ -7,7 +7,7 @@
 \format{
 A data frame with one row per dataset and variable:
 \describe{
-\item{dataset}{\code{"base_financials"}, \code{"plants_RAW"} or \code{"trade_RAW"}.}
+\item{dataset}{\code{"base_financials"}, \code{"plants"} or \code{"trade_transactions"}.}
 \item{file}{File name the pipeline reads from \code{input_dir}; \verb{<CT>} is
 the two-letter country code of \code{\link[=config_scaleup]{config_scaleup()}}.}
 \item{variable}{Variable name, as the pipeline expects it.}
@@ -27,8 +27,8 @@ build stops without it), \code{"required unless age_cat is supplied"},
 present) or \code{"not used"}.}
 \item{package_use}{What the package does with the variable.}
 \item{money}{\code{TRUE} for money variables, expected in EUR thousand and
-divided by 1000 when \code{financials_unit = "EUR"} (for \code{trade_value}:
-\code{trade_value_unit = "EUR"}).}
+divided by 1000 when \code{monetary_unit = "EUR"} (for \code{trade_value}:
+\code{trade_monetary_unit = "EUR"}).}
 \item{negatives_missing}{\code{TRUE} if the build sets negative values to
 missing.}
 }
@@ -43,8 +43,8 @@ variable_dictionary
 \description{
 The input variables the OECD Scale Up project asks for, one row per
 variable of each input file: the firm-level panel \code{base_financials}, the
-optional establishment file \code{plants_RAW} and, for the trade package, the
-transaction-level \code{trade_RAW}. It carries the OECD variable dictionary
+optional establishment file \code{plants} and, for the trade package, the
+transaction-level \code{trade_transactions}. It carries the OECD variable dictionary
 (definitions, formats, codings, sources, priorities and notes) and adds
 what this package does with each variable. \code{vignette("input-data")} and
 \code{vignette("input-trade-data")} are built from it.

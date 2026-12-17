@@ -1,8 +1,8 @@
 ---
-title: "Input data: base_financials and plants_RAW"
+title: "Input data: base_financials and plants"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Input data: base_financials and plants_RAW}
+  %\VignetteIndexEntry{Input data: base_financials and plants}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -41,7 +41,7 @@ OECD project on SME scaling up. For information: scaleup@oecd.org,
 juergen.amann@oecd.org.
 
 This article describes the firm-level input data of the scale-up pipeline
-(`run_scaleup_pipeline()`): what
+(`run_baseline()`): what
 each variable should contain, how high a priority it has, and what the
 package does with it. The trade package's extra input is described in
 `vignette("input-trade-data")`. The same information is in the package
@@ -63,7 +63,7 @@ the two-letter country code given to `config_scaleup()`.
 | File | Content | Needed |
 |---|---|---|
 | `base_financials_<CT>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
-| `plants_RAW_<CT>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
+| `plants_<CT>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
 | `tl3_typology.dta` or `.csv` | OECD regional typology of TL3 regions | not needed: replaces the package's `tl3_typology` |
 | `exchange_rates.dta` or `.csv` | Annual average euro exchange rates | not needed: replaces the package's `exchange_rates` |
 
@@ -73,7 +73,7 @@ The regional typology and the exchange rates ship with the package (see
 from earlier rounds to use the package's current tables. `check_inputs()`
 says which tables are used.
 
-The pipeline writes the indicator panel `accounts_indicators_<CT>` back to
+The pipeline writes the indicator panel `indicator_panel_<CT>` back to
 the input folder, in the format of `base_financials`.
 
 ### CSV files
@@ -116,7 +116,7 @@ stored in double precision.
    annual average exchange rates
    ([ERT_BIL_EUR_A](https://ec.europa.eu/eurostat/databrowser/view/ERT_BIL_EUR_A/default/table?lang=en)).
    A panel delivered in euros is declared with
-   `config_scaleup(financials_unit = "EUR")`, and the build divides the
+   `config_scaleup(monetary_unit = "EUR")`, and the build divides the
    money variables (column "Cleaning" below) by 1000. The build stops if the
    median turnover per employee of firms with 10 to 49 employees does not
    fit EUR thousand (above 5,000 or below 1).
@@ -185,13 +185,13 @@ These are not part of the dictionary, but `base_financials` may carry them:
   kept as the age class.
 * `number_plants`, `multiplant`: if already present in `base_financials`
   (from an earlier run), they are kept for the firm-years without records
-  in `plants_RAW`.
+  in `plants`.
 * `consolidation_code`: the type of accounts (codes as in Orbis). Where
-  present, the scaler analysis (`run_scaler_analysis()`) gives a mid-cap
+  present, the scaler analysis (`run_high_growth_scalers()`) gives a mid-cap
   status only to unconsolidated accounts (`U1`, `U2`).
 * `country`: dropped.
 
-## plants_RAW
+## plants
 
 The plant file is optional. Without it there is no `multiplant` indicator
 and the tables have no breakdown by single- and multi-plant firms.
@@ -199,13 +199,13 @@ and the tables have no breakdown by single- and multi-plant firms.
 ### What to supply
 
 ```{r}
-supply_table("plants_RAW")
+supply_table("plants")
 ```
 
 ### What the package does with it
 
 ```{r}
-use_table("plants_RAW")
+use_table("plants")
 ```
 
 ## Reference data

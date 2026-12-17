@@ -114,9 +114,9 @@ head(ex$base_financials[, 1:8])
   with the firm identifier `idf`, the `year`, employment, turnover, the
   other financial variables, the sector and region codes and the
   ownership variables. Money is in EUR thousand.
-* `plants_raw` lists each firm's plants (used for the multi-plant
+* `plants` lists each firm's plants (used for the multi-plant
   variable).
-* `trade_raw` lists each firm's exports and imports of goods (used only in
+* `trade_transactions` lists each firm's exports and imports of goods (used only in
   the trade extension).
 
 ### 1. Configuration
@@ -151,7 +151,7 @@ next step checks the data against them.
   OECD territorial classification of the region codes: `"TL2024"` (the
   default; NUTS 2024 in EU countries) or `"TL2021"` (NUTS 2021). It selects
   the regional typology used for the urban/rural breakdown.
-* **Money unit.** `financials_unit` is the unit of the money variables:
+* **Money unit.** `monetary_unit` is the unit of the money variables:
   `"EUR thousand"`, as the variable dictionary asks, or `"EUR"`, which the
   package divides by 1000.
 * **Analysis years.** `analysis_years` sets the years of the tables that
@@ -177,7 +177,7 @@ before anything is computed. Its report holds counts and shares only, so
 it can be shared with the OECD.
 
 ```{r, collapse = FALSE, fold = "Show the report of check_inputs()"}
-chk <- check_inputs(cfg, ex$base_financials, ex$plants_raw, ex$trade_raw)
+chk <- check_inputs(cfg, ex$base_financials, ex$plants, ex$trade_transactions)
 ```
 
 The report starts with the number of findings, then lists them. Each
@@ -207,13 +207,13 @@ agriculture and finance, which the analysis leaves out.
 
 ### 3. The indicator panel
 
-`build_accounts_indicators()` cleans the panel and derives every variable
+`build_indicator_panel()` cleans the panel and derives every variable
 the tables use: growth rates, the scaler flags, size, age and sector
 classes, productivity and financial ratios. Its result, here called
 `indicators`, is again a panel with one row per firm and year.
 
 ```{r}
-indicators <- build_accounts_indicators(cfg, ex$base_financials, ex$plants_raw)
+indicators <- build_indicator_panel(cfg, ex$base_financials, ex$plants)
 dim(indicators)  # firm-years (rows) and variables (columns)
 range(indicators$year)
 ```
@@ -614,7 +614,7 @@ The ownership breakdowns follow the note of step 3.
 
 ### 9. Scalers to mid-caps
 
-`compute_midcap_transitions()` follows firms until they grow out of the
+`compute_midcap_crossings()` follows firms until they grow out of the
 SME category. Three definitions of the step out are reported side by side:
 
 | Definition | Mid-cap | Large |
@@ -670,7 +670,7 @@ The five tables:
   firm a scaler.
 
 ```{r}
-midcaps <- compute_midcap_transitions(cfg, indicators)
+midcaps <- compute_midcap_crossings(cfg, indicators)
 names(midcaps)
 ```
 
@@ -728,7 +728,7 @@ statistics:
   disclosure control: a cell is sensitive when its n largest firms hold
   more than k % of its total, since the total then reveals roughly what
   those firms report. `dom_employment` is the share of the cell's
-  employment held by its `dom_num` largest firms (n = 2 by default). It
+  employment held by its `dominance_n` largest firms (n = 2 by default). It
   has nothing to do with market dominance.
 
 `dominance_share()` computes the statistic for one cell, here the
@@ -749,7 +749,7 @@ package reports the statistics needed for it.
 
 In production, a country runs everything from its files. The input files
 are in `input_dir`, named as in [Input data](input-data.html):
-`base_financials_<CT>` and `plants_RAW_<CT>`, where `<CT>` is the country
+`base_financials_<CT>` and `plants_<CT>`, where `<CT>` is the country
 code. Each can be a `.dta` file or a CSV file. A CSV file comes with
 a schema file, `<file>_schema.csv`, that gives the type of each column, so
 that codes stay text and numbers stay numbers; `write_input_schema(cfg)`
@@ -762,14 +762,14 @@ With the example data, as CSV files:
 dir <- "path/to/input"
 write.csv(ex$base_financials, file.path(dir, "base_financials_FR.csv"),
           row.names = FALSE)
-write.csv(ex$plants_raw, file.path(dir, "plants_RAW_FR.csv"), row.names = FALSE)
+write.csv(ex$plants, file.path(dir, "plants_FR.csv"), row.names = FALSE)
 
 cfg <- config_scaleup(country = "FR", input_dir = dir,
                       output_dir = "path/to/output", nace_revision = "2")
-write_input_schema(cfg, c("base_financials", "plants_RAW"))  # the two schemas
+write_input_schema(cfg, c("base_financials", "plants"))  # the two schemas
 check_inputs(cfg)          # step 2: read the report before going on
-run_scaleup_pipeline(cfg)  # steps 3 to 7
-run_scaler_analysis(cfg)   # steps 8 and 9
+run_baseline(cfg)  # steps 3 to 7
+run_high_growth_scalers(cfg)   # steps 8 and 9
 ```
 
 Check the drafted schema files before running: they give each column the
@@ -780,15 +780,15 @@ What each function reads and writes:
 
 * `check_inputs()` reads the input files and writes nothing: its report
   appears on screen.
-* `run_scaleup_pipeline()` reads `base_financials_<CT>` and
-  `plants_RAW_<CT>`. It writes the indicator panel
-  `accounts_indicators_<CT>` to `input_dir`, in the format of the inputs,
+* `run_baseline()` reads `base_financials_<CT>` and
+  `plants_<CT>`. It writes the indicator panel
+  `indicator_panel_<CT>` to `input_dir`, in the format of the inputs,
   and the baseline tables to `output_dir`: `n13_characteristics_<CT>.csv`,
   `n13_transitions_<CT>.csv`, `n13_evolutions_p1_<CT>.csv`,
   `n13_evolutions_p2_<CT>.csv`, `n13_contribution_p1_<CT>.csv`,
   `n13_contribution_p2_<CT>.csv`, `n13_desc_predictors_<CT>.csv` and
   `n13_regs_predictors_<CT>.csv`.
-* `run_scaler_analysis()` reads the indicator panel (or the trade panel,
+* `run_high_growth_scalers()` reads the indicator panel (or the trade panel,
   if it exists) and writes `sa_top_scalers_<CT>.csv`,
   `sa_midcap_incidence_<CT>.csv`, `sa_midcap_entry_<CT>.csv`,
   `sa_midcap_by_year_<CT>.csv`, `sa_midcap_coverage_<CT>.csv` and
@@ -802,7 +802,7 @@ Every column of these tables is described in
 ### Trade (optional) {.unnumbered}
 
 The trade extension adds firm-level trade in goods. Its input is the
-transaction-level file `trade_RAW_<CT>` (see
+transaction-level file `trade_transactions_<CT>` (see
 [Input data for trade](input-trade-data.html)): one row per firm, year,
 flow (export or import), partner country and product. The package sums it
 per firm and year and merges it onto the panel, giving the exporter and
@@ -810,8 +810,8 @@ importer status, export values, the number of exported products and of
 destination countries.
 
 ```{r}
-trade_indicators <- build_trade_accounts_indicators(
-  cfg, ex$base_financials, ex$trade_raw, ex$plants_raw
+trade_indicators <- build_trade_indicator_panel(
+  cfg, ex$base_financials, ex$trade_transactions, ex$plants
 )
 exporters <- with(trade_indicators, tapply(exporter, year, mean, na.rm = TRUE))
 round(100 * exporters, 1)  # share of exporters by year, in %
@@ -834,11 +834,11 @@ subset(trade_characteristics$p2, year == 2019 & category == "ALL",
 
 `median_exp_value` is the approximate median of exports (EUR thousand) and
 `share_HGX` the share of heavy exporters. From files,
-`run_trade_pipeline(cfg)` does the same with `trade_RAW_<CT>` in
-`input_dir`, and writes the trade panel `trade_accounts_indicators_<CT>`
+`run_trade(cfg)` does the same with `trade_transactions_<CT>` in
+`input_dir`, and writes the trade panel `trade_indicator_panel_<CT>`
 and `n16_trade_characteristics_p1_<CT>.csv` and
 `n16_trade_characteristics_p2_<CT>.csv`. When the trade panel exists,
-`run_scaler_analysis()` uses it and adds the exporter breakdown to the top
+`run_high_growth_scalers()` uses it and adds the exporter breakdown to the top
 scalers and the mid-caps. The ownership breakdowns follow the note of
 step 3.
 

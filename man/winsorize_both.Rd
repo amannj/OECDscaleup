@@ -18,6 +18,6 @@ A numeric vector the same length as \code{x}.
 }
 \description{
 \code{x} is set to \code{NA} wherever it falls below its own 1st percentile or above
-its own 99th percentile (see \code{\link[=percentile_stata]{percentile_stata()}}).
+its own 99th percentile (see \code{\link[=percentile_type2]{percentile_type2()}}).
 }
 \keyword{internal}

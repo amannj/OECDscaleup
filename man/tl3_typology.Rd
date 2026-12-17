@@ -40,7 +40,7 @@ tl3_typology
 }
 \description{
 The OECD territorial classification of small (TL3) regions, with their
-typologies. \code{\link[=build_accounts_indicators]{build_accounts_indicators()}} joins it to \code{region_3d} to give
+typologies. \code{\link[=build_indicator_panel]{build_indicator_panel()}} joins it to \code{region_3d} to give
 the urban/rural breakdown \code{typology_UR} (from the access-to-cities
 typology), for the classification declared in
 \code{config_scaleup(tl_classification = )}: \code{"TL2024"} (the default; NUTS 2024
@@ -64,7 +64,7 @@ Türkiye). \code{check_inputs()} reports how many region codes of the data match
 each classification.
 
 A \code{tl3_typology.dta} in the input folder replaces this table in
-\code{\link[=run_scaleup_pipeline]{run_scaleup_pipeline()}} and \code{\link[=run_trade_pipeline]{run_trade_pipeline()}}; a table without a
+\code{\link[=run_baseline]{run_baseline()}} and \code{\link[=run_trade]{run_trade()}}; a table without a
 \code{classification} column is used as it is.
 }
 \keyword{datasets}

@@ -8,7 +8,7 @@
 #' productivity (Solow residual), and the acquisition indicator.
 #'
 #' This is a pure function: it takes already-loaded data frames and returns
-#' the built panel ([run_scaleup_pipeline()] reads and writes the files).
+#' the built panel ([run_baseline()] reads and writes the files).
 #' Lags and leads are taken by `(idf, year)`, not by row position, so a gap
 #' in a firm's years gives a missing value.
 #'
@@ -18,11 +18,11 @@
 #'   contain `idf, year, sector_1d, sector_2d, sector_3d, employment,
 #'   turnover, region_2d`; every other column is optional and used only if
 #'   present.
-#' @param plants_raw Optional data frame of establishment-level data
-#'   (`plants_RAW` in [variable_dictionary]), with columns `idf, idp, year`.
+#' @param plants Optional data frame of establishment-level data
+#'   (`plants` in [variable_dictionary]), with columns `idf, idp, year`.
 #'   If `NULL` (the default), no `multiplant` indicator is produced.
 #' @param exchange_rates Optional data frame with columns `year, country,
-#'   rate`, used for the non-euro countries in `country_patches$non_euro`.
+#'   rate`, used for the non-euro countries in `country_settings$non_euro`.
 #'   `NULL` (the default) uses the package's [exchange_rates].
 #' @param tl3_typology Optional data frame with columns `region_3d,
 #'   typology_access_cities` (and `classification`, to select
@@ -32,7 +32,7 @@
 #' @param storage_types Optional named character vector giving the
 #'   storage type (`"byte"`, `"int"`, `"long"`, `"float"`, `"double"`) of the
 #'   columns of `base_financials`, as stored in its `.dta` file.
-#'   [run_scaleup_pipeline()] reads it from the file header. A `float` (or
+#'   [run_baseline()] reads it from the file header. A `float` (or
 #'   `byte`/`int`) variable rescaled to EUR thousand is rounded to single
 #'   precision, as the file stores it. `NULL` (the
 #'   default) treats every column as `double`.
@@ -41,19 +41,19 @@
 #'   [compute_characteristics()], [compute_persistence()],
 #'   [compute_contribution()], and [compute_predictors()].
 #' @export
-build_accounts_indicators <- function(config,
+build_indicator_panel <- function(config,
                                        base_financials,
-                                       plants_raw = NULL,
+                                       plants = NULL,
                                        exchange_rates = NULL,
                                        tl3_typology = NULL,
                                        storage_types = NULL) {
   build_accounts_core(config, base_financials,
-    plants_raw = plants_raw, exchange_rates = exchange_rates,
+    plants = plants, exchange_rates = exchange_rates,
     tl3_typology = tl3_typology, storage_types = storage_types
   )
 }
 
-# Money variables of base_financials: divided by 1000 when config$financials_unit is "EUR" (step 6).
+# Money variables of base_financials: divided by 1000 when config$monetary_unit is "EUR" (step 6).
 # Kept in sync with the `money` column of `variable_dictionary` (tested).
 base_money_vars <- c(
   "turnover", "added_value", "labour_costs", "operating_costs",
@@ -80,12 +80,12 @@ base_required_vars <- c(
 #'
 #' The trade build is the baseline build with a trade block added and a few
 #' steps changed. With `trade_panel = NULL` this builds the baseline panel;
-#' with the firm-year trade panel from [build_trade_panel()] it builds the
+#' with the firm-year trade panel from [aggregate_trade_flows()] it builds the
 #' trade panel. The differences are marked `trade:` below.
 #' @noRd
 build_accounts_core <- function(config,
                                 base_financials,
-                                plants_raw = NULL,
+                                plants = NULL,
                                 exchange_rates = NULL,
                                 tl3_typology = NULL,
                                 storage_types = NULL,
@@ -94,8 +94,8 @@ build_accounts_core <- function(config,
   data <- base_financials
 
   # --- Step 2: optional plant-count / multiplant flag ------------------------
-  if (!is.null(plants_raw)) {
-    plant_counts <- plants_raw %>%
+  if (!is.null(plants)) {
+    plant_counts <- plants %>%
       dplyr::distinct(.data$idf, .data$idp, .data$year) %>%
       dplyr::count(.data$idf, .data$year, name = "number_plants") %>%
       dplyr::mutate(multiplant = dplyr::if_else(.data$number_plants > 1, 1, 0))
@@ -169,7 +169,7 @@ build_accounts_core <- function(config,
   # "." and "" become missing. The code table of sector_1d (its codes in the
   # stored panel) is fixed here, before the year trimming below drops rows.
   data$sector_1d[data$sector_1d %in% c(".", "")] <- NA_character_
-  encode_levels <- list(sector_1d = stata_encode_levels(data$sector_1d))
+  encode_levels <- list(sector_1d = code_table(data$sector_1d))
 
   # --- Step 5: clean implausible negative financial values --------------------
   negative_clean_vars <- base_negatives_missing
@@ -183,18 +183,18 @@ build_accounts_core <- function(config,
   # --- Step 6: money variables in EUR thousand -------------------------------
   # Every money variable (base_money_vars, including cash_flow and gross_profit,
   # so that ratios such as findep_rat4 do not mix units) is divided by 1000 when
-  # config$financials_unit is "EUR". The trade build uses the same list.
-  if (identical(config$financials_unit, "EUR")) {
+  # config$monetary_unit is "EUR". The trade build uses the same list.
+  if (identical(config$monetary_unit, "EUR")) {
     rescale_vars <- base_money_vars
     # a float (or byte/int) variable is stored as float after the division, so
     # the stored result is the single-precision rounding of the quotient
     for (v in intersect(rescale_vars, names(data))) {
       orig_type <- if (v %in% names(storage_types)) storage_types[[v]] else NA_character_
-      to_float <- stata_replace_type(orig_type) == "float"
-      data[[v]] <- if (to_float) stata_float(data[[v]] / 1000) else data[[v]] / 1000
+      to_float <- type_after_rescale(orig_type) == "float"
+      data[[v]] <- if (to_float) as_float32(data[[v]] / 1000) else data[[v]] / 1000
     }
   }
-  check_financials_unit(data, config)
+  check_monetary_unit(data, config)
 
   # --- Step 7: trim implausible years -----------------------------------------
   year_bounds <- stats::quantile(data$year, probs = c(0.01, 0.99), na.rm = TRUE, type = 2)
@@ -207,13 +207,13 @@ build_accounts_core <- function(config,
   ymax <- max(data$year)
 
   # --- Step 8: national-currency turnover for non-Euro countries --------------
-  if (config$country %in% country_patches$non_euro) {
+  if (config$country %in% country_settings$non_euro) {
     rates <- rates_or_default(exchange_rates) %>%
       dplyr::filter(.data$country == config$country) %>%
       dplyr::select("year", "rate")
     data <- dplyr::left_join(data, rates, by = "year")
-    data$turnover_nat <- stata_float(data$turnover * data$rate)
-    if (trade) data$exports_nat <- stata_float(data$exp_value * data$rate)
+    data$turnover_nat <- as_float32(data$turnover * data$rate)
+    if (trade) data$exports_nat <- as_float32(data$exp_value * data$rate)
     data$rate <- NULL
   }
 
@@ -230,9 +230,9 @@ build_accounts_core <- function(config,
   # both above 150% (mid-point growth rate) with opposite signs, for firms
   # averaging 20+ employees over the year before, the spike and the year after.
   # The value of the spike year itself is set to missing.
-  turnover_type <- if (config$country %in% country_patches$non_euro) "turnover_nat" else "turnover"
+  turnover_type <- if (config$country %in% country_settings$non_euro) "turnover_nat" else "turnover"
   for (v in c("employment", turnover_type)) {
-    gr <- stata_float(panel_diff1(data[[v]], data$idf, data$year) /
+    gr <- as_float32(panel_diff1(data[[v]], data$idf, data$year) /
       (0.5 * (data[[v]] + panel_lag(data[[v]], 1, data$idf, data$year))))
     f1_gr <- panel_lead(gr, 1, data$idf, data$year)
     avg3 <- (panel_lag(data$employment, 1, data$idf, data$year) + data$employment +
@@ -255,8 +255,8 @@ build_accounts_core <- function(config,
   birth_year_supplied <- has_column(data, "birth_year") && any(!is.na(data$birth_year))
   if (age_cat_supplied && !birth_year_supplied) {
     # Branch A: age_cat supplied directly in the raw data.
-    # stata_num(): a missing age_cat compares FALSE to 0, it does not give NA (see stata_num()).
-    data$entry <- as.integer(data$year == data$.min_y & data$year > ymin & stata_num(data$age_cat) == 0)
+    # na_as_largest(): a missing age_cat compares FALSE to 0, it does not give NA (see na_as_largest()).
+    data$entry <- as.integer(data$year == data$.min_y & data$year > ymin & na_as_largest(data$age_cat) == 0)
     birth_year_at_entry <- dplyr::if_else(data$entry == 1, data$year, NA_real_)
     data$birth_year <- group_fill(birth_year_at_entry, data$idf, "mean")
     data$birth_year[is.nan(data$birth_year)] <- NA_real_
@@ -278,8 +278,8 @@ build_accounts_core <- function(config,
     data$L3age <- panel_lag(data$age, 3, data$idf, data$year)
 
     data$entry <- as.integer(
-      stata_num(data$year) == stata_num(data$birth_year) |
-        (stata_num(data$age) < 2 & data$year == data$.min_y & data$year > ymin)
+      na_as_largest(data$year) == na_as_largest(data$birth_year) |
+        (na_as_largest(data$age) < 2 & data$year == data$.min_y & data$year > ymin)
     )
     # rows sorted by idf, then year; only a firm's first entry counts, and the
     # years before it are dropped
@@ -316,13 +316,13 @@ build_accounts_core <- function(config,
     # 3-year lags, stored as float
     for (v in intersect(c("exporter", "importer", "exp_value", "exp_products", "exp_all_partners",
                           "exp_eu_partners", "exp_core_prod"), names(data))) {
-      data[[paste0("L3", v)]] <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
+      data[[paste0("L3", v)]] <- as_float32(panel_lag(data[[v]], 3, data$idf, data$year))
     }
     # first year a firm is seen exporting; y4 = within t-3..t
     data$f_exporter <- first_occurrence_flag(data$idf, data$year, data$exporter)
     f <- data$f_exporter
     y4 <- f == 1
-    for (k in 1:3) y4 <- y4 | stata_num(panel_lag(f, k, data$idf, data$year)) == 1
+    for (k in 1:3) y4 <- y4 | na_as_largest(panel_lag(f, k, data$idf, data$year)) == 1
     y4 <- as.integer(y4)
     never_known <- group_fill(as.integer(!is.na(data$exporter)), data$idf, "max") == 0
     y4[never_known] <- NA
@@ -332,8 +332,8 @@ build_accounts_core <- function(config,
     # year).
     first_year <- group_fill(data$year, data$idf, "min")
     at_first <- data$year == first_year
-    exports_at_first <- group_fill(as.integer(at_first & stata_num(data$exporter) == 1 &
-                                                stata_num(data$entry) != 1), data$idf, "max") == 1
+    exports_at_first <- group_fill(as.integer(at_first & na_as_largest(data$exporter) == 1 &
+                                                na_as_largest(data$entry) != 1), data$idf, "max") == 1
     y4[exports_at_first & first_year >= data$year - 3] <- NA
     data$y4_exporter <- y4
   }
@@ -351,19 +351,19 @@ build_accounts_core <- function(config,
     l3emp <- panel_lag(data$employment, 3, data$idf, data$year)
 
     # stored as float, then values above the p99 of the stored values set to missing
-    growth3y <- winsorize_upper(stata_float(data[[v]] / l3v - 1))
-    growth1y <- winsorize_upper(stata_float(data[[v]] / l1v - 1))
-    futgrowth <- winsorize_upper(stata_float(f1v / data[[v]] - 1))
+    growth3y <- winsorize_upper(as_float32(data[[v]] / l3v - 1))
+    growth1y <- winsorize_upper(as_float32(data[[v]] / l1v - 1))
+    futgrowth <- winsorize_upper(as_float32(f1v / data[[v]] - 1))
     data[[paste0(lab, "_growth3y")]] <- growth3y
     data[[paste0(lab, "_growth1y")]] <- growth1y
     data[[paste0(lab, "_futgrowth")]] <- futgrowth
 
     # in-expression ratio (double); x/0 is missing, so l3.var == 0 never qualifies
-    ratio3y <- stata_double(data[[v]] / l3v)
+    ratio3y <- finite_or_na(data[[v]] / l3v)
     eligible <- !is.na(ratio3y) & !is.na(l3emp) & l3emp >= 10
     # micro = employers with fewer than 10 employees at t-3 (0 < l3emp < 10)
     eligible_micro <- !is.na(ratio3y) & !is.na(l3emp) & l3emp > 0 & l3emp < 10
-    cagr <- stata_pow(ratio3y, 1 / 3) - 1 # see stata_pow()
+    cagr <- pow_exp_log(ratio3y, 1 / 3) - 1 # see pow_exp_log()
     hg20 <- as.integer(eligible & cagr > 0.2)
     hg10 <- as.integer(eligible & cagr > 0.1)
     mhg20 <- as.integer(eligible_micro & cagr > 0.2)
@@ -392,10 +392,10 @@ build_accounts_core <- function(config,
     b[is.na(e) | is.na(t)] <- NA
     data[[paste0("HGB", i)]] <- b
   }
-  # stata_num(): HGE/HGT can be missing; `== 1` on a missing flag is FALSE, not NA (see stata_num()).
-  data$HGET20 <- as.integer(stata_num(data$HGE20) == 1 | stata_num(data$HGT20) == 1)
-  data$HGET10 <- as.integer(stata_num(data$HGE10) == 1 | stata_num(data$HGT10) == 1)
-  data$HGET_pool <- as.integer(stata_num(data$HGE_pool) == 1 | stata_num(data$HGT_pool) == 1)
+  # na_as_largest(): HGE/HGT can be missing; `== 1` on a missing flag is FALSE, not NA (see na_as_largest()).
+  data$HGET20 <- as.integer(na_as_largest(data$HGE20) == 1 | na_as_largest(data$HGT20) == 1)
+  data$HGET10 <- as.integer(na_as_largest(data$HGE10) == 1 | na_as_largest(data$HGT10) == 1)
+  data$HGET_pool <- as.integer(na_as_largest(data$HGE_pool) == 1 | na_as_largest(data$HGT_pool) == 1)
   emp_missing <- is.na(data$employment) | is.na(panel_lag(data$employment, 3, data$idf, data$year))
   data$HGET10[emp_missing] <- NA
   data$HGET20[emp_missing] <- NA
@@ -403,17 +403,17 @@ build_accounts_core <- function(config,
   # --- trade: heavy (HGX) and light (HGNX) exporting turnover scalers -------------
   # Export growth over t-3..t of at least half the turnover growth needed to be HGT
   # (0.331 = 1.1^3 - 1, 0.728 = 1.2^3 - 1). A missing value compares as larger
-  # than any number (stata_num()).
+  # than any number (na_as_largest()).
   if (trade) {
-    exports_type <- if (config$country %in% country_patches$non_euro) "exports_nat" else "exp_value"
+    exports_type <- if (config$country %in% country_settings$non_euro) "exports_nat" else "exp_value"
     ex <- data[[exports_type]]
     l3ex <- panel_lag(ex, 3, data$idf, data$year)
     l3turn <- panel_lag(data[[turnover_type]], 3, data$idf, data$year)
     for (spec in list(list(rate = "10", min_gr = 0.331), list(rate = "20", min_gr = 0.728))) {
       hgt <- data[[paste0("HGT", spec$rate)]]
-      d <- stata_num(ex - l3ex)
-      rhs <- stata_num((spec$min_gr / 2) * l3turn)
-      known <- !is.na(ex) & !is.na(l3ex) & stata_num(hgt) == 1
+      d <- na_as_largest(ex - l3ex)
+      rhs <- na_as_largest((spec$min_gr / 2) * l3turn)
+      known <- !is.na(ex) & !is.na(l3ex) & na_as_largest(hgt) == 1
       hgx <- as.integer(d >= rhs & known)
       hgnx <- as.integer(d < rhs & known)
       hgnx[!is.na(ex) & !is.na(l3ex) & ex == 0 & l3ex == 0] <- 0L
@@ -429,9 +429,9 @@ build_accounts_core <- function(config,
 
   # --- Step 14: age and size categories ---------------------------------------
   if (!has_column(data, "age_cat")) {
-    data$age_cat <- cut_stata(data$age, at = c(0, 6, 11, 9999))
+    data$age_cat <- cut_lower(data$age, at = c(0, 6, 11, 9999))
   }
-  data$size_cat <- cut_stata(data$employment, at = c(0, 10, 20, 50, 100, 250, 999999))
+  data$size_cat <- cut_lower(data$employment, at = c(0, 10, 20, 50, 100, 250, 999999))
   data$size_age <- dplyr::case_when(
     data$size_cat %in% c(10, 20) & data$age_cat %in% c(0, 6) ~ "small_young",
     data$size_cat %in% c(10, 20) & data$age_cat == 11 ~ "small_old",
@@ -439,28 +439,28 @@ build_accounts_core <- function(config,
   )
 
   # --- Step 15: technology/sector grouping (tech_grad) ------------------------
-  # stata_replace(): sequential overwrite rules, in this exact order (a later
+  # replace_where(): sequential overwrite rules, in this exact order (a later
   # rule wins on overlap) - a bare if_else here would wrongly null out an
   # earlier rule's assignment whenever a later rule's condition involves a
-  # missing sector_2d/sector_3d (see stata_replace()'s docs).
+  # missing sector_2d/sector_3d (see replace_where()'s docs).
   data$tech_grad <- NA_real_
   s2 <- data$sector_2d
   s3 <- data$sector_3d
-  data$tech_grad <- stata_replace(data$tech_grad, s2 %in% c(20, 21) | (s2 > 25 & s2 < 31), 1)
-  data$tech_grad <- stata_replace(
+  data$tech_grad <- replace_where(data$tech_grad, s2 %in% c(20, 21) | (s2 > 25 & s2 < 31), 1)
+  data$tech_grad <- replace_where(
     data$tech_grad,
     (s2 > 4 & s2 < 10) | (s2 > 9 & s2 < 20) | (s2 > 21 & s2 < 26) | (s2 > 30 & s2 < 34), 2
   )
   # 58-63 are Advanced services, 77 Other services tradable, 90-94 and 96 Other
   # services non-tradable. 01-03, 64-66 and 84 have no group.
-  data$tech_grad <- stata_replace(data$tech_grad, s3 == 582 | (s2 >= 58 & s2 <= 63) | (s2 >= 69 & s2 <= 74), 3)
-  data$tech_grad <- stata_replace(
+  data$tech_grad <- replace_where(data$tech_grad, s3 == 582 | (s2 >= 58 & s2 <= 63) | (s2 >= 69 & s2 <= 74), 3)
+  data$tech_grad <- replace_where(
     data$tech_grad,
     (s2 >= 49 & s2 < 54) | (s2 > 54 & s2 < 57) | s2 == 75 | s2 == 77 | (s2 >= 78 & s2 <= 82), 4
   )
-  data$tech_grad <- stata_replace(data$tech_grad, s2 >= 85 & s2 <= 88, 5)
-  data$tech_grad <- stata_replace(data$tech_grad, s2 >= 41 & s2 <= 43, 6)
-  data$tech_grad <- stata_replace(
+  data$tech_grad <- replace_where(data$tech_grad, s2 >= 85 & s2 <= 88, 5)
+  data$tech_grad <- replace_where(data$tech_grad, s2 >= 41 & s2 <= 43, 6)
+  data$tech_grad <- replace_where(
     data$tech_grad,
     (s2 > 44 & s2 < 48) | s2 == 68 | s2 == 95 | (s2 >= 35 & s2 <= 39) | (s2 >= 90 & s2 <= 94) | s2 == 96, 7
   )
@@ -469,10 +469,10 @@ build_accounts_core <- function(config,
   if (trade) {
     tg <- data$tech_grad
     se <- rep(NA_character_, nrow(data))
-    se <- stata_replace(se, tg %in% 1:2 & stata_num(data$exporter) == 1, "manufact_export")
-    se <- stata_replace(se, tg %in% 1:2 & stata_num(data$exporter) == 0, "manufact_not_export")
-    se <- stata_replace(se, tg %in% 3:4 & stata_num(data$exporter) == 1, "tradable_serv_export")
-    se <- stata_replace(se, tg %in% 3:4 & stata_num(data$exporter) == 0, "tradable_serv_not_export")
+    se <- replace_where(se, tg %in% 1:2 & na_as_largest(data$exporter) == 1, "manufact_export")
+    se <- replace_where(se, tg %in% 1:2 & na_as_largest(data$exporter) == 0, "manufact_not_export")
+    se <- replace_where(se, tg %in% 3:4 & na_as_largest(data$exporter) == 1, "tradable_serv_export")
+    se <- replace_where(se, tg %in% 3:4 & na_as_largest(data$exporter) == 0, "tradable_serv_not_export")
     data$sector_exporter <- se
   }
 
@@ -491,11 +491,11 @@ build_accounts_core <- function(config,
   for (code in stan_a38_codes) {
     if (nchar(code) == 3) {
       digits <- substr(code, 2, 3)
-      data$ind_a38 <- stata_replace(data$ind_a38, !is.na(s2) & sprintf("%02d", s2) == digits, code)
+      data$ind_a38 <- replace_where(data$ind_a38, !is.na(s2) & sprintf("%02d", s2) == digits, code)
     } else {
       start <- as.numeric(substr(code, 2, 3))
       end <- as.numeric(substr(code, 5, 6))
-      data$ind_a38 <- stata_replace(data$ind_a38, !is.na(s2) & s2 >= start & s2 <= end, code)
+      data$ind_a38 <- replace_where(data$ind_a38, !is.na(s2) & s2 >= start & s2 <= end, code)
     }
   }
 
@@ -513,7 +513,7 @@ build_accounts_core <- function(config,
   # --- Step 17: region aggregation for small TL2 regions, then region x tech --
   # trade: neither the aggregation nor reg_techgrad
   if (!trade) {
-    if (config$country %in% country_patches$aggregate_small_regions) {
+    if (config$country %in% country_settings$aggregate_small_regions) {
       data <- dplyr::left_join(data, small_region_map(data), by = "region_2d")
     } else {
       data$region_adj <- data$region_2d
@@ -563,34 +563,34 @@ build_accounts_core <- function(config,
 
   # --- Step 20: labour productivity ---------------------------------------------
   for (v in intersect(c("added_value", "turnover"), names(data))) {
-    log_var <- stata_float(log(data[[v]] / data$employment)) # ln(0) and x/0 are missing
+    log_var <- as_float32(log(data[[v]] / data$employment)) # ln(0) and x/0 are missing
     bounds <- stats::quantile(log_var, probs = c(0.01, 0.99), na.rm = TRUE, type = 2)
     log_var <- dplyr::if_else(!is.na(log_var) & (log_var < bounds[[1]] | log_var > bounds[[2]]),
       NA_real_, log_var
     )
     data[[paste0("log_", v, "_emp")]] <- log_var
     data[[paste0("L3log_", v, "_emp")]] <- panel_lag(log_var, 3, data$idf, data$year)
-    data[[paste0("S3log_", v, "_emp")]] <- stata_float(panel_sdiff(log_var, 3, data$idf, data$year))
+    data[[paste0("S3log_", v, "_emp")]] <- as_float32(panel_sdiff(log_var, 3, data$idf, data$year))
   }
   # log_added_value_emp (and its L3) is renamed labour_prod; S3log_added_value_emp keeps its name
   names(data)[names(data) == "log_added_value_emp"] <- "labour_prod"
   names(data)[names(data) == "L3log_added_value_emp"] <- "L3labour_prod"
   for (v in c("employment", "turnover")) {
-    data[[paste0("L3", v)]] <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
-    data[[paste0("S3", v)]] <- stata_float(panel_sdiff(data[[v]], 3, data$idf, data$year))
+    data[[paste0("L3", v)]] <- as_float32(panel_lag(data[[v]], 3, data$idf, data$year))
+    data[[paste0("S3", v)]] <- as_float32(panel_sdiff(data[[v]], 3, data$idf, data$year))
   }
 
   # --- Step 21: labour share, average wage, capital intensity --------------------
   # Labour share is labour costs over turnover, not value added, by design; it
   # is also used for the MFP weights below.
   if (has_column(data, "labour_costs")) {
-    data$labour_share <- stata_float(data$labour_costs / data$turnover)
-    data$avg_wage <- stata_float(data$labour_costs / data$employment)
+    data$labour_share <- as_float32(data$labour_costs / data$turnover)
+    data$avg_wage <- as_float32(data$labour_costs / data$employment)
     data$L3labour_share <- panel_lag(data$labour_share, 3, data$idf, data$year)
     data$L3avg_wage <- panel_lag(data$avg_wage, 3, data$idf, data$year)
   }
   if (has_column(data, "tangible_fixed_assets")) {
-    data$phys_assets <- stata_float(data$tangible_fixed_assets / data$turnover)
+    data$phys_assets <- as_float32(data$tangible_fixed_assets / data$turnover)
     data$L3phys_assets <- panel_lag(data$phys_assets, 3, data$idf, data$year)
   }
 
@@ -598,22 +598,22 @@ build_accounts_core <- function(config,
   # Each intermediate is stored as float and stays in the panel.
   if (has_column(data, "added_value") && has_column(data, "tangible_fixed_assets") &&
     has_column(data, "labour_share")) {
-    data$va <- stata_float(log(data$added_value))
-    data$sl <- stata_float(1 - data$labour_share)
-    data$k <- stata_float(log(data$tangible_fixed_assets))
-    data$slk <- stata_float(data$sl * data$k)
-    data$l <- stata_float(log(data$employment))
-    data$sll <- stata_float(data$labour_share * data$l)
-    data$MFP <- stata_float(exp(data$va - data$slk - data$sll))
+    data$va <- as_float32(log(data$added_value))
+    data$sl <- as_float32(1 - data$labour_share)
+    data$k <- as_float32(log(data$tangible_fixed_assets))
+    data$slk <- as_float32(data$sl * data$k)
+    data$l <- as_float32(log(data$employment))
+    data$sll <- as_float32(data$labour_share * data$l)
+    data$MFP <- as_float32(exp(data$va - data$slk - data$sll))
     data$L3MFP <- panel_lag(data$MFP, 3, data$idf, data$year)
-    data$MFP_gr <- stata_float((data$MFP - data$L3MFP) / data$L3MFP)
+    data$MFP_gr <- as_float32((data$MFP - data$L3MFP) / data$L3MFP)
   }
 
   # --- Step 23: acquisition indicator -----------------------------------------------
-  d1emp <- stata_float(panel_diff1(data$employment, data$idf, data$year))
-  sharegr1 <- stata_float(d1emp / data$S3employment)
-  sharegr2 <- stata_float(panel_lag(d1emp, 1, data$idf, data$year) / data$S3employment)
-  sharegr3 <- stata_float(panel_lag(d1emp, 2, data$idf, data$year) / data$S3employment)
+  d1emp <- as_float32(panel_diff1(data$employment, data$idf, data$year))
+  sharegr1 <- as_float32(d1emp / data$S3employment)
+  sharegr2 <- as_float32(panel_lag(d1emp, 1, data$idf, data$year) / data$S3employment)
+  sharegr3 <- as_float32(panel_lag(d1emp, 2, data$idf, data$year) / data$S3employment)
   acquisition <- as.integer(
     (!is.na(sharegr1) & sharegr1 > 0.8) | (!is.na(sharegr2) & sharegr2 > 0.8) |
       (!is.na(sharegr3) & sharegr3 > 0.8)
@@ -647,16 +647,16 @@ build_accounts_core <- function(config,
   # categories as labelled codes in the .dta panel and for the regression term
   # names.
   for (v in c("size_age", "ind_a38", "reg_techgrad", "region_2d", "sector_exporter")) {
-    if (v %in% names(data)) encode_levels[[v]] <- stata_encode_levels(data[[v]])
+    if (v %in% names(data)) encode_levels[[v]] <- code_table(data[[v]])
   }
   if ("typology_UR" %in% names(data)) {
     # a typology file with its own `typology_UR` value label: its codes are kept and extended
     existing <- if (!is.null(tl3_typology)) attr(tl3_typology[["typology_UR"]], "labels") else NULL
     if (!is.null(existing)) existing <- stats::setNames(as.double(existing), names(existing))
-    encode_levels$typology_UR <- stata_encode_levels(data$typology_UR, existing)
+    encode_levels$typology_UR <- code_table(data$typology_UR, existing)
   }
   out <- dplyr::as_tibble(data)
-  attr(out, "stata_encode_levels") <- encode_levels
+  attr(out, "code_table") <- encode_levels
   # A user-supplied age_cat keeps the value label it arrived with (none if it
   # had none); the package's age labels apply only to an age_cat it builds itself.
   if (age_cat_supplied) attr(out, "age_cat_labels") <- list(attr(base_financials$age_cat, "labels"))
@@ -701,22 +701,22 @@ small_region_map <- function(data) {
     dplyr::select("region_2d", "region_adj")
 }
 
-#' Convert accounts_indicators to its .dta storage (labelled numeric categories)
+#' Convert indicator_panel to its .dta storage (labelled numeric categories)
 #'
 #' String categories become numeric codes in byte sort order; categories with
 #' a value label (`value_labels`) keep their codes and gain the labels; the
 #' `L3` copies share their base variable's codes and labels.
 #'
-#' @param data Output of [build_accounts_indicators()].
+#' @param data Output of [build_indicator_panel()].
 #' @return `data` with category columns as `haven_labelled` doubles.
 #' @noRd
-as_stata_accounts <- function(data) {
-  levels <- attr(data, "stata_encode_levels")
+to_dta_panel <- function(data) {
+  levels <- attr(data, "code_table")
   for (v in c("sector_1d", "size_age", "ind_a38", "reg_techgrad", "region_2d", "typology_UR", "sector_exporter")) {
     if (!v %in% names(data)) next
     lv <- levels[[v]]
-    if (is.null(lv)) lv <- stata_encode_levels(data[[v]])
-    for (col in intersect(c(v, paste0("L3", v)), names(data))) data[[col]] <- stata_encode(data[[col]], lv)
+    if (is.null(lv)) lv <- code_table(data[[v]])
+    for (col in intersect(c(v, paste0("L3", v)), names(data))) data[[col]] <- encode_codes(data[[col]], lv)
   }
   user_age <- attr(data, "age_cat_labels")
   for (v in c("age_cat", "size_cat", "tech_grad", "multiplant", "independent", "foreign_owned", "digit_sect")) {
@@ -733,8 +733,8 @@ as_stata_accounts <- function(data) {
 
 #' Read back the string categories of a stored indicators panel
 #'
-#' The inverse of the first loop of `as_stata_accounts()`: the categories that
-#' are strings in [build_accounts_indicators()] (sector, size-age, A38
+#' The inverse of the first loop of `to_dta_panel()`: the categories that
+#' are strings in [build_indicator_panel()] (sector, size-age, A38
 #' industry, region, region-sector, urban/rural type, sector-exporter group)
 #' are stored as labelled codes in the .dta panel and become their label text
 #' again, so the tables computed from the file carry the same group labels as
@@ -743,7 +743,7 @@ as_stata_accounts <- function(data) {
 #' @param data A panel read with `haven::read_dta()`.
 #' @return `data` with those columns as character.
 #' @noRd
-from_stata_accounts <- function(data) {
+from_dta_panel <- function(data) {
   for (v in c("sector_1d", "size_age", "ind_a38", "reg_techgrad", "region_2d", "typology_UR", "sector_exporter")) {
     for (col in intersect(c(v, paste0("L3", v)), names(data))) {
       if (inherits(data[[col]], "haven_labelled")) {

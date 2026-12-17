@@ -1,6 +1,6 @@
 #' Check the input data against the variable dictionary
 #'
-#' Run before [run_scaleup_pipeline()] or [run_trade_pipeline()]: checks the
+#' Run before [run_baseline()] or [run_trade()]: checks the
 #' input files of a country against [variable_dictionary] and the rules of
 #' the build, and lists what would stop the build (errors), what looks wrong
 #' or will be lost (warnings) and what the build will do to the data (notes).
@@ -11,13 +11,13 @@
 #'
 #' With `base_financials = NULL` (the default) the files are read from
 #' `config$input_dir`, as the pipelines read them: `base_financials_<CT>`
-#' and, where they exist, `plants_RAW_<CT>`, `trade_RAW_<CT>`,
+#' and, where they exist, `plants_<CT>`, `trade_transactions_<CT>`,
 #' `tl3_typology` and `exchange_rates`, each a `.dta` or a `.csv` file with
 #' its schema (see [write_input_schema()]; only the columns the checks need).
 #' A file in both formats, a CSV file without a schema or with a column not
 #' in it, and values that do not fit their type are errors. Otherwise the
 #' data frames given are checked, as the pure functions
-#' ([build_accounts_indicators()], [build_trade_accounts_indicators()]) take
+#' ([build_indicator_panel()], [build_trade_indicator_panel()]) take
 #' them.
 #'
 #' Checks:
@@ -29,7 +29,7 @@
 #'   groups within their division, section letters against the declared
 #'   `nace_revision`, the sectors the analysis leaves out); `birth_year`
 #'   after `year`; the money unit (turnover per employee, after
-#'   `financials_unit`); the reference data: the region codes against the
+#'   `monetary_unit`); the reference data: the region codes against the
 #'   TL3 typology of the declared `tl_classification` (and how many are found
 #'   under TL2024 and TL2021), the years of a non-euro country against the
 #'   exchange rates, and which tables are used (the package's, unless files
@@ -40,16 +40,16 @@
 #'   that never changes is probably the owner at the date of the data, copied
 #'   to every year (a warning), and changes bunched in one year point to a
 #'   change of coding or source (a warning);
-#' * `plants_RAW` and `trade_RAW`: firms not in `base_financials`; for trade,
+#' * `plants` and `trade_transactions`: firms not in `base_financials`; for trade,
 #'   whether exports fit EUR thousand next to turnover (after
-#'   `trade_value_unit`).
+#'   `trade_monetary_unit`).
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param base_financials,plants_raw,trade_raw Data frames to check; `NULL`
-#'   reads them from `config$input_dir` (`plants_raw` and `trade_raw` only
+#' @param base_financials,plants,trade_transactions Data frames to check; `NULL`
+#'   reads them from `config$input_dir` (`plants` and `trade_transactions` only
 #'   when `base_financials` is `NULL` too).
 #' @param tl3_typology,exchange_rates Reference data replacing the package's
-#'   [tl3_typology] and [exchange_rates], as in [build_accounts_indicators()].
+#'   [tl3_typology] and [exchange_rates], as in [build_indicator_panel()].
 #'   `NULL` (the default) uses the package's, or, when the files are read, a
 #'   `tl3_typology.dta` / `exchange_rates.dta` in `config$input_dir`.
 #' @return Invisibly, a data frame of class `scaleup_input_check` with one
@@ -65,7 +65,7 @@
 #'                  birth_year = 2010)
 #' check_inputs(cfg, bf)
 #' @export
-check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trade_raw = NULL,
+check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_transactions = NULL,
                          tl3_typology = NULL, exchange_rates = NULL) {
   ct <- config$country
   rep <- new_check_rows()
@@ -102,7 +102,7 @@ check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trad
         if (length(extra)) add(dataset, "", "schema", "note", sprintf("schema rows without a column in %s: %s.", basename(p),
                                                                       paste(extra, collapse = ", ")))
       }
-      if (dataset %in% c("base_financials", "plants_RAW", "trade_RAW")) {
+      if (dataset %in% c("base_financials", "plants", "trade_transactions")) {
         add(dataset, "", "file", "ok", sprintf("%s read (%s).", basename(p), input_format(p)))
       }
       ref_files[[dataset]] <<- basename(p)
@@ -111,10 +111,10 @@ check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trad
     base_financials <- get("base_financials", paste0("base_financials_", ct),
                            sprintf("base_financials_%s.dta or .csv not found in input_dir.", ct))
     if (is.null(base_financials)) return(finish_check(rep, ct))
-    plants_raw <- get("plants_RAW", paste0("plants_RAW_", ct),
-                      sprintf("plants_RAW_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
-    trade_raw <- get("trade_RAW", paste0("trade_RAW_", ct),
-                     sprintf("trade_RAW_%s.dta or .csv not found: needed for the trade package only.", ct))
+    plants <- get("plants", paste0("plants_", ct),
+                      sprintf("plants_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
+    trade_transactions <- get("trade_transactions", paste0("trade_transactions_", ct),
+                     sprintf("trade_transactions_%s.dta or .csv not found: needed for the trade package only.", ct))
     tl3_typology <- get("tl3_typology", "tl3_typology", NULL, columns = FALSE)
     exchange_rates <- get("exchange_rates", "exchange_rates", NULL, columns = FALSE)
   }
@@ -129,15 +129,15 @@ check_inputs <- function(config, base_financials = NULL, plants_raw = NULL, trad
   rep <- rbind(rep, check_variables(bf, "base_financials"))
   check_base_panel(bf, config, add, tl3_typology, exchange_rates, ref_name)
   check_ownership(bf, config, add)
-  if (!is.null(plants_raw)) {
-    pl <- plain(plants_raw)
-    rep <- rbind(rep, check_variables(pl, "plants_RAW"))
-    check_linked_firms(pl, bf, "plants_RAW", add, "plant records whose firm is not in base_financials (not used)")
+  if (!is.null(plants)) {
+    pl <- plain(plants)
+    rep <- rbind(rep, check_variables(pl, "plants"))
+    check_linked_firms(pl, bf, "plants", add, "plant records whose firm is not in base_financials (not used)")
   }
-  if (!is.null(trade_raw)) {
-    tr <- plain(trade_raw)
-    rep <- rbind(rep, check_variables(tr, "trade_RAW"))
-    check_linked_firms(tr, bf, "trade_RAW", add, "trade records whose firm-year is not in base_financials (dropped)",
+  if (!is.null(trade_transactions)) {
+    tr <- plain(trade_transactions)
+    rep <- rbind(rep, check_variables(tr, "trade_transactions"))
+    check_linked_firms(tr, bf, "trade_transactions", add, "trade records whose firm-year is not in base_financials (dropped)",
                        by_year = TRUE)
     check_trade_unit(tr, bf, config, add)
   }
@@ -186,11 +186,11 @@ is_missing_value <- function(x) {
 pct <- function(k, n) if (n == 0) "0 %" else sprintf("%s %%", format(round(100 * k / n, 1), nsmall = 1))
 count_share <- function(k, n) sprintf("%s of %s (%s)", format(k, big.mark = ","), format(n, big.mark = ","), pct(k, n))
 
-# Columns the build stops on when their type is wrong (build_accounts_core() step 4, build_trade_panel()).
+# Columns the build stops on when their type is wrong (build_accounts_core() step 4, aggregate_trade_flows()).
 type_stops_build <- list(
   base_financials = c("idf", "year", "sector_3d", "sector_2d", "employment", "turnover", "birth_year",
                       "region_2d", "sector_1d"),
-  trade_RAW = c("idf", "year", "trade_value", "trade_type", "code_destin", "prod_code")
+  trade_transactions = c("idf", "year", "trade_value", "trade_type", "code_destin", "prod_code")
 )
 
 check_variables <- function(data, dataset) {
@@ -264,7 +264,7 @@ check_variables <- function(data, dataset) {
                                                       code_form(v), count_share(k, length(xv))))
     }
   }
-  if (dataset == "trade_RAW" && "trade_type" %in% names(data) && is.numeric(data$trade_type)) {
+  if (dataset == "trade_transactions" && "trade_type" %in% names(data) && is.numeric(data$trade_type)) {
     tt <- as.double(data$trade_type)
     if (anyNA(tt)) add("trade_type", MUST_PRIORITY, "coding", "error",
                        sprintf("missing in %s rows: the build stops.", count_share(sum(is.na(tt)), n)))
@@ -280,7 +280,7 @@ check_variables <- function(data, dataset) {
                  sprintf("values other than 1 and 2 in %s rows: not used.", count_share(k, n)))
     }
   }
-  if (dataset == "trade_RAW" && "prod_code" %in% names(data) && is.character(data$prod_code)) {
+  if (dataset == "trade_transactions" && "prod_code" %in% names(data) && is.character(data$prod_code)) {
     pc <- data$prod_code[!is_missing_value(data$prod_code)]
     k <- sum(!grepl("^[0-9]{8}$", trimws(pc)))
     if (k) add("prod_code", MUST_PRIORITY, "codes", "note",
@@ -364,11 +364,11 @@ check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_
   if (ok_num("employment") && ok_num("turnover")) {
     d <- data.frame(employment = as.double(bf$employment), turnover = as.double(bf$turnover))
     d$turnover[!is.na(d$turnover) & d$turnover < 0] <- NA
-    if (identical(config$financials_unit, "EUR")) d$turnover <- d$turnover / 1000
+    if (identical(config$monetary_unit, "EUR")) d$turnover <- d$turnover / 1000
     small <- sum(!is.na(d$employment) & d$employment >= 10 & d$employment < 50 & !is.na(d$turnover))
-    res <- tryCatch({ check_financials_unit(d, config); NULL }, OECDscaleup_data_error = function(e) e)
-    unit <- sprintf("financials_unit = \"%s\"%s", config$financials_unit,
-                    if (isTRUE(config$financials_unit_default)) " (the default for this country)" else "")
+    res <- tryCatch({ check_monetary_unit(d, config); NULL }, OECDscaleup_data_error = function(e) e)
+    unit <- sprintf("monetary_unit = \"%s\"%s", config$monetary_unit,
+                    if (isTRUE(config$monetary_unit_default)) " (the default for this country)" else "")
     if (!is.null(res)) {
       add(B, "turnover", "unit", "error", one_line(res), MUST_PRIORITY)
     } else if (small < 30) {
@@ -413,7 +413,7 @@ check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_
       }
     }
   }
-  if (config$country %in% country_patches$non_euro && ok_num("year")) {
+  if (config$country %in% country_settings$non_euro && ok_num("year")) {
     rates <- rates_or_default(exchange_rates)
     src <- if (is.null(exchange_rates)) "the package's exchange rates (2008-2025)" else ref_name("exchange_rates")
     if (!is.null(exchange_rates)) {
@@ -533,20 +533,20 @@ check_trade_unit <- function(tr, bf, config, add) {
   ex <- tr[as.double(tr$trade_type) %in% 2 & !is.na(tr$trade_value), c("idf", "year", "trade_value")]
   if (!nrow(ex)) return(invisible())
   ex <- stats::aggregate(list(exports = as.double(ex$trade_value)), list(idf = as.double(ex$idf), year = as.double(ex$year)), sum)
-  if (identical(config$trade_value_unit, "EUR")) ex$exports <- ex$exports / 1000
+  if (identical(config$trade_monetary_unit, "EUR")) ex$exports <- ex$exports / 1000
   to <- as.double(bf$turnover)
-  if (identical(config$financials_unit, "EUR")) to <- to / 1000
+  if (identical(config$monetary_unit, "EUR")) to <- to / 1000
   tm <- to[collapse::fmatch(list(ex$idf, ex$year), list(as.double(bf$idf), as.double(bf$year)))]
   ok <- !is.na(tm) & tm > 0
   ratio <- ex$exports[ok] / tm[ok]
-  unit <- sprintf("trade_value_unit = \"%s\"", config$trade_value_unit)
+  unit <- sprintf("trade_monetary_unit = \"%s\"", config$trade_monetary_unit)
   if (length(ratio) < 30) {
-    add("trade_RAW", "trade_value", "unit", "note", sprintf("too few exporters with turnover to check the unit (%s).", unit), MUST_PRIORITY)
+    add("trade_transactions", "trade_value", "unit", "note", sprintf("too few exporters with turnover to check the unit (%s).", unit), MUST_PRIORITY)
   } else if (stats::median(ratio) > 10) {
-    add("trade_RAW", "trade_value", "unit", "warning",
-        sprintf("the median exporter exports more than 10 times its turnover (%s): trade values look like euros; set trade_value_unit = \"EUR\".", unit),
+    add("trade_transactions", "trade_value", "unit", "warning",
+        sprintf("the median exporter exports more than 10 times its turnover (%s): trade values look like euros; set trade_monetary_unit = \"EUR\".", unit),
         MUST_PRIORITY)
   } else {
-    add("trade_RAW", "trade_value", "unit", "ok", sprintf("exports fit EUR thousand next to turnover (%s).", unit), MUST_PRIORITY)
+    add("trade_transactions", "trade_value", "unit", "ok", sprintf("exports fit EUR thousand next to turnover (%s).", unit), MUST_PRIORITY)
   }
 }

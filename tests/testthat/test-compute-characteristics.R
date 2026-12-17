@@ -1,6 +1,6 @@
 test_that("compute_characteristics runs end-to-end and has the expected output shape", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   out <- compute_characteristics(cfg, ai)
 
   expect_s3_class(out, "tbl_df")
@@ -14,7 +14,7 @@ test_that("compute_characteristics runs end-to-end and has the expected output s
 
 test_that("micro-only samples skip the L3size_cat category", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   out <- compute_characteristics(cfg, ai)
 
   expect_equal(nrow(out[out$sample == "micro" & out$category == "L3size_cat", ]), 0)
@@ -23,7 +23,7 @@ test_that("micro-only samples skip the L3size_cat category", {
 
 test_that("the ALL category has exactly one group value ('full sample')", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   out <- compute_characteristics(cfg, ai)
 
   all_cat <- out[out$category == "ALL", ]
@@ -33,7 +33,7 @@ test_that("the ALL category has exactly one group value ('full sample')", {
 
 test_that("dominance columns appear only when dominance = TRUE", {
   ai_cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(ai_cfg, make_base_financials())
+  ai <- build_indicator_panel(ai_cfg, make_base_financials())
 
   cfg_off <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dominance = FALSE)
   out_off <- compute_characteristics(cfg_off, ai)
@@ -41,7 +41,7 @@ test_that("dominance columns appear only when dominance = TRUE", {
 
   cfg_on <- config_scaleup(nace_revision = "2",
     country = "FR", input_dir = tempdir(), output_dir = tempdir(),
-    dominance = TRUE, dom_vars = c("employment", "turnover"), dom_num = 1
+    dominance = TRUE, dominance_vars = c("employment", "turnover"), dominance_n = 1
   )
   out_on <- compute_characteristics(cfg_on, ai)
   expect_true(all(c("dom_employment", "dom_turnover") %in% names(out_on)))
@@ -51,7 +51,7 @@ test_that("dominance columns appear only when dominance = TRUE", {
 
 test_that("category columns not present in the input data are silently omitted", {
   cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
-  ai <- build_accounts_indicators(cfg, make_base_financials())
+  ai <- build_indicator_panel(cfg, make_base_financials())
   # this fixture has no `independent`/`foreign_owned`/`region_3d` raw columns
   expect_false("independent" %in% names(ai))
   out <- compute_characteristics(cfg, ai)

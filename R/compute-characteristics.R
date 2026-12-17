@@ -8,13 +8,13 @@
 #' [dominance_share()] concentration statistics.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()].
+#' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A data frame, one row per `(sample, category, group, year)` cell,
 #'   with the columns of `n13_characteristics_<country>.csv` (see
 #'   `vignette("output-tables")`).
 #' @export
-compute_characteristics <- function(config, accounts_indicators) {
-  data <- accounts_indicators
+compute_characteristics <- function(config, indicator_panel) {
+  data <- indicator_panel
   data$ALL <- 1L
   data$firms <- data$ALL
 
@@ -50,7 +50,7 @@ compute_characteristics <- function(config, accounts_indicators) {
     "HGE_pool", "HGT_pool", "HGET_pool", "f_HGET10", "f_HGET20",
     "employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth", "acquisition",
     "L3multiplant", "L3independent", "L3foreign_owned", "L3young", "multiplant", "independent", "foreign_owned",
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   ))]
   data <- restrict_characteristics_sample(data)
 
@@ -59,12 +59,12 @@ compute_characteristics <- function(config, accounts_indicators) {
     for (i in c("10", "20")) {
       flag <- data[[paste0(stub, i)]]
       pool <- data[[paste0(stub, "_pool")]]
-      data[[paste0(stub, i, "_nonscaler_pool")]] <- as.integer(stata_num(flag) == 0 & stata_num(pool) == 1)
+      data[[paste0(stub, i, "_nonscaler_pool")]] <- as.integer(na_as_largest(flag) == 0 & na_as_largest(pool) == 1)
     }
   }
   for (i in c("10", "20")) {
     data[[paste0("HGB", i, "_nonscaler_pool")]] <- as.integer(
-      stata_num(data[[paste0("HGE", i)]]) == 0 & stata_num(data[[paste0("HGT", i)]]) == 0 &
+      na_as_largest(data[[paste0("HGE", i)]]) == 0 & na_as_largest(data[[paste0("HGT", i)]]) == 0 &
         !is.na(data$L3employment) & data$L3employment >= 10
     )
   }
@@ -72,7 +72,7 @@ compute_characteristics <- function(config, accounts_indicators) {
   # as for the micro scalers, so fractional FTE such as 9.5 count
   for (scaler in c("MHGE20", "MHGT20")) {
     data[[paste0(scaler, "_nonscaler_pool")]] <- as.integer(
-      stata_num(data[[scaler]]) == 0 & !is.na(data$L3employment) &
+      na_as_largest(data[[scaler]]) == 0 & !is.na(data$L3employment) &
         data$L3employment > 0 & data$L3employment < 10
     )
   }
@@ -114,12 +114,12 @@ compute_characteristics <- function(config, accounts_indicators) {
   cell_cols <- intersect(c(
     "year", "firms", categories, median_vars, "employment_growth3y", "turnover_growth3y",
     "employment_futgrowth", "turnover_futgrowth", "acquisition", othcat_for("ALL"),
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   ), names(data))
 
   results <- list()
   for (sample in samples) {
-    in_sample <- stata_num(data[[sample]]) == 1 & !is.na(data$L3idf)
+    in_sample <- na_as_largest(data[[sample]]) == 1 & !is.na(data$L3idf)
     if (!any(in_sample)) next
     sample_df <- data[in_sample, cell_cols]
     for (cat in categories) {
@@ -142,7 +142,7 @@ compute_characteristics <- function(config, accounts_indicators) {
         dplyr::summarise(
           firms = sum(.data$firms),
           dplyr::across(dplyr::all_of(median_vars), approx_median, .names = "median_{.col}"),
-          dplyr::across(dplyr::all_of(mean_vars), ~ stata_double(mean(.x, na.rm = TRUE))),
+          dplyr::across(dplyr::all_of(mean_vars), ~ finite_or_na(mean(.x, na.rm = TRUE))),
           .groups = "drop"
         )
 
@@ -150,7 +150,7 @@ compute_characteristics <- function(config, accounts_indicators) {
         dom <- grp %>%
           dplyr::summarise(
             dplyr::across(
-              dplyr::all_of(config$dom_vars), ~ dominance_share(.x, config$dom_num),
+              dplyr::all_of(config$dominance_vars), ~ dominance_share(.x, config$dominance_n),
               .names = "dom_{.col}"
             ),
             .groups = "drop"
@@ -198,17 +198,17 @@ compute_characteristics <- function(config, accounts_indicators) {
 add_findep_ratios <- function(data) {
   findep_vars <- character(0)
   if (has_column(data, "current_assets") && has_column(data, "total_assets")) {
-    data$findep_rat1 <- stata_float(data$current_assets / data$total_assets)
+    data$findep_rat1 <- as_float32(data$current_assets / data$total_assets)
     data$L3findep_rat1 <- panel_lag(data$findep_rat1, 3, data$idf, data$year)
     findep_vars <- c(findep_vars, "findep_rat1")
   }
   if (has_column(data, "total_liabilities") && has_column(data, "total_assets")) {
-    data$findep_rat2 <- stata_float(data$total_liabilities / data$total_assets)
+    data$findep_rat2 <- as_float32(data$total_liabilities / data$total_assets)
     data$L3findep_rat2 <- panel_lag(data$findep_rat2, 3, data$idf, data$year)
     findep_vars <- c(findep_vars, "findep_rat2")
   }
   if (has_column(data, "total_liabilities") && has_column(data, "interest_costs")) {
-    data$findep_rat3 <- stata_float(data$interest_costs / data$total_liabilities)
+    data$findep_rat3 <- as_float32(data$interest_costs / data$total_liabilities)
     data$L3findep_rat3 <- panel_lag(data$findep_rat3, 3, data$idf, data$year)
     findep_vars <- c(findep_vars, "findep_rat3")
   }
@@ -223,8 +223,8 @@ add_findep_ratios <- function(data) {
     # instead of missing. A capex within 1e-6 of the size of its inputs is zero.
     scale <- pmax(abs(tfa), abs(l1_tfa), abs(dep))
     capex[!is.na(capex) & abs(capex) <= 1e-6 * scale] <- 0
-    capex <- stata_float(capex)
-    data$findep_rat4 <- stata_float((capex - data$cash_flow) / capex)
+    capex <- as_float32(capex)
+    data$findep_rat4 <- as_float32((capex - data$cash_flow) / capex)
     data$L3findep_rat4 <- panel_lag(data$findep_rat4, 3, data$idf, data$year)
     findep_vars <- c(findep_vars, "findep_rat4")
   }

@@ -79,6 +79,6 @@ read_dta_types <- function(path) {
 #'   or unknown means `double`.
 #' @return `"float"` or `"double"` for each element.
 #' @noRd
-stata_replace_type <- function(type) {
+type_after_rescale <- function(type) {
   ifelse(!is.na(type) & type %in% c("byte", "int", "float"), "float", "double")
 }

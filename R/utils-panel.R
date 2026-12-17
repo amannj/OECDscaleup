@@ -26,7 +26,7 @@ round_half_up <- function(x, digits = 0) {
 #' `age_cat` is missing; `age < 2` is `FALSE`; `age >= 2` is `TRUE`. R's `==`/
 #' `<`/etc. instead propagate `NA` when either side is `NA`.
 #'
-#' `stata_num(x) OP k` (for a literal constant `k`) gives this behaviour by
+#' `na_as_largest(x) OP k` (for a literal constant `k`) gives this behaviour by
 #' substituting `Inf` for `NA` before comparing — since `Inf` is larger than
 #' any finite `k`, every comparison operator then resolves as the
 #' missing-as-largest-value convention requires. Only use this
@@ -39,7 +39,7 @@ round_half_up <- function(x, digits = 0) {
 #' @return A numeric vector with every `NA` replaced by `Inf`.
 #' @keywords internal
 #' @export
-stata_num <- function(x) {
+na_as_largest <- function(x) {
   if (!is.numeric(x)) return(ifelse(is.na(x), Inf, x))
   x <- as.double(x) # (drops any value labels, as ifelse() did)
   x[is.na(x)] <- Inf
@@ -65,7 +65,7 @@ stata_num <- function(x) {
 #' @return A vector the same length/type as `cur`.
 #' @keywords internal
 #' @export
-stata_replace <- function(cur, cond, value) {
+replace_where <- function(cur, cond, value) {
   cond <- !is.na(cond) & cond
   if (length(value) == 1L) cur[cond] <- value else cur[cond] <- value[cond]
   cur
@@ -83,7 +83,7 @@ stata_replace <- function(cur, cond, value) {
 #' @return A numeric vector of interval lower bounds (or `NA`).
 #' @keywords internal
 #' @export
-cut_stata <- function(x, at) {
+cut_lower <- function(x, at) {
   stopifnot(length(at) >= 2, !is.unsorted(at))
   bins <- cut(x, breaks = at, right = FALSE, labels = at[-length(at)])
   as.numeric(as.character(bins))
@@ -189,7 +189,7 @@ approx_median <- function(x) {
 #' @param x A numeric vector (the values within one group, e.g. `employment`
 #'   or `turnover`).
 #' @param top_n Number of top units defining the dominance ratio (
-#'   `dominance$dom_num` from [config_scaleup()]).
+#'   `dominance$dominance_n` from [config_scaleup()]).
 #' @return A single numeric value in `[0, 1]`, or `NA`.
 #' @export
 dominance_share <- function(x, top_n) {
@@ -259,9 +259,9 @@ group_fill <- function(x, g, stat = c("min", "max", "mean", "sum")) {
 #' package additionally imposes a minimum group size of 50 before calling this
 #' at all — see `compute_predictors()`).
 #'
-#' The bins follow the percentile definition of `percentile_stata()`
+#' The bins follow the percentile definition of `percentile_type2()`
 #' (`quantile(type = 2)`). They depend on the stored precision of the input,
-#' so the predictors are binned as stored (`float`, see `stata_float()`).
+#' so the predictors are binned as stored (`float`, see `as_float32()`).
 #'
 #' @param x A numeric vector.
 #' @param n Number of equal-frequency bins (default `4`, i.e. quartiles).
@@ -285,14 +285,14 @@ quartile_bin <- function(x, n = 4) {
 #' @return A named numeric vector of the requested percentiles.
 #' @keywords internal
 #' @export
-percentile_stata <- function(x, probs) {
+percentile_type2 <- function(x, probs) {
   stats::quantile(x, probs = probs, na.rm = TRUE, type = 2)
 }
 
 #' Winsorize the upper tail to `NA`
 #'
 #' `x` is set to `NA` wherever it exceeds its own 99th percentile (see
-#' [percentile_stata()]); values at or below the 99th
+#' [percentile_type2()]); values at or below the 99th
 #' percentile, and missing values, are returned unchanged.
 #'
 #' @param x A numeric vector.
@@ -301,14 +301,14 @@ percentile_stata <- function(x, probs) {
 #' @keywords internal
 #' @export
 winsorize_upper <- function(x, upper_prob = 0.99) {
-  p <- percentile_stata(x, upper_prob)
+  p <- percentile_type2(x, upper_prob)
   dplyr::if_else(!is.na(x) & x > p, NA_real_, x)
 }
 
 #' Winsorize both tails to `NA`
 #'
 #' `x` is set to `NA` wherever it falls below its own 1st percentile or above
-#' its own 99th percentile (see [percentile_stata()]).
+#' its own 99th percentile (see [percentile_type2()]).
 #'
 #' @param x A numeric vector.
 #' @param lower_prob Lower percentile threshold (default `0.01`).
@@ -317,6 +317,6 @@ winsorize_upper <- function(x, upper_prob = 0.99) {
 #' @keywords internal
 #' @export
 winsorize_both <- function(x, lower_prob = 0.01, upper_prob = 0.99) {
-  bounds <- percentile_stata(x, c(lower_prob, upper_prob))
+  bounds <- percentile_type2(x, c(lower_prob, upper_prob))
   dplyr::if_else(!is.na(x) & (x < bounds[[1]] | x > bounds[[2]]), NA_real_, x)
 }

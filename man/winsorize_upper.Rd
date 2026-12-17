@@ -16,7 +16,7 @@ A numeric vector the same length as \code{x}.
 }
 \description{
 \code{x} is set to \code{NA} wherever it exceeds its own 99th percentile (see
-\code{\link[=percentile_stata]{percentile_stata()}}); values at or below the 99th
+\code{\link[=percentile_type2]{percentile_type2()}}); values at or below the 99th
 percentile, and missing values, are returned unchanged.
 }
 \keyword{internal}

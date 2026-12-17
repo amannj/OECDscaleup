@@ -4,13 +4,13 @@
 \alias{compute_trade_characteristics}
 \title{Characteristics of exporting and non-exporting scalers (trade package)}
 \usage{
-compute_trade_characteristics(config, trade_accounts_indicators)
+compute_trade_characteristics(config, trade_indicator_panel)
 }
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{trade_accounts_indicators}{The output of
-\code{\link[=build_trade_accounts_indicators]{build_trade_accounts_indicators()}}.}
+\item{trade_indicator_panel}{The output of
+\code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}}.}
 }
 \value{
 A list with data frames \code{p1} and \code{p2}, matching

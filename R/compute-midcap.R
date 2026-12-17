@@ -51,7 +51,7 @@
 #' entry). Firms with no step left are counted (`n_no_followup`).
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()]; needs
+#' @param indicator_panel The output of [build_indicator_panel()]; needs
 #'   `employment`, and for the first two definitions `turnover` and
 #'   `total_assets`.
 #' @param top_cutoffs Cut-offs of [compute_top_scalers()]: each top-scaler
@@ -60,8 +60,8 @@
 #'   those of all scalers (the link between the two analyses). `NULL` skips
 #'   them.
 #' @param money_unit Unit of `turnover` and `total_assets` in
-#'   `accounts_indicators`: `"EUR thousand"` (what [build_accounts_indicators()]
-#'   produces, see `financials_unit` in [config_scaleup()]) or `"EUR"` (for an
+#'   `indicator_panel`: `"EUR thousand"` (what [build_indicator_panel()]
+#'   produces, see `monetary_unit` in [config_scaleup()]) or `"EUR"` (for an
 #'   indicators panel built in euros by an earlier version of the package).
 #'   As a check, the function stops if firms with 10-49 employees have a
 #'   median turnover per employee above 5,000 when `"EUR thousand"` is
@@ -94,10 +94,10 @@
 #'     not crossed by t, so the scaler effect is net of the growth that defines
 #'     a scaler.
 #' @export
-compute_midcap_transitions <- function(config, accounts_indicators, money_unit = c("EUR thousand", "EUR"),
+compute_midcap_crossings <- function(config, indicator_panel, money_unit = c("EUR thousand", "EUR"),
                                        top_cutoffs = c(top50 = 50, p1 = 0.01, p5 = 0.05, p10 = 0.10, p25 = 0.25)) {
   money_unit <- match.arg(money_unit)
-  data <- accounts_indicators
+  data <- indicator_panel
   data$ALL <- 1L
   if (has_column(data, "turnover")) {
     small <- !is.na(data$employment) & data$employment >= 10 & data$employment < 50 & !is.na(data$turnover)
@@ -125,10 +125,10 @@ compute_midcap_transitions <- function(config, accounts_indicators, money_unit =
   l3emp <- data$L3employment
   base_ok <- data$year >= first_year + 3 & !is.na(l3emp) & l3emp >= 10 & l3emp < 250
   specs <- list(
-    HGE20 = stata_num(data$HGE20) == 1,
-    HGE20_nonscaler_pool = stata_num(data$HGE20) == 0 & stata_num(data$HGE_pool) == 1,
-    HGT20 = stata_num(data$HGT20) == 1,
-    HGT20_nonscaler_pool = stata_num(data$HGT20) == 0 & stata_num(data$HGT_pool) == 1
+    HGE20 = na_as_largest(data$HGE20) == 1,
+    HGE20_nonscaler_pool = na_as_largest(data$HGE20) == 0 & na_as_largest(data$HGE_pool) == 1,
+    HGT20 = na_as_largest(data$HGT20) == 1,
+    HGT20_nonscaler_pool = na_as_largest(data$HGT20) == 0 & na_as_largest(data$HGT_pool) == 1
   )
   specs <- specs[vapply(names(specs), function(s) has_column(data, sub("_nonscaler_pool$", "", s)), TRUE)]
   # link to compute_top_scalers(): each top-scaler sample is a risk set of its own (category ALL only)
@@ -146,7 +146,7 @@ compute_midcap_transitions <- function(config, accounts_indicators, money_unit =
   for (d in definitions) {
     st <- status[[d]]
     above <- !is.na(st) & st != "sme"
-    confirmed <- above & stata_num(panel_lead(as.integer(above), 1, data$idf, data$year)) == 1
+    confirmed <- above & na_as_largest(panel_lead(as.integer(above), 1, data$idf, data$year)) == 1
     levels_ <- c("sme", "mid", "large")
     status_l3 <- levels_[panel_lag(match(st, levels_), 3, data$idf, data$year)] # status at t-3, on the row of t
     spells <- list()

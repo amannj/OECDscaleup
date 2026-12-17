@@ -13,13 +13,13 @@
 #'   [compute_characteristics()], trade statistics only plus the share of heavy exporters.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param trade_accounts_indicators The output of
-#'   [build_trade_accounts_indicators()].
+#' @param trade_indicator_panel The output of
+#'   [build_trade_indicator_panel()].
 #' @return A list with data frames `p1` and `p2`, matching
 #'   `trade_characteristics_p1_<country>.csv` and `..._p2_...`.
 #' @export
-compute_trade_characteristics <- function(config, trade_accounts_indicators) {
-  data <- trade_accounts_indicators
+compute_trade_characteristics <- function(config, trade_indicator_panel) {
+  data <- trade_indicator_panel
   data$L3idf <- panel_lag(data$idf, 3, data$idf, data$year)
   data <- add_findep_ratios(data)
   findep_vars <- attr(data, "findep_vars")
@@ -47,14 +47,14 @@ compute_trade_characteristics <- function(config, trade_accounts_indicators) {
   data <- data[intersect(names(data), c(
     "year", "L3idf", "L3employment", "exporter", c(outer(c("HGE", "HGT", "HGET"), c("10", "20", "_pool"), paste0)),
     "HGX10", "HGX20", "HGNX10", "HGNX20", "L3exporter", "L3size_age", "L3sector_exporter", "L3digit_sect",
-    p2_categories, p1_median_vars, p1_mean_vars, if (isTRUE(config$dominance)) config$dom_vars
+    p2_categories, p1_median_vars, p1_mean_vars, if (isTRUE(config$dominance)) config$dominance_vars
   ))]
   data <- restrict_characteristics_sample(data)
   data$ALL <- 1L
   for (stub in c("HGE", "HGT", "HGET")) {
     for (i in c("10", "20")) {
       data[[paste0(stub, i, "_nonscaler_pool")]] <- as.integer(
-        stata_num(data[[paste0(stub, i)]]) == 0 & stata_num(data[[paste0(stub, "_pool")]]) == 1
+        na_as_largest(data[[paste0(stub, i)]]) == 0 & na_as_largest(data[[paste0(stub, "_pool")]]) == 1
       )
     }
   }
@@ -80,7 +80,7 @@ compute_trade_characteristics <- function(config, trade_accounts_indicators) {
   names(p1)[names(p1) == "acquisition"] <- "share_acquisition"
 
   # --- PART 2: exporters at t only --------------------------------------------------
-  exporters <- data[stata_num(data$exporter) == 1, ]
+  exporters <- data[na_as_largest(data$exporter) == 1, ]
   p2 <- trade_cells(
     config, exporters,
     samples = c("HGE10", "HGT10", "HGET10", "HGE20", "HGT20", "HGET20"),
@@ -112,11 +112,11 @@ compute_trade_characteristics <- function(config, trade_accounts_indicators) {
 trade_cells <- function(config, data, samples, categories, skip, median_vars, mean_vars) {
   results <- list()
   for (sample in samples) {
-    in_sample <- stata_num(data[[sample]]) == 1 & !is.na(data$L3idf)
+    in_sample <- na_as_largest(data[[sample]]) == 1 & !is.na(data$L3idf)
     if (!any(in_sample)) next
     # one copy per sample, with only the columns the cells use
     cols <- intersect(c("year", "firms", categories, median_vars, mean_vars(sample),
-                        if (isTRUE(config$dominance)) config$dom_vars), names(data))
+                        if (isTRUE(config$dominance)) config$dominance_vars), names(data))
     sample_df <- data[in_sample, cols]
     for (cat in categories) {
       if (skip(sample, cat)) next
@@ -127,13 +127,13 @@ trade_cells <- function(config, data, samples, categories, skip, median_vars, me
         dplyr::summarise(
           firms = sum(.data$firms),
           dplyr::across(dplyr::all_of(median_vars), approx_median, .names = "median_{.col}"),
-          dplyr::across(dplyr::all_of(means), ~ stata_double(mean(.x, na.rm = TRUE))),
+          dplyr::across(dplyr::all_of(means), ~ finite_or_na(mean(.x, na.rm = TRUE))),
           .groups = "drop"
         )
       if (isTRUE(config$dominance)) {
         dom <- grp %>%
           dplyr::summarise(
-            dplyr::across(dplyr::all_of(config$dom_vars), ~ dominance_share(.x, config$dom_num), .names = "dom_{.col}"),
+            dplyr::across(dplyr::all_of(config$dominance_vars), ~ dominance_share(.x, config$dominance_n), .names = "dom_{.col}"),
             .groups = "drop"
           )
         cell <- dplyr::left_join(cell, dom, by = c(cat, "year"))

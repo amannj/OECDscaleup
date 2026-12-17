@@ -19,8 +19,8 @@
 #'   * `base_financials`: one row per firm and year (`idf`, `year`,
 #'     `birth_year`, sector, region, employment and the financial
 #'     variables, `independent`, `uco`, `exit_acq`); money in EUR thousand;
-#'   * `plants_raw`: one row per plant and year (`idf`, `idp`, `year`);
-#'   * `trade_raw`: one row per firm, year, flow, destination and product
+#'   * `plants`: one row per plant and year (`idf`, `idp`, `year`);
+#'   * `trade_transactions`: one row per firm, year, flow, destination and product
 #'     (`idf`, `year`, `trade_type`, `trade_value`, `code_destin`,
 #'     `prod_code`).
 #' @examples
@@ -112,8 +112,8 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
   # ---- plants -------------------------------------------------------------------------
   pl <- bf[rep(seq_len(nrow(bf)), bf$plants), c("idf", "year")]
   pl$idp <- pl$idf * 10 + stats::ave(pl$idf, pl$idf, pl$year, FUN = seq_along)
-  plants_raw <- pl[c("idf", "idp", "year")]
-  rownames(plants_raw) <- NULL
+  plants <- pl[c("idf", "idp", "year")]
+  rownames(plants) <- NULL
 
   # ---- trade ------------------------------------------------------------------------
   manuf <- firms$sector_2d < 35
@@ -132,9 +132,9 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
                code_destin = if (type == 2) sample(partners, nrow(tr), replace = TRUE) else "",
                prod_code = sample(products, nrow(tr), replace = TRUE), stringsAsFactors = FALSE)
   }
-  trade_raw <- rbind(flows(2, exporter, export_share), flows(1, importer, export_share * 0.8))
-  trade_raw <- trade_raw[order(trade_raw$idf, trade_raw$year, trade_raw$trade_type), ]
-  rownames(trade_raw) <- NULL
+  trade_transactions <- rbind(flows(2, exporter, export_share), flows(1, importer, export_share * 0.8))
+  trade_transactions <- trade_transactions[order(trade_transactions$idf, trade_transactions$year, trade_transactions$trade_type), ]
+  rownames(trade_transactions) <- NULL
 
-  list(base_financials = base_financials, plants_raw = plants_raw, trade_raw = trade_raw)
+  list(base_financials = base_financials, plants = plants, trade_transactions = trade_transactions)
 }

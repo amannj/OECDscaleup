@@ -17,9 +17,9 @@ contribution_cond <- function(data, sample) {
     ALL = data$ALL == 1,
     micro = !is.na(data$L3size_cat) & data$L3size_cat == 0,
     SMEs = !is.na(data$L3size_cat) & data$L3size_cat > 0 & data$L3size_cat < 250,
-    entrants = stata_num(data$entry) == 1 | stata_num(data$L1entry) == 1 | stata_num(data$L2entry) == 1,
-    exiting = stata_num(data$L1exit) == 1 | stata_num(data$L2exit) == 1 | stata_num(data$L3exit) == 1,
-    stata_num(data[[sample]]) == 1 & stata_num(data$L3size_cat) < 250
+    entrants = na_as_largest(data$entry) == 1 | na_as_largest(data$L1entry) == 1 | na_as_largest(data$L2entry) == 1,
+    exiting = na_as_largest(data$L1exit) == 1 | na_as_largest(data$L2exit) == 1 | na_as_largest(data$L3exit) == 1,
+    na_as_largest(data[[sample]]) == 1 & na_as_largest(data$L3size_cat) < 250
   )
 }
 
@@ -30,11 +30,11 @@ contribution_dominance <- function(data, sample, group, config) {
   }
   grp <- data %>% dplyr::group_by(dplyr::across(dplyr::all_of(c("year", group))))
   out <- NULL
-  for (domvar in config$dom_vars) {
+  for (domvar in config$dominance_vars) {
     domvar2 <- if (identical(sample, "exiting")) paste0("L3", domvar) else domvar
     if (!domvar2 %in% names(data)) next
     dom <- grp %>%
-      dplyr::summarise(!!paste0("dom_", domvar2) := dominance_share(.data[[domvar2]], config$dom_num), .groups = "drop")
+      dplyr::summarise(!!paste0("dom_", domvar2) := dominance_share(.data[[domvar2]], config$dominance_n), .groups = "drop")
     out <- if (is.null(out)) dom else dplyr::left_join(out, dom, by = c("year", group))
   }
   out
@@ -49,25 +49,25 @@ contribution_dominance <- function(data, sample, group, config) {
 #' 3-years-ago value.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()].
+#' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A named list with two data frames, `contribution_p1` (creation/
 #'   destruction detail) and `contribution_p2` (undifferentiated aggregate);
 #'   see `vignette("output-tables")`.
 #' @export
-compute_contribution <- function(config, accounts_indicators) {
-  data <- accounts_indicators
+compute_contribution <- function(config, indicator_panel) {
+  data <- indicator_panel
   groups <- contribution_categories(data)
   # Only analysis years with t-3 in the panel (otherwise every firm would count
   # as an entrant).
   analysis_years <- table_years(config, min(data$year, na.rm = TRUE), max(data$year, na.rm = TRUE), "contribution")
 
   # Only the columns used below: the balanced panel has (firms x years) rows,
-  # so carrying all of accounts_indicators through it costs many GB.
+  # so carrying all of indicator_panel through it costs many GB.
   hg_cols <- c(outer(c("HGE", "HGT", "HGET"), c("10", "20", "_pool"), paste0))
   used <- c(
     "idf", "year", "entry", "exit", "employment", "turnover", "S3employment", "S3turnover",
     hg_cols, "L3size_cat", groups, sub("L3", "", groups, fixed = TRUE),
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   )
   data <- data[intersect(names(data), used)]
 
@@ -85,7 +85,7 @@ compute_contribution <- function(config, accounts_indicators) {
 
   # --- Step 4: dominance L3 lags -----------------------------------------------
   if (isTRUE(config$dominance)) {
-    for (domvar in config$dom_vars) {
+    for (domvar in config$dominance_vars) {
       if (has_column(data, domvar)) {
         data[[paste0("L3", domvar)]] <- panel_lag(data[[domvar]], 3, data$idf, data$year)
       }
@@ -95,10 +95,10 @@ compute_contribution <- function(config, accounts_indicators) {
   # --- Step 5: recompute L3/S3 for employment/turnover on the balanced panel --
   # the recomputed values keep the variables' float storage type
   for (v in c("employment", "turnover")) {
-    l3v <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
+    l3v <- as_float32(panel_lag(data[[v]], 3, data$idf, data$year))
     data[[paste0("L3", v)]] <- l3v
     s3v <- data[[paste0("S3", v)]]
-    s3v <- ifelse(!is.na(data[[v]]) & is.na(l3v), stata_float(data[[v]]), s3v)
+    s3v <- ifelse(!is.na(data[[v]]) & is.na(l3v), as_float32(data[[v]]), s3v)
     s3v <- ifelse(is.na(data[[v]]) & !is.na(l3v), -l3v, s3v)
     data[[paste0("S3", v)]] <- s3v
   }
@@ -113,7 +113,7 @@ compute_contribution <- function(config, accounts_indicators) {
   # --- Step 7: drop uninformative rows -----------------------------------------
   data <- data[
     !(is.na(data$employment) & is.na(data$turnover) & is.na(data$L3employment) & is.na(data$L3turnover)) &
-      !(stata_num(data$employment) == 0 & stata_num(data$L3employment) == 0),
+      !(na_as_largest(data$employment) == 0 & na_as_largest(data$L3employment) == 0),
   ]
 
   # --- Step 8: restrict to the analysis years (table_years()) ------------------
@@ -124,7 +124,7 @@ compute_contribution <- function(config, accounts_indicators) {
   for (stub in c("HGE", "HGT", "HGET")) {
     for (i in c("10", "20")) {
       data[[paste0("non", stub, i)]] <- as.integer(
-        stata_num(data[[paste0(stub, i)]]) == 0 & stata_num(data[[paste0(stub, "_pool")]]) == 1
+        na_as_largest(data[[paste0(stub, i)]]) == 0 & na_as_largest(data[[paste0(stub, "_pool")]]) == 1
       )
     }
   }
@@ -165,7 +165,7 @@ compute_contribution <- function(config, accounts_indicators) {
           # An empty detail block also skips the aggregate block below (so
           # `exiting` gets its p2 rows only from the D pass, since exiting firms
           # never create).
-          cell_cols <- intersect(c("year", group, "firms", config$dom_vars, paste0("L3", config$dom_vars)), names(data))
+          cell_cols <- intersect(c("year", group, "firms", config$dominance_vars, paste0("L3", config$dominance_vars)), names(data))
           detail <- data[n_xy == 1, cell_cols]
           if (nrow(detail) == 0) next
           {
@@ -241,7 +241,7 @@ finalize_contribution <- function(accumulator, config, is_p1) {
   out$sample[out$sample == "SMEs"] <- "non_micro_SMEs"
 
   if (isTRUE(config$dominance)) {
-    for (domvar in config$dom_vars) {
+    for (domvar in config$dominance_vars) {
       dom_col <- paste0("dom_", domvar)
       l3_dom_col <- paste0("dom_L3", domvar)
       if (l3_dom_col %in% names(out)) {

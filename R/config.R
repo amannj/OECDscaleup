@@ -5,21 +5,21 @@
 #'
 #' @param country 2-letter ISO country code (e.g. `"FR"`). Drives output file
 #'   naming and several country-specific data patches inside
-#'   [build_accounts_indicators()] (see `country_patches`).
+#'   [build_indicator_panel()] (see `country_settings`).
 #' @param input_dir Folder holding `base_financials_<country>` (and
-#'   `plants_RAW_<country>` if available), as `.dta` files or `.csv` files
+#'   `plants_<country>` if available), as `.dta` files or `.csv` files
 #'   with a schema ([write_input_schema()]). A `tl3_typology` or
 #'   `exchange_rates` file there replaces the package's [tl3_typology] or
 #'   [exchange_rates]. Must already exist.
 #' @param output_dir Folder the final CSV outputs and logs are written to.
 #'   Must already exist.
 #' @param dominance Logical; if `TRUE`, every output table gains `dom_<var>`
-#'   disclosure-control columns for each variable in `dom_vars`. Default
+#'   disclosure-control columns for each variable in `dominance_vars`. Default
 #'   `FALSE`.
-#' @param dom_vars Character vector of variables the dominance ratio is
+#' @param dominance_vars Character vector of variables the dominance ratio is
 #'   computed on (only used if `dominance = TRUE`). Default
 #'   `c("employment", "turnover")`.
-#' @param dom_num Number of top units defining the dominance ratio (e.g. `2`
+#' @param dominance_n Number of top units defining the dominance ratio (e.g. `2`
 #'   means "share held by the 2 largest firms"). Default `2`.
 #' @param nace_revision Required. The NACE revision of the sector codes
 #'   (`sector_1d`, `sector_2d`, `sector_3d`) in `base_financials`: `"2"` (NACE
@@ -31,16 +31,16 @@
 #' @param nace_rev21_from For a panel coded in Rev. 2 up to some year and in
 #'   Rev. 2.1 after: the first year in Rev. 2.1 (with `nace_revision = "2"`).
 #'   `NULL` (the default): one revision for every year.
-#' @param financials_unit The unit of the money variables in
+#' @param monetary_unit The unit of the money variables in
 #'   `base_financials`: `"EUR thousand"` (as the variable dictionary asks) or
 #'   `"EUR"` (divided by 1000 on input). `NULL` (the default): EUR for the
-#'   countries in `country_patches$rescale_to_thousands`, EUR thousand
+#'   countries in `country_settings$rescale_to_thousands`, EUR thousand
 #'   otherwise. The build
 #'   stops when turnover per employee does not fit EUR thousand after this step.
-#' @param trade_value_unit Trade package only: the unit of `trade_value` in
-#'   `trade_RAW_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
+#' @param trade_monetary_unit Trade package only: the unit of `trade_value` in
+#'   `trade_transactions_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
 #'   `NULL` (the default): EUR for PT and HU, EUR thousand otherwise
-#'   (`country_patches$trade_values_in_eur`).
+#'   (`country_settings$trade_values_in_eur`).
 #' @param tl_classification The OECD territorial classification of the region
 #'   codes (`region_2d`, `region_3d`): `"TL2024"` (the default; NUTS 2024 for
 #'   EU countries) or `"TL2021"` (NUTS 2021). It selects the regional typology
@@ -72,10 +72,10 @@ config_scaleup <- function(country,
                             nace_revision,
                             nace_rev21_from = NULL,
                             dominance = FALSE,
-                            dom_vars = c("employment", "turnover"),
-                            dom_num = 2,
-                            financials_unit = NULL,
-                            trade_value_unit = NULL,
+                            dominance_vars = c("employment", "turnover"),
+                            dominance_n = 2,
+                            monetary_unit = NULL,
+                            trade_monetary_unit = NULL,
                             tl_classification = "TL2024",
                             analysis_years = "all") {
   if (!is.character(country) || length(country) != 1 || nchar(country) != 2) {
@@ -99,14 +99,14 @@ config_scaleup <- function(country,
   if (!is.logical(dominance) || length(dominance) != 1 || is.na(dominance)) {
     rlang::abort("`dominance` must be a single TRUE/FALSE.", class = "OECDscaleup_config_error")
   }
-  if (isTRUE(dominance) && (!is.character(dom_vars) || length(dom_vars) == 0)) {
+  if (isTRUE(dominance) && (!is.character(dominance_vars) || length(dominance_vars) == 0)) {
     rlang::abort(
-      "`dom_vars` must be a non-empty character vector when `dominance = TRUE`.",
+      "`dominance_vars` must be a non-empty character vector when `dominance = TRUE`.",
       class = "OECDscaleup_config_error"
     )
   }
-  if (!is.numeric(dom_num) || length(dom_num) != 1 || dom_num < 1) {
-    rlang::abort("`dom_num` must be a single positive integer.", class = "OECDscaleup_config_error")
+  if (!is.numeric(dominance_n) || length(dominance_n) != 1 || dominance_n < 1) {
+    rlang::abort("`dominance_n` must be a single positive integer.", class = "OECDscaleup_config_error")
   }
   if (missing(nace_revision)) {
     rlang::abort(
@@ -129,18 +129,18 @@ config_scaleup <- function(country,
                    class = "OECDscaleup_config_error")
     }
   }
-  financials_unit_default <- is.null(financials_unit)
-  if (financials_unit_default) {
-    financials_unit <- if (toupper(country) %in% country_patches$rescale_to_thousands) "EUR" else "EUR thousand"
+  monetary_unit_default <- is.null(monetary_unit)
+  if (monetary_unit_default) {
+    monetary_unit <- if (toupper(country) %in% country_settings$rescale_to_thousands) "EUR" else "EUR thousand"
   }
-  if (!identical(financials_unit, "EUR") && !identical(financials_unit, "EUR thousand")) {
-    rlang::abort("`financials_unit` must be \"EUR\" or \"EUR thousand\".", class = "OECDscaleup_config_error")
+  if (!identical(monetary_unit, "EUR") && !identical(monetary_unit, "EUR thousand")) {
+    rlang::abort("`monetary_unit` must be \"EUR\" or \"EUR thousand\".", class = "OECDscaleup_config_error")
   }
-  if (is.null(trade_value_unit)) {
-    trade_value_unit <- if (toupper(country) %in% country_patches$trade_values_in_eur) "EUR" else "EUR thousand"
+  if (is.null(trade_monetary_unit)) {
+    trade_monetary_unit <- if (toupper(country) %in% country_settings$trade_values_in_eur) "EUR" else "EUR thousand"
   }
-  if (!identical(trade_value_unit, "EUR") && !identical(trade_value_unit, "EUR thousand")) {
-    rlang::abort("`trade_value_unit` must be \"EUR\" or \"EUR thousand\".", class = "OECDscaleup_config_error")
+  if (!identical(trade_monetary_unit, "EUR") && !identical(trade_monetary_unit, "EUR thousand")) {
+    rlang::abort("`trade_monetary_unit` must be \"EUR\" or \"EUR thousand\".", class = "OECDscaleup_config_error")
   }
   if (!is.character(tl_classification) || length(tl_classification) != 1 ||
       !tl_classification %in% c("TL2024", "TL2021")) {
@@ -161,13 +161,13 @@ config_scaleup <- function(country,
       input_dir = input_dir,
       output_dir = output_dir,
       dominance = isTRUE(dominance),
-      dom_vars = dom_vars,
-      dom_num = as.integer(dom_num),
+      dominance_vars = dominance_vars,
+      dominance_n = as.integer(dominance_n),
       nace_revision = nace_revision,
       nace_rev21_from = if (is.null(nace_rev21_from)) NULL else as.integer(nace_rev21_from),
-      financials_unit = financials_unit,
-      financials_unit_default = financials_unit_default,
-      trade_value_unit = trade_value_unit,
+      monetary_unit = monetary_unit,
+      monetary_unit_default = monetary_unit_default,
+      trade_monetary_unit = trade_monetary_unit,
       tl_classification = tl_classification,
       analysis_years = analysis_years
     ),
@@ -183,13 +183,13 @@ print.scaleup_config <- function(x, ...) {
   cat("  output_dir: ", x$output_dir, "\n")
   cat("  NACE:       ", if (is.null(x$nace_rev21_from)) paste("Rev.", x$nace_revision) else
     sprintf("Rev. 2, Rev. 2.1 from %d", x$nace_rev21_from), "\n")
-  cat("  financials: ", x$financials_unit, "\n")
+  cat("  financials: ", x$monetary_unit, "\n")
   if (!is.null(x$tl_classification)) cat("  regions:    ", x$tl_classification, "\n")
   if (!is.null(x$analysis_years)) cat("  years:      ", paste(x$analysis_years, collapse = ", "), "\n")
   cat("  dominance:  ", x$dominance, "\n")
   if (x$dominance) {
-    cat("  dom_vars:   ", paste(x$dom_vars, collapse = ", "), "\n")
-    cat("  dom_num:    ", x$dom_num, "\n")
+    cat("  dominance_vars:   ", paste(x$dominance_vars, collapse = ", "), "\n")
+    cat("  dominance_n:    ", x$dominance_n, "\n")
   }
   invisible(x)
 }

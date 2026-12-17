@@ -11,10 +11,10 @@ config_scaleup(
   nace_revision,
   nace_rev21_from = NULL,
   dominance = FALSE,
-  dom_vars = c("employment", "turnover"),
-  dom_num = 2,
-  financials_unit = NULL,
-  trade_value_unit = NULL,
+  dominance_vars = c("employment", "turnover"),
+  dominance_n = 2,
+  monetary_unit = NULL,
+  trade_monetary_unit = NULL,
   tl_classification = "TL2024",
   analysis_years = "all"
 )
@@ -22,10 +22,10 @@ config_scaleup(
 \arguments{
 \item{country}{2-letter ISO country code (e.g. \code{"FR"}). Drives output file
 naming and several country-specific data patches inside
-\code{\link[=build_accounts_indicators]{build_accounts_indicators()}} (see \code{country_patches}).}
+\code{\link[=build_indicator_panel]{build_indicator_panel()}} (see \code{country_settings}).}
 
 \item{input_dir}{Folder holding \verb{base_financials_<country>} (and
-\verb{plants_RAW_<country>} if available), as \code{.dta} files or \code{.csv} files
+\verb{plants_<country>} if available), as \code{.dta} files or \code{.csv} files
 with a schema (\code{\link[=write_input_schema]{write_input_schema()}}). A \code{tl3_typology} or
 \code{exchange_rates} file there replaces the package's \link{tl3_typology} or
 \link{exchange_rates}. Must already exist.}
@@ -46,27 +46,27 @@ Rev. 2.1 after: the first year in Rev. 2.1 (with \code{nace_revision = "2"}).
 \code{NULL} (the default): one revision for every year.}
 
 \item{dominance}{Logical; if \code{TRUE}, every output table gains \verb{dom_<var>}
-disclosure-control columns for each variable in \code{dom_vars}. Default
+disclosure-control columns for each variable in \code{dominance_vars}. Default
 \code{FALSE}.}
 
-\item{dom_vars}{Character vector of variables the dominance ratio is
+\item{dominance_vars}{Character vector of variables the dominance ratio is
 computed on (only used if \code{dominance = TRUE}). Default
 \code{c("employment", "turnover")}.}
 
-\item{dom_num}{Number of top units defining the dominance ratio (e.g. \code{2}
+\item{dominance_n}{Number of top units defining the dominance ratio (e.g. \code{2}
 means "share held by the 2 largest firms"). Default \code{2}.}
 
-\item{financials_unit}{The unit of the money variables in
+\item{monetary_unit}{The unit of the money variables in
 \code{base_financials}: \code{"EUR thousand"} (as the variable dictionary asks) or
 \code{"EUR"} (divided by 1000 on input). \code{NULL} (the default): EUR for the
-countries in \code{country_patches$rescale_to_thousands}, EUR thousand
+countries in \code{country_settings$rescale_to_thousands}, EUR thousand
 otherwise. The build
 stops when turnover per employee does not fit EUR thousand after this step.}
 
-\item{trade_value_unit}{Trade package only: the unit of \code{trade_value} in
-\verb{trade_RAW_<country>}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
+\item{trade_monetary_unit}{Trade package only: the unit of \code{trade_value} in
+\verb{trade_transactions_<country>}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
 \code{NULL} (the default): EUR for PT and HU, EUR thousand otherwise
-(\code{country_patches$trade_values_in_eur}).}
+(\code{country_settings$trade_values_in_eur}).}
 
 \item{tl_classification}{The OECD territorial classification of the region
 codes (\code{region_2d}, \code{region_3d}): \code{"TL2024"} (the default; NUTS 2024 for

@@ -42,12 +42,12 @@ persistence_category_groups <- function() {
 #' @keywords internal
 classify_scaling_var <- function(f_hg, f_grvar3y, f_rev) {
   x <- rep(NA_real_, length(f_hg))
-  x <- stata_replace(x, stata_num(f_hg) == 1, 6)
-  x <- stata_replace(x, !is.na(f_grvar3y) & f_grvar3y > 0.10 & stata_num(f_hg) == 0, 5)
-  x <- stata_replace(x, stata_num(f_grvar3y) >= -0.10 & stata_num(f_grvar3y) <= 0.10, 4)
-  x <- stata_replace(x, stata_num(f_grvar3y) < -0.10 & stata_num(f_rev) == 0, 3)
-  x <- stata_replace(x, stata_num(f_rev) == 1, 2)
-  x <- stata_replace(x, is.na(f_grvar3y), 1)
+  x <- replace_where(x, na_as_largest(f_hg) == 1, 6)
+  x <- replace_where(x, !is.na(f_grvar3y) & f_grvar3y > 0.10 & na_as_largest(f_hg) == 0, 5)
+  x <- replace_where(x, na_as_largest(f_grvar3y) >= -0.10 & na_as_largest(f_grvar3y) <= 0.10, 4)
+  x <- replace_where(x, na_as_largest(f_grvar3y) < -0.10 & na_as_largest(f_rev) == 0, 3)
+  x <- replace_where(x, na_as_largest(f_rev) == 1, 2)
+  x <- replace_where(x, is.na(f_grvar3y), 1)
   x
 }
 
@@ -55,11 +55,11 @@ classify_scaling_var <- function(f_hg, f_grvar3y, f_rev) {
 #' @keywords internal
 classify_other_var <- function(f_othhg, f_othgrvar3y) {
   x <- rep(NA_real_, length(f_othhg))
-  x <- stata_replace(x, stata_num(f_othhg) == 1, 6)
-  x <- stata_replace(x, !is.na(f_othgrvar3y) & f_othgrvar3y > 0.10 & stata_num(f_othhg) == 0, 5)
-  x <- stata_replace(x, stata_num(f_othgrvar3y) >= -0.10 & stata_num(f_othgrvar3y) <= 0.10, 4)
-  x <- stata_replace(x, stata_num(f_othgrvar3y) < -0.10, 3)
-  x <- stata_replace(x, is.na(f_othgrvar3y), 1)
+  x <- replace_where(x, na_as_largest(f_othhg) == 1, 6)
+  x <- replace_where(x, !is.na(f_othgrvar3y) & f_othgrvar3y > 0.10 & na_as_largest(f_othhg) == 0, 5)
+  x <- replace_where(x, na_as_largest(f_othgrvar3y) >= -0.10 & na_as_largest(f_othgrvar3y) <= 0.10, 4)
+  x <- replace_where(x, na_as_largest(f_othgrvar3y) < -0.10, 3)
+  x <- replace_where(x, is.na(f_othgrvar3y), 1)
   x
 }
 
@@ -68,23 +68,23 @@ classify_other_var <- function(f_othhg, f_othgrvar3y) {
 #' @keywords internal
 classify_pre_scaling_var <- function(l_hg, l_grvar3y, birth_year, born_after = 2011) {
   x <- rep(NA_real_, length(l_hg))
-  x <- stata_replace(x, stata_num(l_hg) == 1, 6)
-  x <- stata_replace(x, !is.na(l_grvar3y) & l_grvar3y > 0.10 & stata_num(l_hg) == 0, 5)
-  x <- stata_replace(x, stata_num(l_grvar3y) >= -0.10 & stata_num(l_grvar3y) <= 0.10, 4)
-  x <- stata_replace(x, stata_num(l_grvar3y) < -0.10, 3)
-  x <- stata_replace(x, !is.na(birth_year) & birth_year > born_after, 2)
-  x <- stata_replace(x, is.na(l_grvar3y) & stata_num(birth_year) <= born_after, 1)
+  x <- replace_where(x, na_as_largest(l_hg) == 1, 6)
+  x <- replace_where(x, !is.na(l_grvar3y) & l_grvar3y > 0.10 & na_as_largest(l_hg) == 0, 5)
+  x <- replace_where(x, na_as_largest(l_grvar3y) >= -0.10 & na_as_largest(l_grvar3y) <= 0.10, 4)
+  x <- replace_where(x, na_as_largest(l_grvar3y) < -0.10, 3)
+  x <- replace_where(x, !is.na(birth_year) & birth_year > born_after, 2)
+  x <- replace_where(x, is.na(l_grvar3y) & na_as_largest(birth_year) <= born_after, 1)
   x
 }
 
-#' The columns of accounts_indicators one (hgstub, def) pass uses
+#' The columns of indicator_panel one (hgstub, def) pass uses
 #' @keywords internal
 persistence_columns <- function(data, spec, config) {
   used <- c(
     "idf", "year", "employment", "turnover", "L3employment", "L3turnover", "entry", "exit",
     "birth_year", "exit_acq", spec$hg, spec$othhg, spec$grvar3y, spec$othgrvar3y,
     spec$grvar1y, spec$othgrvar1y, persistence_category_groups(),
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   )
   data[intersect(names(data), used)]
 }
@@ -96,7 +96,7 @@ persistence_exit_acq_f3 <- function(data) {
   }
   f1 <- panel_lead(data$exit_acq, 1, data$idf, data$year)
   f2 <- panel_lead(data$exit_acq, 2, data$idf, data$year)
-  as.integer(stata_num(data$exit_acq) == 1 | stata_num(f1) == 1 | stata_num(f2) == 1)
+  as.integer(na_as_largest(data$exit_acq) == 1 | na_as_largest(f1) == 1 | na_as_largest(f2) == 1)
 }
 
 #' @keywords internal
@@ -111,7 +111,7 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
   if (isTRUE(config$dominance)) {
     dom <- grp %>%
       dplyr::summarise(
-        dplyr::across(dplyr::all_of(config$dom_vars), ~ dominance_share(.x, config$dom_num), .names = "dom_{.col}"),
+        dplyr::across(dplyr::all_of(config$dominance_vars), ~ dominance_share(.x, config$dominance_n), .names = "dom_{.col}"),
         .groups = "drop"
       )
     cell <- dplyr::left_join(cell, dom, by = c(follow_col, group, "year"))
@@ -136,11 +136,11 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
 #' entrant/incumbent/exiting status). The cohorts are set by
 #' `config_scaleup(analysis_years = )`, see [table_years()]. Iterates
 #' over 8 `(hgstub, def)` HGF-definition combinations, each starting fresh
-#' from `accounts_indicators` — nothing computed for one combination carries
+#' from `indicator_panel` — nothing computed for one combination carries
 #' into the next.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()].
+#' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A named list with up to 3 elements — `transitions`,
 #'   `evolutions_p1`, `evolutions_p2` — each a data frame (see
 #'   `vignette("output-tables")`), or absent from the list if this country's
@@ -148,10 +148,10 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
 #'   requirement for that output (a short panel may produce none of the 3
 #'   CSVs).
 #' @export
-compute_persistence <- function(config, accounts_indicators) {
+compute_persistence <- function(config, indicator_panel) {
   list(
-    transitions = compute_transitions(config, accounts_indicators),
-    evolutions = compute_evolutions(config, accounts_indicators)
+    transitions = compute_transitions(config, indicator_panel),
+    evolutions = compute_evolutions(config, indicator_panel)
   ) -> parts
 
   out <- list()
@@ -162,19 +162,19 @@ compute_persistence <- function(config, accounts_indicators) {
 }
 
 #' @keywords internal
-compute_transitions <- function(config, accounts_indicators) {
+compute_transitions <- function(config, indicator_panel) {
   groups <- persistence_category_groups()
   accumulator <- list()
 
   for (combo in persistence_hg_combinations()) {
     spec <- persistence_hg_spec(combo$hgstub, combo$def)
-    data <- persistence_columns(accounts_indicators, spec, config) # fresh, unmodified copy every iteration
+    data <- persistence_columns(indicator_panel, spec, config) # fresh, unmodified copy every iteration
 
     cohorts <- table_years(config, min(data$year), max(data$year), "transitions")
     if (!length(cohorts)) next
 
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg)) {
-      data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year)) # stored as float
+      data[[paste0("F3", v)]] <- as_float32(panel_lead(data[[v]], 3, data$idf, data$year)) # stored as float
     }
     f3grvar3y <- panel_lead(data[[spec$grvar3y]], 3, data$idf, data$year)
     f3othgrvar3y <- panel_lead(data[[spec$othgrvar3y]], 3, data$idf, data$year)
@@ -200,8 +200,8 @@ compute_transitions <- function(config, accounts_indicators) {
     data$FOLLOW <- classify_scaling_var(data[[paste0("F3", spec$hg)]], f3grvar3y, f3rev)
     data$FOLLOW_othvar <- classify_other_var(data[[paste0("F3", spec$othhg)]], f3othgrvar3y)
     if (!is.null(f3_exit_acq)) {
-      data$FOLLOW <- ifelse(stata_num(f3_exit_acq) == 1, 0, data$FOLLOW)
-      data$FOLLOW_othvar <- ifelse(stata_num(f3_exit_acq) == 1, 0, data$FOLLOW_othvar)
+      data$FOLLOW <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW)
+      data$FOLLOW_othvar <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW_othvar)
     }
 
     for (group in intersect(groups, names(data))) {
@@ -262,7 +262,7 @@ collapse_evolution_cell <- function(data, by_cols, hg, config, suppress = FALSE)
   if (isTRUE(config$dominance)) {
     dom <- grp %>%
       dplyr::summarise(
-        dplyr::across(dplyr::all_of(config$dom_vars), ~ dominance_share(.x, config$dom_num), .names = "dom_{.col}"),
+        dplyr::across(dplyr::all_of(config$dominance_vars), ~ dominance_share(.x, config$dominance_n), .names = "dom_{.col}"),
         .groups = "drop"
       )
     cell <- dplyr::left_join(cell, dom, by = by_cols)
@@ -280,14 +280,14 @@ collapse_evolution_cell <- function(data, by_cols, hg, config, suppress = FALSE)
 }
 
 #' @keywords internal
-compute_evolutions <- function(config, accounts_indicators) {
+compute_evolutions <- function(config, indicator_panel) {
   groups <- persistence_category_groups()
   acc_p1 <- list()
   acc_p2 <- list()
 
   for (combo in persistence_hg_combinations()) {
     spec <- persistence_hg_spec(combo$hgstub, combo$def)
-    panel <- persistence_columns(accounts_indicators, spec, config) # fresh, unmodified copy every iteration
+    panel <- persistence_columns(indicator_panel, spec, config) # fresh, unmodified copy every iteration
     for (t in table_years(config, min(panel$year), max(panel$year), "evolutions")) {
       cells <- evolution_cohort(panel, spec, t, groups, config)
       acc_p1 <- c(acc_p1, cells$p1)
@@ -328,23 +328,23 @@ evolution_cohort <- function(data, spec, t, groups, config) {
   acc_p1 <- list()
   acc_p2 <- list()
   {
-    keep_tmp <- as.integer(stata_num(data[[spec$hg]]) == 1 & data$year == t)
+    keep_tmp <- as.integer(na_as_largest(data[[spec$hg]]) == 1 & data$year == t)
     keep <- group_fill(keep_tmp, data$idf, "max")
     data <- data[keep == 1, ]
     if (nrow(data) == 0) return(list())
 
     # every copy is stored as float
     for (v in c("employment", "turnover", "idf", spec$hg, spec$othhg, spec$grvar3y, spec$othgrvar3y)) {
-      data[[paste0("F3", v)]] <- stata_float(panel_lead(data[[v]], 3, data$idf, data$year))
+      data[[paste0("F3", v)]] <- as_float32(panel_lead(data[[v]], 3, data$idf, data$year))
     }
     for (v in c(spec$grvar3y, spec$othgrvar3y, spec$hg, spec$othhg)) {
-      data[[paste0("L3", v)]] <- stata_float(panel_lag(data[[v]], 3, data$idf, data$year))
+      data[[paste0("L3", v)]] <- as_float32(panel_lag(data[[v]], 3, data$idf, data$year))
     }
-    data[[paste0("L6", spec$lab)]] <- stata_float(panel_lag(data[[spec$lab]], 6, data$idf, data$year))
-    data[[paste0("L6", spec$othlab)]] <- stata_float(panel_lag(data[[spec$othlab]], 6, data$idf, data$year))
+    data[[paste0("L6", spec$lab)]] <- as_float32(panel_lag(data[[spec$lab]], 6, data$idf, data$year))
+    data[[paste0("L6", spec$othlab)]] <- as_float32(panel_lag(data[[spec$othlab]], 6, data$idf, data$year))
 
     for (v in c("entry", "exit")) {
-      v_year <- ifelse(stata_num(data[[v]]) == 1, data$year, NA_real_)
+      v_year <- ifelse(na_as_largest(data[[v]]) == 1, data$year, NA_real_)
       # (stats::ave: a supplied `exit` may flag several years, whose mean must be R's)
       data[[paste0(v, "_year")]] <- stats::ave(v_year, data$idf, FUN = function(x) mean(x, na.rm = TRUE))
       data[[paste0(v, "_year")]][is.nan(data[[paste0(v, "_year")]])] <- NA_real_
@@ -356,7 +356,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
     f3idf <- panel_lead(data$idf, 3, data$idf, data$year)
     data$incumbent <- as.integer(!is.na(l6idf) & !is.na(f3idf))
     data$entrant <- as.integer(is.na(l6idf) & !is.na(data$entry_year) & data$entry_year > t - 6)
-    data$exiting <- as.integer(is.na(f3idf) & stata_num(data$exit_year) < t + 3)
+    data$exiting <- as.integer(is.na(f3idf) & na_as_largest(data$exit_year) < t + 3)
 
     f3_exit_acq <- persistence_exit_acq_f3(data)
 
@@ -380,7 +380,7 @@ evolution_cohort <- function(data, spec, t, groups, config) {
     )
     data$FOLLOW <- classify_scaling_var(data[[paste0("F3", spec$hg)]], data[[paste0("F3", spec$grvar3y)]], f3rev)
     if (!is.null(f3_exit_acq)) {
-      data$FOLLOW <- ifelse(stata_num(f3_exit_acq) == 1, 0, data$FOLLOW)
+      data$FOLLOW <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW)
     }
     data$FOLLOW_othvar <- classify_other_var(data[[paste0("F3", spec$othhg)]], data[[paste0("F3", spec$othgrvar3y)]])
     # NB: FOLLOW_othvar gets no exit_acq override in evolutions (unlike in transitions).

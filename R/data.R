@@ -1,7 +1,7 @@
 #' OECD regional typology of small (TL3) regions
 #'
 #' The OECD territorial classification of small (TL3) regions, with their
-#' typologies. [build_accounts_indicators()] joins it to `region_3d` to give
+#' typologies. [build_indicator_panel()] joins it to `region_3d` to give
 #' the urban/rural breakdown `typology_UR` (from the access-to-cities
 #' typology), for the classification declared in
 #' `config_scaleup(tl_classification = )`: `"TL2024"` (the default; NUTS 2024
@@ -24,7 +24,7 @@
 #' each classification.
 #'
 #' A `tl3_typology.dta` in the input folder replaces this table in
-#' [run_scaleup_pipeline()] and [run_trade_pipeline()]; a table without a
+#' [run_baseline()] and [run_trade()]; a table without a
 #' `classification` column is used as it is.
 #'
 #' @format A data frame, one row per classification and TL3 region:
@@ -59,9 +59,9 @@
 #' Annual average euro exchange rates
 #'
 #' Annual averages of the euro exchange rate (units of national currency per
-#' euro) for the non-euro countries in `country_patches$non_euro`: Canada
+#' euro) for the non-euro countries in `country_settings$non_euro`: Canada
 #' (CAD), Denmark (DKK), Croatia (HRK), Hungary (HUF) and Romania (RON).
-#' [build_accounts_indicators()] converts `turnover` to national currency with
+#' [build_indicator_panel()] converts `turnover` to national currency with
 #' them before computing turnover growth, so that growth rates are not moved
 #' by the exchange rate. Without a rate for a year, the turnover growth of that
 #' year is missing; `check_inputs()` reports such years.
@@ -81,7 +81,7 @@
 #' version.
 #'
 #' An `exchange_rates.dta` in the input folder replaces this table in
-#' [run_scaleup_pipeline()] and [run_trade_pipeline()].
+#' [run_baseline()] and [run_trade()].
 #'
 #' @format A data frame with one row per currency and year:
 #' \describe{
@@ -100,15 +100,15 @@
 #'
 #' The input variables the OECD Scale Up project asks for, one row per
 #' variable of each input file: the firm-level panel `base_financials`, the
-#' optional establishment file `plants_RAW` and, for the trade package, the
-#' transaction-level `trade_RAW`. It carries the OECD variable dictionary
+#' optional establishment file `plants` and, for the trade package, the
+#' transaction-level `trade_transactions`. It carries the OECD variable dictionary
 #' (definitions, formats, codings, sources, priorities and notes) and adds
 #' what this package does with each variable. `vignette("input-data")` and
 #' `vignette("input-trade-data")` are built from it.
 #'
 #' @format A data frame with one row per dataset and variable:
 #' \describe{
-#'   \item{dataset}{`"base_financials"`, `"plants_RAW"` or `"trade_RAW"`.}
+#'   \item{dataset}{`"base_financials"`, `"plants"` or `"trade_transactions"`.}
 #'   \item{file}{File name the pipeline reads from `input_dir`; `<CT>` is
 #'     the two-letter country code of [config_scaleup()].}
 #'   \item{variable}{Variable name, as the pipeline expects it.}
@@ -129,8 +129,8 @@
 #'     present) or `"not used"`.}
 #'   \item{package_use}{What the package does with the variable.}
 #'   \item{money}{`TRUE` for money variables, expected in EUR thousand and
-#'     divided by 1000 when `financials_unit = "EUR"` (for `trade_value`:
-#'     `trade_value_unit = "EUR"`).}
+#'     divided by 1000 when `monetary_unit = "EUR"` (for `trade_value`:
+#'     `trade_monetary_unit = "EUR"`).}
 #'   \item{negatives_missing}{`TRUE` if the build sets negative values to
 #'     missing.}
 #' }
@@ -141,7 +141,7 @@
 #' Output dictionary: every column of every output table
 #'
 #' One row per column of the tables the pipelines write
-#' ([run_scaleup_pipeline()], [run_scaler_analysis()], [run_trade_pipeline()]),
+#' ([run_baseline()], [run_high_growth_scalers()], [run_trade()]),
 #' with its definition. The codes those tables use (samples, categories,
 #' classes, types, model terms) are in [output_codes]. The article
 #' `vignette("output-tables")` presents both.
@@ -158,7 +158,7 @@
 #'   \item{part}{`"Baseline"`, `"Scaler analysis"` or `"Trade (optional)"`.}
 #'   \item{function}{The function that computes the table.}
 #'   \item{column}{The column name; `dom_<var>` stands for one column per
-#'     variable in `dom_vars` (only with `dominance = TRUE`).}
+#'     variable in `dominance_vars` (only with `dominance = TRUE`).}
 #'   \item{definition}{What the column holds.}
 #'   \item{needs}{Input variables the column needs beyond the required ones
 #'     (empty if none); without them the column is missing or empty.}

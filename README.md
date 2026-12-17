@@ -63,9 +63,9 @@ cfg <- config_scaleup(
 )
 
 check_inputs(cfg)          # checks the input files (counts only)
-run_scaleup_pipeline(cfg)  # the baseline tables
-run_scaler_analysis(cfg)   # top scalers and scalers to mid-caps
-run_trade_pipeline(cfg)    # optional: trade
+run_baseline(cfg)  # the baseline tables
+run_high_growth_scalers(cfg)   # top scalers and scalers to mid-caps
+run_trade(cfg)    # optional: trade
 ```
 
 No real data ship with the package; `example_scaleup_data()` simulates

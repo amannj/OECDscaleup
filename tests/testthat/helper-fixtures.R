@@ -12,7 +12,7 @@ local_test_dir <- function() {
 }
 
 #' A small multi-firm panel exercising the main code paths in
-#' build_accounts_indicators(): a steady firm, a 20%-employment-growth scaler,
+#' build_indicator_panel(): a steady firm, a 20%-employment-growth scaler,
 #' a shrinking firm, an entrant, an exiter, and a firm with missing optional
 #' financials.
 make_base_financials <- function() {

@@ -39,22 +39,22 @@
 #'   at t-3, else at t).
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param accounts_indicators The output of [build_accounts_indicators()]
+#' @param indicator_panel The output of [build_indicator_panel()]
 #'   (with the trade columns when built with a trade panel: then `L3exporter`
 #'   is a breakdown too).
 #' @param cutoffs Named cut-offs: values >= 1 are a number of firms, values
 #'   below 1 a share of the ranked scalers.
 #' @param joint_growth If `TRUE`, rank only scalers whose other variable also
 #'   grew over t-3..t (turnover for employment scalers, employment for
-#'   turnover scalers). [run_scaler_analysis()] reports both versions.
+#'   turnover scalers). [run_high_growth_scalers()] reports both versions.
 #' @return A tibble.
 #' @export
-compute_top_scalers <- function(config, accounts_indicators,
+compute_top_scalers <- function(config, indicator_panel,
                                 cutoffs = c(top50 = 50, p1 = 0.01, p5 = 0.05, p10 = 0.10, p25 = 0.25),
                                 joint_growth = FALSE) {
   stopifnot(is.numeric(cutoffs), length(names(cutoffs)) == length(cutoffs), all(cutoffs > 0),
             is.logical(joint_growth), length(joint_growth) == 1)
-  data <- accounts_indicators
+  data <- indicator_panel
   data$ALL <- 1L
   data$firms <- 1L
   data <- add_findep_ratios(data)
@@ -86,7 +86,7 @@ compute_top_scalers <- function(config, accounts_indicators,
   }
   cell_cols <- intersect(c(
     "year", "firms", categories, median_vars, mean_vars, share_vars, ".S3pos_employment", ".S3pos_turnover",
-    if (isTRUE(config$dominance)) config$dom_vars
+    if (isTRUE(config$dominance)) config$dominance_vars
   ), names(data))
 
   results <- list()
@@ -125,7 +125,7 @@ compute_top_scalers <- function(config, accounts_indicators,
 #' The ranked population (scalers with 10 to fewer than 250 employees at t-3,
 #' from the fourth panel year, observed at t-3, not acquisition-driven, all
 #' three indices defined) and, per index and cut-off, the firm-years within it.
-#' Also used by [compute_midcap_transitions()] to follow top scalers.
+#' Also used by [compute_midcap_crossings()] to follow top scalers.
 #' @return A list of samples in output order, each `list(name, rows, n_ranked,
 #'   k)`: rows of `data`, the scalers ranked that year and the rank cut-off
 #'   (NA for the `_ranked` sample).
@@ -134,7 +134,7 @@ top_scaler_membership <- function(data, cutoffs, joint_growth = FALSE) {
   first_year <- min(data$year)
   l3idf <- panel_lag(data$idf, 3, data$idf, data$year)
   l3e <- data$L3employment
-  clean <- if (has_column(data, "acquisition")) stata_num(data$acquisition) != 1 else TRUE
+  clean <- if (has_column(data, "acquisition")) na_as_largest(data$acquisition) != 1 else TRUE
   base <- data$year >= first_year + 3 & !is.na(l3e) & l3e > 0 & l3e < 250 & !is.na(l3idf) & clean
   chains <- list(rel = c("rel", "abs", "bs"), abs = c("abs", "rel", "bs"), bs = c("bs", "abs", "rel"))
   out <- list()
@@ -143,7 +143,7 @@ top_scaler_membership <- function(data, cutoffs, joint_growth = FALSE) {
   for (spec in specs) {
     if (!has_column(data, spec$scaler)) next
     idx <- top_scaler_indices(data[[spec$var]], data[[paste0("L3", spec$var)]])
-    ranked <- base & stata_num(data[[spec$scaler]]) == 1 & !is.na(idx$rel) & !is.na(idx$abs) & !is.na(idx$bs)
+    ranked <- base & na_as_largest(data[[spec$scaler]]) == 1 & !is.na(idx$rel) & !is.na(idx$abs) & !is.na(idx$bs)
     if (joint_growth) {
       other <- as.double(data[[spec$other]]) - as.double(data[[paste0("L3", spec$other)]])
       ranked <- ranked & !is.na(other) & other > 0
@@ -228,7 +228,7 @@ top_scaler_cells <- function(sdf, cat, median_vars, mean_vars, share_vars, confi
   if (isTRUE(config$dominance)) {
     dom <- dplyr::summarise(
       grp,
-      dplyr::across(dplyr::all_of(intersect(config$dom_vars, names(sdf))), ~ dominance_share(.x, config$dom_num),
+      dplyr::across(dplyr::all_of(intersect(config$dominance_vars, names(sdf))), ~ dominance_share(.x, config$dominance_n),
                     .names = "dom_{.col}"),
       .groups = "drop"
     )

@@ -8,7 +8,7 @@ test_that("classify_scaling_var assigns each of the 6 tiers correctly", {
   expect_equal(classify_scaling_var(0, NA, 0), 1) # missing info (overrides earlier tiers)
 })
 
-test_that("classify_scaling_var: missing hg/rev compare FALSE/definite, not NA (stata_num semantics)", {
+test_that("classify_scaling_var: missing hg/rev compare FALSE/definite, not NA (na_as_largest semantics)", {
   # a missing hg must not satisfy tier 6, and must not block tier 4/5 evaluation
   expect_equal(classify_scaling_var(NA, 0.0, 0), 4)
 })
@@ -17,7 +17,7 @@ test_that("classify_scaling_var: a real declining value with unresolved reversal
   # A gap in the tier rules, kept by design: grvar3y = -0.15 is real and
   # < -0.10, so tier 1 ("is.na(grvar3y)") never fires; but tier 3 additionally
   # requires `rev == 0`, which is FALSE (not TRUE) when rev itself is missing
-  # (see stata_num()) - so tier 3 doesn't fire either. No tier matches, so the
+  # (see na_as_largest()) - so tier 3 doesn't fire either. No tier matches, so the
   # result stays at its initial NA: the row is unclassified.
   expect_true(is.na(classify_scaling_var(0, -0.15, NA)))
 })
@@ -49,7 +49,7 @@ test_that("classify_pre_scaling_var uses birth_year for the 'Entry' tier (2)", {
 test_that("classify_pre_scaling_var: Entry tier requires a non-missing, post-2011 birth_year", {
   expect_equal(classify_pre_scaling_var(0, NA, 2011), 1) # exactly 2011 does not qualify (> 2011 required)
   # both grvar3y and birth_year missing: tier 1 also requires birth_year <= 2011
-  # (FALSE for a missing birth_year, same stata_num() reasoning as above), so -
+  # (FALSE for a missing birth_year, same na_as_largest() reasoning as above), so -
   # like the classify_scaling_var gap above - this row is left unclassified.
   expect_true(is.na(classify_pre_scaling_var(0, NA, NA)))
 })

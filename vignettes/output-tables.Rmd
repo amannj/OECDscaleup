@@ -42,9 +42,9 @@ The input data are described in `vignette("input-data")` and
 
 * **Files.** The tables are CSV files in `output_dir`, named
   `<prefix>_<table>_<CT>.csv`, where `<CT>` is the two-letter country code:
-  `n13_` for the baseline tables (`run_scaleup_pipeline()`), `sa_` for the
-  scaler analysis (`run_scaler_analysis()`) and `n16_` for the trade tables
-  (`run_trade_pipeline()`). Empty cells are missing values.
+  `n13_` for the baseline tables (`run_baseline()`), `sa_` for the
+  scaler analysis (`run_high_growth_scalers()`) and `n16_` for the trade tables
+  (`run_trade()`). Empty cells are missing values.
 * **Rows are cells, never firms.** Each row summarises a group of firms: for
   example the employment scalers of 2017 in the size class 10-19. The
   columns `sample`, `category` and `group` say which firms (see

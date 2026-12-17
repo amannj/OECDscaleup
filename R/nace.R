@@ -99,31 +99,31 @@ nace_section <- function(s2, revision = c("2", "2.1")) {
 
 #' Stop when turnover per employee does not fit EUR thousand
 #'
-#' After the rescaling of `config$financials_unit = "EUR"`, money is in EUR
+#' After the rescaling of `config$monetary_unit = "EUR"`, money is in EUR
 #' thousand. Firms with 10-49 employees have a median turnover per employee of
 #' about 20-500 (EUR 20,000-500,000) in European data; above 5,000 (EUR 5 m per
 #' person) the values are euros, below 1 (EUR 1,000) not EUR thousand either.
 #' @noRd
-check_financials_unit <- function(data, config) {
+check_monetary_unit <- function(data, config) {
   emp <- as.double(data$employment)
   to <- as.double(data$turnover)
   small <- !is.na(emp) & emp >= 10 & emp < 50 & !is.na(to)
   if (sum(small) < 30) return(invisible(NULL)) # too few firms to judge
   per_head <- stats::median(to[small] / emp[small])
-  declared <- sprintf("`financials_unit` is \"%s\"%s", config$financials_unit,
-                      if (isTRUE(config$financials_unit_default)) " (the default for this country)" else "")
+  declared <- sprintf("`monetary_unit` is \"%s\"%s", config$monetary_unit,
+                      if (isTRUE(config$monetary_unit_default)) " (the default for this country)" else "")
   if (per_head > 5000) {
     rlang::abort(c(
       "Turnover looks like EUR, not EUR thousand.",
       "*" = "Firms with 10-49 employees have a median turnover per employee above 5,000 (EUR 5 m).",
-      "i" = paste0(declared, ". Set financials_unit = \"EUR\" in config_scaleup() if the data are in euros.")
+      "i" = paste0(declared, ". Set monetary_unit = \"EUR\" in config_scaleup() if the data are in euros.")
     ), class = "OECDscaleup_data_error")
   }
   if (per_head < 1) {
     rlang::abort(c(
       "Turnover looks too small for EUR thousand.",
       "*" = "Firms with 10-49 employees have a median turnover per employee below 1 (EUR 1,000).",
-      "i" = paste0(declared, ". The variable dictionary asks for EUR thousand; financials_unit = \"EUR\" divides by 1000.")
+      "i" = paste0(declared, ". The variable dictionary asks for EUR thousand; monetary_unit = \"EUR\" divides by 1000.")
     ), class = "OECDscaleup_data_error")
   }
   invisible(NULL)

@@ -11,7 +11,7 @@ dominance_share(x, top_n)
 or \code{turnover}).}
 
 \item{top_n}{Number of top units defining the dominance ratio (
-\code{dominance$dom_num} from \code{\link[=config_scaleup]{config_scaleup()}}).}
+\code{dominance$dominance_n} from \code{\link[=config_scaleup]{config_scaleup()}}).}
 }
 \value{
 A single numeric value in \verb{[0, 1]}, or \code{NA}.

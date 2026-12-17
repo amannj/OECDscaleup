@@ -3,8 +3,8 @@ test_that("config_scaleup builds a valid config with sensible defaults", {
   expect_s3_class(cfg, "scaleup_config")
   expect_equal(cfg$country, "FR") # uppercased
   expect_false(cfg$dominance)
-  expect_equal(cfg$dom_vars, c("employment", "turnover"))
-  expect_equal(cfg$dom_num, 2L)
+  expect_equal(cfg$dominance_vars, c("employment", "turnover"))
+  expect_equal(cfg$dominance_n, 2L)
 })
 
 test_that("config_scaleup rejects a malformed country code", {
@@ -36,20 +36,20 @@ test_that("config_scaleup rejects a non-boolean dominance flag", {
   )
 })
 
-test_that("config_scaleup requires dom_vars when dominance is TRUE", {
+test_that("config_scaleup requires dominance_vars when dominance is TRUE", {
   expect_error(
-    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dominance = TRUE, dom_vars = character(0)),
+    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dominance = TRUE, dominance_vars = character(0)),
     class = "OECDscaleup_config_error"
   )
 })
 
-test_that("config_scaleup rejects a non-positive dom_num", {
+test_that("config_scaleup rejects a non-positive dominance_n", {
   expect_error(
-    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dom_num = 0),
+    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dominance_n = 0),
     class = "OECDscaleup_config_error"
   )
   expect_error(
-    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dom_num = -1),
+    config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), dominance_n = -1),
     class = "OECDscaleup_config_error"
   )
 })

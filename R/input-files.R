@@ -1,10 +1,10 @@
 # Input files in .dta or .csv: the package reads what it gets.
 #
-# Every input file (base_financials_<CT>, plants_RAW_<CT>, trade_RAW_<CT>, and the optional
+# Every input file (base_financials_<CT>, plants_<CT>, trade_transactions_<CT>, and the optional
 # tl3_typology, exchange_rates) may be a .dta file or a CSV file. A CSV file comes with a
 # schema, <file>_schema.csv, giving the type of each column, so that codes stay text (leading
 # zeros of product and region codes) and numbers stay numbers. The intermediate panels
-# (accounts_indicators_<CT>, trade_accounts_indicators_<CT>) are written in the format of
+# (indicator_panel_<CT>, trade_indicator_panel_<CT>) are written in the format of
 # base_financials.
 
 SCHEMA_TYPES <- c("numeric", "integer", "string")
@@ -139,10 +139,10 @@ write_panel <- function(data, dir, stem, format) {
     if (format == "dta") file.remove(schema_path(other)[file.exists(schema_path(other))])
   }
   if (format == "dta") {
-    haven::write_dta(as_stata_accounts(data), file.path(dir, paste0(stem, ".dta")))
+    haven::write_dta(to_dta_panel(data), file.path(dir, paste0(stem, ".dta")))
   } else {
     path <- file.path(dir, paste0(stem, ".csv"))
-    attrs <- c("stata_encode_levels", "age_cat_labels")
+    attrs <- c("code_table", "age_cat_labels")
     for (a in attrs) attr(data, a) <- NULL
     data <- as.data.frame(data)
     for (v in names(data)) if (inherits(data[[v]], "haven_labelled")) data[[v]] <- as.vector(haven::zap_labels(data[[v]]))
@@ -174,7 +174,7 @@ write_panel <- function(data, dir, stem, format) {
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param datasets The files to write a schema for: any of
-#'   `"base_financials"`, `"plants_RAW"`, `"trade_RAW"`.
+#'   `"base_financials"`, `"plants"`, `"trade_transactions"`.
 #' @param dir The folder of the data files; by default `config$input_dir`.
 #' @param overwrite Replace a schema that is already there.
 #' @return Invisibly, the paths of the schemas written.
@@ -184,9 +184,9 @@ write_panel <- function(data, dir, stem, format) {
 #' p <- write_input_schema(cfg, "base_financials")
 #' head(read.csv(p))
 #' @export
-write_input_schema <- function(config, datasets = c("base_financials", "plants_RAW", "trade_RAW"),
+write_input_schema <- function(config, datasets = c("base_financials", "plants", "trade_transactions"),
                                dir = config$input_dir, overwrite = FALSE) {
-  datasets <- match.arg(datasets, c("base_financials", "plants_RAW", "trade_RAW"), several.ok = TRUE)
+  datasets <- match.arg(datasets, c("base_financials", "plants", "trade_transactions"), several.ok = TRUE)
   written <- character()
   for (ds in datasets) {
     csv <- file.path(dir, paste0(ds, "_", config$country, ".csv"))

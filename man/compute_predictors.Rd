@@ -4,12 +4,12 @@
 \alias{compute_predictors}
 \title{Classify scalers by pre-period predictor quartile and regress scaling on them}
 \usage{
-compute_predictors(config, accounts_indicators)
+compute_predictors(config, indicator_panel)
 }
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{accounts_indicators}{The output of \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}.}
+\item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
 A named list with \code{desc_predictors} and \code{regs_predictors} data
@@ -19,7 +19,7 @@ precondition isn't met.
 \description{
 The
 entire procedure is a no-op unless \code{added_value}, \code{tangible_fixed_assets},
-and \code{labour_costs} all exist in \code{accounts_indicators}. First classifies
+and \code{labour_costs} all exist in \code{indicator_panel}. First classifies
 first-time-eligible scalers into 6 "driver" types based on which
 pre-period predictor(s) (productivity, capital intensity, wages) sit in
 the top sector-year quartile, then fits a battery of linear-probability

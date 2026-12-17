@@ -4,12 +4,12 @@
 \alias{compute_contribution}
 \title{Job/turnover creation-destruction accounting by firm sample}
 \usage{
-compute_contribution(config, accounts_indicators)
+compute_contribution(config, indicator_panel)
 }
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{accounts_indicators}{The output of \code{\link[=build_accounts_indicators]{build_accounts_indicators()}}.}
+\item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
 A named list with two data frames, \code{contribution_p1} (creation/

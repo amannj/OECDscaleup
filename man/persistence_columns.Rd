@@ -2,11 +2,11 @@
 % Please edit documentation in R/compute-persistence.R
 \name{persistence_columns}
 \alias{persistence_columns}
-\title{The columns of accounts_indicators one (hgstub, def) pass uses}
+\title{The columns of indicator_panel one (hgstub, def) pass uses}
 \usage{
 persistence_columns(data, spec, config)
 }
 \description{
-The columns of accounts_indicators one (hgstub, def) pass uses
+The columns of indicator_panel one (hgstub, def) pass uses
 }
 \keyword{internal}
