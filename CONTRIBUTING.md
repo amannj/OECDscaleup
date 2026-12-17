@@ -1,10 +1,11 @@
 # Contributing to OECDscaleup
 
-Thanks for contributing. This package computes the OECD Scale Up
-project’s indicators, used by national statistical institutes across the
-OECD to compute internationally-comparable high-growth-firm statistics —
-correctness and faithfulness to the documented methodology matter more
-here than in most packages.
+Thanks for contributing. This package is a behaviour-preserving
+translation of the OECD Scale Up project’s Stata pipeline, used by
+national statistical institutes across the OECD to compute
+internationally-comparable high-growth-firm statistics — correctness and
+faithfulness to the documented methodology matter more here than in most
+packages.
 
 ## Before you start
 
@@ -16,8 +17,10 @@ here than in most packages.
   or the disclosure-control logic
   ([`dominance_share()`](https://amannj.github.io/OECDscaleup/reference/dominance_share.md),
   [`approx_median()`](https://amannj.github.io/OECDscaleup/reference/approx_median.md)).
-- If you’re changing behaviour rather than just refactoring, explain the
-  change and add a `NEWS.md` entry.
+- If you’re changing behaviour rather than just refactoring, check
+  whether the change should also be reflected in `Pseudocode/*.md` and
+  `Analysis/stata.md` in the source repository this package was
+  translated from, so the two stay in sync.
 
 ## Setup
 
@@ -65,4 +68,6 @@ devtools::test()              # run the test suite
 
 Please include: the function involved, a minimal reproducible example
 (synthetic data only — never attach real firm microdata to an issue,
-even internally) and what you expected instead.
+even internally), and, if you believe the translated behaviour diverges
+from the original Stata pipeline, which `Pseudocode/*.md` step you
+believe it diverges from.

@@ -2,11 +2,8 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  input-data: input-data.html
-  input-trade-data: input-trade-data.html
   OECDscaleup: OECDscaleup.html
-  output-tables: output-tables.html
-last_built: 2026-12-15T20:41Z
+last_built: 2026-12-17T10:48Z
 urls:
   reference: https://amannj.github.io/OECDscaleup/reference
   article: https://amannj.github.io/OECDscaleup/articles

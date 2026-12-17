@@ -1,60 +1,59 @@
 # OECDscaleup
 
-> **Development version.** OECDscaleup is under active development, so
-> functions and outputs may still change. Please report problems and
-> suggestions as an [issue on
-> GitHub](https://github.com/amannj/OECDscaleup/issues) or to
-> <scaleup@oecd.org>. Use synthetic data in a report (for example from
-> [`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)),
-> never confidential firm data.
+`OECDscaleup` builds the firm-level “high-growth firm” (HGF) / scale-up
+indicators used in the OECD Scale Up project from confidential national
+firm microdata, and produces the disclosure-checked aggregate
+tabulations (characteristics, transitions/evolutions, contribution,
+predictors) shared back with the OECD.
 
-OECDscaleup computes indicators on high-growth firms (“scalers”) from
-national firm-level microdata, for the OECD Scale Up project. It is part
-of the OECD’s work to understand SMEs and their potential to scale up:
-see [Helping SMEs scale
-up](https://www.oecd.org/en/about/programmes/helping-smes-scale-up.html).
-It builds on previous OECD routines written in Stata.
+It is a behaviour-preserving translation of the OECD’s original Stata
+pipeline (`MASTER_OECD_p2.do` and 5 worker `.do` files, package version
+1.3) — see the
+[changelog](https://amannj.github.io/OECDscaleup/NEWS.md).
 
-The firm-level data never leave the national statistical institute that
-holds them: the package produces aggregate tables, with the statistics
-needed to check them for confidentiality before they are shared. It
-covers:
+## Verification against the Stata code
 
-- **the baseline**: a firm-year panel of indicators, and tables on the
-  characteristics of scalers, what happens before and after scaling,
-  their contribution to job and turnover creation, and the predictors of
-  scaling;
-- **the scaler analysis**: the fastest-growing scalers, and scalers that
-  grow into mid-caps;
-- **trade** (optional): exporters, importers and exporting scalers, from
-  firm-level trade in goods.
+The R output has been compared table by table with the original Stata
+code (run in Stata 19.5) on 9 synthetic scenarios built to reach every
+branch (country-specific rescaling, exchange rates and region
+aggregation, optional variables, short panels, dominance statistics, …)
+and on one full national firm-level dataset (confidential). All output
+tables match: rows, keys, labels and counts exactly, other values within
+a relative 1e-4.
+
+This branch (`Stata-to-R`) keeps this first version, 0.1.0. The
+development version, with the trade routines, the scaler analysis and
+the full documentation, is on the default branch `ScalerAnalysis`.
+
+Running on a full national panel needs a lot of memory (tens of GB for a
+panel of several million firm-years); reducing it is planned.
+
+Firm-level microdata is confidential and never leaves the country whose
+national statistical institute holds it, so **no real data ships with
+this package** — every input this package needs is documented in
+`variable_dictionary_v1.xlsx` from the original Stata package.
 
 ## Installation
 
-The package is not on CRAN. Install it from GitHub with `devtools`:
+This package isn’t on CRAN — it’s distributed internally to the OECD
+Scale Up project’s participating national statistical institutes.
+Install from source:
 
 ``` r
 
-# install.packages("devtools")
-devtools::install_github("amannj/OECDscaleup", build_vignettes = TRUE)
+# from a local clone/copy of the package source
+devtools::install_local("path/to/OECDscaleup")
+
+# or, from a git remote your organisation hosts internally
+devtools::install_git("https://your-internal-git-host/OECDscaleup.git")
 ```
 
-## Getting started
+The package uses [renv](https://rstudio.github.io/renv/) to pin its
+exact dependency versions (`renv.lock`); run
+[`renv::restore()`](https://rstudio.github.io/renv/reference/restore.html)
+after cloning the source repository if you’re developing on it directly.
 
-- [Get
-  started](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.html):
-  a step-by-step walkthrough of the whole analysis on simulated data.
-- [Input
-  data](https://amannj.github.io/OECDscaleup/articles/input-data.html)
-  and [Input data for
-  trade](https://amannj.github.io/OECDscaleup/articles/input-trade-data.html):
-  every input variable, how it is defined and what the package does with
-  it.
-- [Output
-  tables](https://amannj.github.io/OECDscaleup/articles/output-tables.html):
-  every column of every output table, and the codes the tables use.
-
-In short, with the input files of a country in `input_dir`:
+## Usage
 
 ``` r
 
@@ -62,27 +61,30 @@ library(OECDscaleup)
 
 cfg <- config_scaleup(
   country = "FR",
-  input_dir = "path/to/input",   # base_financials_FR.dta or .csv, ...
-  output_dir = "path/to/output",
-  nace_revision = "2"            # the NACE revision of the sector codes: "2" or "2.1"
+  input_dir = "path/to/input",   # base_financials_FR.dta, etc.
+  output_dir = "path/to/output"
 )
 
-check_inputs(cfg)          # checks the input files (counts only)
-run_scaleup_pipeline(cfg)  # the baseline tables
-run_scaler_analysis(cfg)   # top scalers and scalers to mid-caps
-run_trade_pipeline(cfg)    # optional: trade
+# reads the raw .dta inputs, runs the full pipeline, writes every output CSV
+outputs <- run_scaleup_pipeline(cfg)
 ```
 
-No real data ship with the package;
-[`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)
-simulates input data to try it.
+Every pipeline stage is also available as a pure function (data frame
+in, data frame out) if you already have your data loaded in R:
 
-## Versions
+``` r
 
-- The default branch `ScalerAnalysis` holds the development version
-  described here.
-- The branch `Stata-to-R` holds version 0.1.0, the first translation of
-  the OECD routines to R.
+accounts_indicators <- build_accounts_indicators(cfg, base_financials)
+characteristics     <- compute_characteristics(cfg, accounts_indicators)
+persistence         <- compute_persistence(cfg, accounts_indicators)
+contribution        <- compute_contribution(cfg, accounts_indicators)
+predictors          <- compute_predictors(cfg, accounts_indicators)
+```
+
+See
+[`vignette("OECDscaleup")`](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.md)
+for a complete walkthrough with a synthetic worked example, including
+how to use the `dominance` confidentiality-check statistics.
 
 ## Development
 
@@ -99,118 +101,124 @@ for more.
 
 ## License
 
-CC0 1.0 Universal (public domain dedication) — see
+MIT — see
 [`LICENSE.md`](https://amannj.github.io/OECDscaleup/LICENSE.md).
 
 # Package index
 
-## Configuration and input checks
+## All functions
 
-- [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)
-  : Build a Scale-Up pipeline configuration
-- [`table_years()`](https://amannj.github.io/OECDscaleup/reference/table_years.md)
-  : The years each table covers
-- [`check_inputs()`](https://amannj.github.io/OECDscaleup/reference/check_inputs.md)
-  : Check the input data against the variable dictionary
-- [`write_input_schema()`](https://amannj.github.io/OECDscaleup/reference/write_input_schema.md)
-  : Write a schema for CSV input files
-- [`country_patches`](https://amannj.github.io/OECDscaleup/reference/country_patches.md)
-  : Country-specific data patches
-
-## Scale-up pipeline
-
-The baseline indicators, from files or step by step.
-
-- [`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
-  : Run the full Scale-Up pipeline, reading and writing files on disk
-- [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
-  : Build the firm-year analytical panel and its derived indicators
-- [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md)
-  : Descriptive characteristics of scaler and non-scaler populations
-- [`compute_persistence()`](https://amannj.github.io/OECDscaleup/reference/compute_persistence.md)
-  : Growth trajectories before/after a scaling event ("transitions" and
-  "evolutions")
-- [`compute_contribution()`](https://amannj.github.io/OECDscaleup/reference/compute_contribution.md)
-  : Job/turnover creation-destruction accounting by firm sample
-- [`compute_predictors()`](https://amannj.github.io/OECDscaleup/reference/compute_predictors.md)
-  : Classify scalers by pre-period predictor quartile and regress
-  scaling on them
-
-## Scaler analysis
-
-The fastest-growing scalers and scalers growing into mid-caps.
-
-- [`run_scaler_analysis()`](https://amannj.github.io/OECDscaleup/reference/run_scaler_analysis.md)
-  : Run the scaler analysis (top scalers, scalers to mid-caps) from
-  files
-- [`compute_top_scalers()`](https://amannj.github.io/OECDscaleup/reference/compute_top_scalers.md)
-  : Top scalers: the fastest-growing high-growth firms
-- [`compute_midcap_transitions()`](https://amannj.github.io/OECDscaleup/reference/compute_midcap_transitions.md)
-  : Scalers to mid-caps: crossings into mid-cap status
-
-## Trade (optional)
-
-Firm-level international trade in goods.
-
-- [`run_trade_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_trade_pipeline.md)
-  : Run the trade package, reading and writing files on disk
-
-- [`build_trade_panel()`](https://amannj.github.io/OECDscaleup/reference/build_trade_panel.md)
-  : Collapse transaction-level trade data to a firm-year panel
-
-- [`build_trade_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_trade_accounts_indicators.md)
-  :
-
-  Build the trade package's firm-year panel
-  (`trade_accounts_indicators`)
-
-- [`compute_trade_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_trade_characteristics.md)
-  : Characteristics of exporting and non-exporting scalers (trade
-  package)
-
-## Confidentiality statistics
-
-- [`dominance_share()`](https://amannj.github.io/OECDscaleup/reference/dominance_share.md)
-  : Dominance-rule concentration share (disclosure-control statistic)
 - [`approx_median()`](https://amannj.github.io/OECDscaleup/reference/approx_median.md)
   : Disclosure-safe "approximate median" (average of 5 central sorted
   values)
 
-## Data
+- [`build_accounts_indicators()`](https://amannj.github.io/OECDscaleup/reference/build_accounts_indicators.md)
+  : Build the firm-year analytical panel and its derived indicators
 
-- [`variable_dictionary`](https://amannj.github.io/OECDscaleup/reference/variable_dictionary.md)
-  : Variable dictionary of the input data
-- [`output_dictionary`](https://amannj.github.io/OECDscaleup/reference/output_dictionary.md)
-  : Output dictionary: every column of every output table
-- [`output_codes`](https://amannj.github.io/OECDscaleup/reference/output_codes.md)
-  : Output codes: the codes used in the output tables
-- [`example_scaleup_data()`](https://amannj.github.io/OECDscaleup/reference/example_scaleup_data.md)
-  : Simulate example input data
-- [`tl3_typology`](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)
-  : OECD regional typology of small (TL3) regions
+- [`compute_characteristics()`](https://amannj.github.io/OECDscaleup/reference/compute_characteristics.md)
+  : Descriptive characteristics of scaler and non-scaler populations
+
+- [`compute_contribution()`](https://amannj.github.io/OECDscaleup/reference/compute_contribution.md)
+  : Job/turnover creation-destruction accounting by firm sample
+
+- [`compute_persistence()`](https://amannj.github.io/OECDscaleup/reference/compute_persistence.md)
+  : Growth trajectories before/after a scaling event ("transitions" and
+  "evolutions")
+
+- [`compute_predictors()`](https://amannj.github.io/OECDscaleup/reference/compute_predictors.md)
+  : Classify scalers by pre-period predictor quartile and regress
+  scaling on them
+
+- [`config_scaleup()`](https://amannj.github.io/OECDscaleup/reference/config_scaleup.md)
+  : Build a Scale-Up pipeline configuration
+
+- [`country_patches`](https://amannj.github.io/OECDscaleup/reference/country_patches.md)
+  : Country-specific data patches
+
+- [`cut_stata()`](https://amannj.github.io/OECDscaleup/reference/cut_stata.md)
+  :
+
+  Bin a numeric variable into intervals (Stata's
+  `egen ... = cut(x), at(...)`)
+
+- [`decode_category()`](https://amannj.github.io/OECDscaleup/reference/decode_category.md)
+  : Decode a category column to its readable string label
+
+- [`dominance_share()`](https://amannj.github.io/OECDscaleup/reference/dominance_share.md)
+  : Dominance-rule concentration share (disclosure-control statistic)
+
 - [`exchange_rates`](https://amannj.github.io/OECDscaleup/reference/exchange_rates.md)
-  : Annual average euro exchange rates
+  : Annual average Eurostat exchange rates
+
+- [`first_occurrence_flag()`](https://amannj.github.io/OECDscaleup/reference/first_occurrence_flag.md)
+  : Flag a firm's chronologically first occurrence of a 0/1 event
+
+- [`has_column()`](https://amannj.github.io/OECDscaleup/reference/has_column.md)
+  : Check whether a column exists and is non-empty in a data frame
+
+- [`panel_diff1()`](https://amannj.github.io/OECDscaleup/reference/panel_diff1.md)
+  :
+
+  First-difference panel operator (Stata's `D1.var`)
+
+- [`panel_lag()`](https://amannj.github.io/OECDscaleup/reference/panel_lag.md)
+  :
+
+  Gap-aware panel lag (Stata's `Ln.var`, e.g. `l3.employment`)
+
+- [`panel_lead()`](https://amannj.github.io/OECDscaleup/reference/panel_lead.md)
+  :
+
+  Gap-aware panel lead (Stata's `Fn.var`, e.g. `f3.employment`)
+
+- [`panel_sdiff()`](https://amannj.github.io/OECDscaleup/reference/panel_sdiff.md)
+  :
+
+  n-period difference panel operator (Stata's `Sn.var`, e.g.
+  `S3.employment`)
+
+- [`percentile_stata()`](https://amannj.github.io/OECDscaleup/reference/percentile_stata.md)
+  : Percentile, using Stata's algorithm (Hyndman & Fan "Type 2")
+
+- [`quartile_bin()`](https://amannj.github.io/OECDscaleup/reference/quartile_bin.md)
+  :
+
+  Grouped equal-frequency quartile bins (Stata's `xtile ..., nq(4)`)
+
+- [`round_half_up()`](https://amannj.github.io/OECDscaleup/reference/round_half_up.md)
+  :
+
+  Round half away from zero (Stata's
+  [`round()`](https://rdrr.io/r/base/Round.html) convention)
+
+- [`run_scaleup_pipeline()`](https://amannj.github.io/OECDscaleup/reference/run_scaleup_pipeline.md)
+  : Run the full Scale-Up pipeline, reading and writing files on disk
+
+- [`stata_num()`](https://amannj.github.io/OECDscaleup/reference/stata_num.md)
+  : Prepare a numeric vector for Stata-style comparison against a
+  constant
+
+- [`stata_replace()`](https://amannj.github.io/OECDscaleup/reference/stata_replace.md)
+  :
+
+  Stata-style conditional replace, preserving the existing value on `NA`
+
+- [`tl3_typology`](https://amannj.github.io/OECDscaleup/reference/tl3_typology.md)
+  : TL3/NUTS3 region urbanisation typology
+
+- [`winsorize_both()`](https://amannj.github.io/OECDscaleup/reference/winsorize_both.md)
+  :
+
+  Winsorize both tails to `NA`
+
+- [`winsorize_upper()`](https://amannj.github.io/OECDscaleup/reference/winsorize_upper.md)
+  :
+
+  Winsorize the upper tail to `NA`
 
 # Articles
 
-### Getting started
+### All vignettes
 
-- [Get
-  started](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.md):
-
-### Input data
-
-What each input variable should contain and what the package does with
-it.
-
-- [Input data: base_financials and
-  plants_RAW](https://amannj.github.io/OECDscaleup/articles/input-data.md):
-- [Input data for the trade package:
-  trade_RAW](https://amannj.github.io/OECDscaleup/articles/input-trade-data.md):
-
-### Output tables
-
-Every column of every output table, and the codes the tables use.
-
-- [Output
-  tables](https://amannj.github.io/OECDscaleup/articles/output-tables.md):
+- [Getting Started with
+  OECDscaleup](https://amannj.github.io/OECDscaleup/articles/OECDscaleup.md):

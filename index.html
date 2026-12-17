@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Measuring the Scale-Up of SMEs • OECDscaleup</title>
+<title>Construct OECD Scale-Up High-Growth-Firm Indicators • OECDscaleup</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Measuring the Scale-Up of SMEs">
-<meta name="description" content="Builds the firm-level high-growth-firm (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the aggregate tables (characteristics, transitions/evolutions, contribution, predictors, trade) shared back with the OECD, with the statistics needed for confidentiality checks. Also analyses the fastest-growing scalers and scalers growing into mid-caps. Builds on previous OECD routines written in Stata.">
-<meta property="og:description" content="Builds the firm-level high-growth-firm (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the aggregate tables (characteristics, transitions/evolutions, contribution, predictors, trade) shared back with the OECD, with the statistics needed for confidentiality checks. Also analyses the fastest-growing scalers and scalers growing into mid-caps. Builds on previous OECD routines written in Stata.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Construct OECD Scale-Up High-Growth-Firm Indicators">
+<meta name="description" content="Builds the firm-level high-growth-firm (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the disclosure-checked aggregate tabulations (characteristics, transitions/evolutions, contribution, predictors) shared back with the OECD. A behaviour- preserving translation of the OECD &quot;Second Package&quot; Stata pipeline (see data-raw/ for provenance).">
+<meta property="og:description" content="Builds the firm-level high-growth-firm (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the disclosure-checked aggregate tabulations (characteristics, transitions/evolutions, contribution, predictors) shared back with the OECD. A behaviour- preserving translation of the OECD &quot;Second Package&quot; Stata pipeline (see data-raw/ for provenance).">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">OECDscaleup</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,14 +32,6 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/OECDscaleup.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-input-data" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Input data</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-input-data">
-<li><a class="dropdown-item" href="articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
-    <li><a class="dropdown-item" href="articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
-  </ul>
-</li>
-<li class="nav-item"><a class="nav-link" href="articles/output-tables.html">Output tables</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -59,67 +51,55 @@
 </h1></div>
 <!-- badges: start -->
 <!-- badges: end -->
-<blockquote>
-<p><strong>Development version.</strong> OECDscaleup is under active development, so functions and outputs may still change. Please report problems and suggestions as an <a href="https://github.com/amannj/OECDscaleup/issues" class="external-link">issue on GitHub</a> or to <a href="mailto:scaleup@oecd.org" class="email">scaleup@oecd.org</a>. Use synthetic data in a report (for example from <code><a href="reference/example_scaleup_data.html">example_scaleup_data()</a></code>), never confidential firm data.</p>
-</blockquote>
-<p>OECDscaleup computes indicators on high-growth firms (“scalers”) from national firm-level microdata, for the OECD Scale Up project. It is part of the OECD’s work to understand SMEs and their potential to scale up: see <a href="https://www.oecd.org/en/about/programmes/helping-smes-scale-up.html" class="external-link">Helping SMEs scale up</a>. It builds on previous OECD routines written in Stata.</p>
-<p>The firm-level data never leave the national statistical institute that holds them: the package produces aggregate tables, with the statistics needed to check them for confidentiality before they are shared. It covers:</p>
-<ul>
-<li>
-<strong>the baseline</strong>: a firm-year panel of indicators, and tables on the characteristics of scalers, what happens before and after scaling, their contribution to job and turnover creation, and the predictors of scaling;</li>
-<li>
-<strong>the scaler analysis</strong>: the fastest-growing scalers, and scalers that grow into mid-caps;</li>
-<li>
-<strong>trade</strong> (optional): exporters, importers and exporting scalers, from firm-level trade in goods.</li>
-</ul>
+<p><code>OECDscaleup</code> builds the firm-level “high-growth firm” (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the disclosure-checked aggregate tabulations (characteristics, transitions/evolutions, contribution, predictors) shared back with the OECD.</p>
+<p>It is a behaviour-preserving translation of the OECD’s original Stata pipeline (<code>MASTER_OECD_p2.do</code> and 5 worker <code>.do</code> files, package version 1.3) — see the <a href="NEWS.html">changelog</a>.</p>
+<div class="section level2">
+<h2 id="verification-against-the-stata-code">Verification against the Stata code<a class="anchor" aria-label="anchor" href="#verification-against-the-stata-code"></a>
+</h2>
+<p>The R output has been compared table by table with the original Stata code (run in Stata 19.5) on 9 synthetic scenarios built to reach every branch (country-specific rescaling, exchange rates and region aggregation, optional variables, short panels, dominance statistics, …) and on one full national firm-level dataset (confidential). All output tables match: rows, keys, labels and counts exactly, other values within a relative 1e-4.</p>
+<p>This branch (<code>Stata-to-R</code>) keeps this first version, 0.1.0. The development version, with the trade routines, the scaler analysis and the full documentation, is on the default branch <code>ScalerAnalysis</code>.</p>
+<p>Running on a full national panel needs a lot of memory (tens of GB for a panel of several million firm-years); reducing it is planned.</p>
+<p>Firm-level microdata is confidential and never leaves the country whose national statistical institute holds it, so <strong>no real data ships with this package</strong> — every input this package needs is documented in <code>variable_dictionary_v1.xlsx</code> from the original Stata package.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>The package is not on CRAN. Install it from GitHub with <code>devtools</code>:</p>
+<p>This package isn’t on CRAN — it’s distributed internally to the OECD Scale Up project’s participating national statistical institutes. Install from source:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"amannj/OECDscaleup"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># from a local clone/copy of the package source</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_local</span><span class="op">(</span><span class="st">"path/to/OECDscaleup"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># or, from a git remote your organisation hosts internally</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_git</span><span class="op">(</span><span class="st">"https://your-internal-git-host/OECDscaleup.git"</span><span class="op">)</span></span></code></pre></div>
+<p>The package uses <a href="https://rstudio.github.io/renv/" class="external-link">renv</a> to pin its exact dependency versions (<code>renv.lock</code>); run <code><a href="https://rstudio.github.io/renv/reference/restore.html" class="external-link">renv::restore()</a></code> after cloning the source repository if you’re developing on it directly.</p>
 </div>
 <div class="section level2">
-<h2 id="getting-started">Getting started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
+<h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<ul>
-<li>
-<a href="https://amannj.github.io/OECDscaleup/articles/OECDscaleup.html">Get started</a>: a step-by-step walkthrough of the whole analysis on simulated data.</li>
-<li>
-<a href="https://amannj.github.io/OECDscaleup/articles/input-data.html">Input data</a> and <a href="https://amannj.github.io/OECDscaleup/articles/input-trade-data.html">Input data for trade</a>: every input variable, how it is defined and what the package does with it.</li>
-<li>
-<a href="https://amannj.github.io/OECDscaleup/articles/output-tables.html">Output tables</a>: every column of every output table, and the codes the tables use.</li>
-</ul>
-<p>In short, with the input files of a country in <code>input_dir</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/amannj/OECDscaleup" class="external-link">OECDscaleup</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/config_scaleup.html">config_scaleup</a></span><span class="op">(</span></span>
 <span>  country <span class="op">=</span> <span class="st">"FR"</span>,</span>
-<span>  input_dir <span class="op">=</span> <span class="st">"path/to/input"</span>,   <span class="co"># base_financials_FR.dta or .csv, ...</span></span>
-<span>  output_dir <span class="op">=</span> <span class="st">"path/to/output"</span>,</span>
-<span>  nace_revision <span class="op">=</span> <span class="st">"2"</span>            <span class="co"># the NACE revision of the sector codes: "2" or "2.1"</span></span>
+<span>  input_dir <span class="op">=</span> <span class="st">"path/to/input"</span>,   <span class="co"># base_financials_FR.dta, etc.</span></span>
+<span>  output_dir <span class="op">=</span> <span class="st">"path/to/output"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/check_inputs.html">check_inputs</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>          <span class="co"># checks the input files (counts only)</span></span>
-<span><span class="fu"><a href="reference/run_scaleup_pipeline.html">run_scaleup_pipeline</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>  <span class="co"># the baseline tables</span></span>
-<span><span class="fu"><a href="reference/run_scaler_analysis.html">run_scaler_analysis</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>   <span class="co"># top scalers and scalers to mid-caps</span></span>
-<span><span class="fu"><a href="reference/run_trade_pipeline.html">run_trade_pipeline</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>    <span class="co"># optional: trade</span></span></code></pre></div>
-<p>No real data ship with the package; <code><a href="reference/example_scaleup_data.html">example_scaleup_data()</a></code> simulates input data to try it.</p>
-</div>
-<div class="section level2">
-<h2 id="versions">Versions<a class="anchor" aria-label="anchor" href="#versions"></a>
-</h2>
-<ul>
-<li>The default branch <code>ScalerAnalysis</code> holds the development version described here.</li>
-<li>The branch <code>Stata-to-R</code> holds version 0.1.0, the first translation of the OECD routines to R.</li>
-</ul>
+<span><span class="co"># reads the raw .dta inputs, runs the full pipeline, writes every output CSV</span></span>
+<span><span class="va">outputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/run_scaleup_pipeline.html">run_scaleup_pipeline</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span></code></pre></div>
+<p>Every pipeline stage is also available as a pure function (data frame in, data frame out) if you already have your data loaded in R:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">accounts_indicators</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/build_accounts_indicators.html">build_accounts_indicators</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">base_financials</span><span class="op">)</span></span>
+<span><span class="va">characteristics</span>     <span class="op">&lt;-</span> <span class="fu"><a href="reference/compute_characteristics.html">compute_characteristics</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">accounts_indicators</span><span class="op">)</span></span>
+<span><span class="va">persistence</span>         <span class="op">&lt;-</span> <span class="fu"><a href="reference/compute_persistence.html">compute_persistence</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">accounts_indicators</span><span class="op">)</span></span>
+<span><span class="va">contribution</span>        <span class="op">&lt;-</span> <span class="fu"><a href="reference/compute_contribution.html">compute_contribution</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">accounts_indicators</span><span class="op">)</span></span>
+<span><span class="va">predictors</span>          <span class="op">&lt;-</span> <span class="fu"><a href="reference/compute_predictors.html">compute_predictors</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">accounts_indicators</span><span class="op">)</span></span></code></pre></div>
+<p>See <code><a href="articles/OECDscaleup.html">vignette("OECDscaleup")</a></code> for a complete walkthrough with a synthetic worked example, including how to use the <code>dominance</code> confidentiality-check statistics.</p>
 </div>
 <div class="section level2">
 <h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span>      <span class="co"># run the test suite</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span>  <span class="co"># regenerate NAMESPACE/man pages after editing roxygen comments</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span>     <span class="co"># full package check</span></span></code></pre></div>
@@ -128,7 +108,7 @@
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>CC0 1.0 Universal (public domain dedication) — see <a href="LICENSE.html"><code>LICENSE.md</code></a>.</p>
+<p>MIT — see <a href="LICENSE.html"><code>LICENSE.md</code></a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -136,7 +116,6 @@
 <ul class="list-unstyled">
 <li><a href="https://github.com/amannj/OECDscaleup/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/amannj/OECDscaleup/issues" class="external-link">Report a bug</a></li>
-<li><a href="https://www.oecd.org/en/about/programmes/helping-smes-scale-up.html" class="external-link">OECD: Helping SMEs scale up</a></li>
 </ul>
 </div>
 
@@ -144,7 +123,7 @@
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li><a href="LICENSE.html">Full license</a></li>
-<li><small>CC0</small></li>
+<li><small><a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a></small></li>
 </ul>
 </div>
 

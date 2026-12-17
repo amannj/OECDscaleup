@@ -9,7 +9,8 @@ tech_grad, plus the classification codes in compute_persistence() and
 compute_predictors()) as integers with a label map here; every other
 category (sector_1d, region_2d, ind_a38, reg_techgrad, size_age,
 typology_UR) is kept as a plain character string throughout, since
-nothing ever compares them to a specific hardcoded value."><meta property="og:description" content="Most category variables in the source Stata code are stored as
+nothing ever compares them to a specific hardcoded value. See
+Pseudocode/00_conventions.md's ENCODE/DECODE primitive note."><meta property="og:description" content="Most category variables in the source Stata code are stored as
 hand-assigned integer codes with an attached value-label map, later
 decoded back to readable strings for output &quot;group&quot; columns. R has no
 storage-efficiency reason to keep these as integers, so this package keeps
@@ -19,7 +20,8 @@ tech_grad, plus the classification codes in compute_persistence() and
 compute_predictors()) as integers with a label map here; every other
 category (sector_1d, region_2d, ind_a38, reg_techgrad, size_age,
 typology_UR) is kept as a plain character string throughout, since
-nothing ever compares them to a specific hardcoded value."></head><body>
+nothing ever compares them to a specific hardcoded value. See
+Pseudocode/00_conventions.md's ENCODE/DECODE primitive note."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -27,7 +29,7 @@ nothing ever compares them to a specific hardcoded value."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">OECDscaleup</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,12 +39,6 @@ nothing ever compares them to a specific hardcoded value."></head><body>
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/OECDscaleup.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-input-data" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Input data</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-input-data"><li><a class="dropdown-item" href="../articles/input-data.html">Firm-level input data (base_financials, plants_RAW)</a></li>
-    <li><a class="dropdown-item" href="../articles/input-trade-data.html">Trade input data (trade_RAW)</a></li>
-  </ul></li>
-<li class="nav-item"><a class="nav-link" href="../articles/output-tables.html">Output tables</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -56,7 +52,7 @@ nothing ever compares them to a specific hardcoded value."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Value-label maps (Stata's <code>label define</code> / <code>label values</code>)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/ScalerAnalysis/R/labels.R" class="external-link"><code>R/labels.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/amannj/OECDscaleup/blob/Stata-to-R/R/labels.R" class="external-link"><code>R/labels.R</code></a></small>
       <div class="d-none name"><code>value_labels.Rd</code></div>
     </div>
 
@@ -71,7 +67,8 @@ specific numbers elsewhere in the logic (<code>age_cat</code>, <code>size_cat</c
 <code><a href="compute_predictors.html">compute_predictors()</a></code>) as integers with a label map here; every other
 category (<code>sector_1d</code>, <code>region_2d</code>, <code>ind_a38</code>, <code>reg_techgrad</code>, <code>size_age</code>,
 <code>typology_UR</code>) is kept as a plain character string throughout, since
-nothing ever compares them to a specific hardcoded value.</p>
+nothing ever compares them to a specific hardcoded value. See
+<code>Pseudocode/00_conventions.md</code>'s <code>ENCODE</code>/<code>DECODE</code> primitive note.</p>
     </div>
 
     <div class="section level2">
