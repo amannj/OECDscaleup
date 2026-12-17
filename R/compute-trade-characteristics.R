@@ -1,4 +1,4 @@
-#' Characteristics of exporting and non-exporting scalers (trade package)
+#' Characteristics of exporting and non-exporting scalers (trade extension)
 #'
 #' A variant of [compute_characteristics()]:
 #'
@@ -53,7 +53,7 @@ compute_trade_characteristics <- function(config, trade_indicator_panel) {
   data$ALL <- 1L
   for (stub in c("HGE", "HGT", "HGET")) {
     for (i in c("10", "20")) {
-      data[[paste0(stub, i, "_nonscaler_pool")]] <- as.integer(
+      data[[paste0(stub, i, "_nonscaler")]] <- as.integer(
         na_as_largest(data[[paste0(stub, i)]]) == 0 & na_as_largest(data[[paste0(stub, "_pool")]]) == 1
       )
     }
@@ -63,15 +63,15 @@ compute_trade_characteristics <- function(config, trade_indicator_panel) {
   # --- PART 1 ---------------------------------------------------------------------
   p1 <- trade_cells(
     config, data,
-    samples = c("HGE10", "HGE10_nonscaler_pool", "HGT10", "HGT10_nonscaler_pool", "HGET10",
-                "HGET10_nonscaler_pool", "HGE20", "HGE20_nonscaler_pool", "HGT20", "HGT20_nonscaler_pool",
-                "HGET20", "HGET20_nonscaler_pool", "HGX10", "HGX20", "HGNX10", "HGNX20"),
+    samples = c("HGE10", "HGE10_nonscaler", "HGT10", "HGT10_nonscaler", "HGET10",
+                "HGET10_nonscaler", "HGE20", "HGE20_nonscaler", "HGT20", "HGT20_nonscaler",
+                "HGET20", "HGET20_nonscaler", "HGX10", "HGX20", "HGNX10", "HGNX20"),
     categories = c("L3exporter", "L3size_age", "L3sector_exporter", "L3digit_sect"),
     skip = function(sample, cat) sample %in% c("HGX10", "HGX20", "HGNX10", "HGNX20") && cat %in% c("L3size_age", "L3digit_sect"),
     median_vars = p1_median_vars, mean_vars = function(sample) p1_mean_vars
   )
   for (x in c("multiplant", "independent", "foreign_owned", "young")) {
-    if (paste0("L3", x) %in% names(p1)) names(p1)[names(p1) == paste0("L3", x)] <- paste0("L3share_", x)
+    if (paste0("L3", x) %in% names(p1)) names(p1)[names(p1) == paste0("L3", x)] <- paste0("share_L3", x)
     if (x %in% names(p1)) names(p1)[names(p1) == x] <- paste0("share_", x)
   }
   for (v in c("employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth")) {
@@ -105,7 +105,7 @@ compute_trade_characteristics <- function(config, trade_indicator_panel) {
     dom_cols <- if (isTRUE(config$dominance)) grep("^dom_", names(out), value = TRUE) else character(0)
     dplyr::as_tibble(out[c(front, setdiff(names(out), c(front, dom_cols)), dom_cols)])
   }
-  list(p1 = finish(p1), p2 = finish(p2))
+  list(trade_characteristics = finish(p1), trade_exporting_scalers = finish(p2))
 }
 
 # One collapse per (sample, category): firm count, approximate medians, means, dominance.

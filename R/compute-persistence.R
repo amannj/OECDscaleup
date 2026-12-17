@@ -38,7 +38,7 @@ persistence_category_groups <- function() {
   )
 }
 
-#' 6-tier FOLLOW/LEAD classification (sequential-overwrite rules: a later rule wins)
+#' 6-tier follow/lead classification (sequential-overwrite rules: a later rule wins)
 #' @keywords internal
 classify_scaling_var <- function(f_hg, f_grvar3y, f_rev) {
   x <- rep(NA_real_, length(f_hg))
@@ -51,7 +51,7 @@ classify_scaling_var <- function(f_hg, f_grvar3y, f_rev) {
   x
 }
 
-#' 5-tier FOLLOW_othvar/LEAD_othvar-without-birth_year classification (no "reversal" tier)
+#' 5-tier follow_other/lead_other-without-birth_year classification (no "reversal" tier)
 #' @keywords internal
 classify_other_var <- function(f_othhg, f_othgrvar3y) {
   x <- rep(NA_real_, length(f_othhg))
@@ -63,7 +63,7 @@ classify_other_var <- function(f_othhg, f_othgrvar3y) {
   x
 }
 
-#' 6-tier LEAD/LEAD_othvar classification (birth_year-based "Entry" tier, used pre-scaling only):
+#' 6-tier lead/lead_other classification (birth_year-based "Entry" tier, used pre-scaling only):
 #' "Entry" for firms born after `born_after` = t-6, the start of the lead window
 #' @keywords internal
 classify_pre_scaling_var <- function(l_hg, l_grvar3y, birth_year, born_after = 2011) {
@@ -123,7 +123,7 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
   cell$category <- group
   cell$group_label <- decode_category(cell[[group]], group)
   cell[[group]] <- NULL
-  names(cell)[names(cell) == hg] <- "N_scalers"
+  names(cell)[names(cell) == hg] <- "firm_count"
   cell
 }
 
@@ -142,7 +142,7 @@ collapse_by_group_year <- function(data, follow_col, group, hg, config) {
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A named list with up to 3 elements — `transitions`,
-#'   `evolutions_p1`, `evolutions_p2` — each a data frame (see
+#'   `evolutions`, `evolutions_by_entry` — each a data frame (see
 #'   `vignette("output-tables")`), or absent from the list if this country's
 #'   panel was too short to satisfy any `(hgstub, def)` combination's length
 #'   requirement for that output (a short panel may produce none of the 3
@@ -156,8 +156,8 @@ compute_persistence <- function(config, indicator_panel) {
 
   out <- list()
   if (!is.null(parts$transitions)) out$transitions <- parts$transitions
-  if (!is.null(parts$evolutions$evolutions_p1)) out$evolutions_p1 <- parts$evolutions$evolutions_p1
-  if (!is.null(parts$evolutions$evolutions_p2)) out$evolutions_p2 <- parts$evolutions$evolutions_p2
+  if (!is.null(parts$evolutions$evolutions)) out$evolutions <- parts$evolutions$evolutions
+  if (!is.null(parts$evolutions$evolutions_by_entry)) out$evolutions_by_entry <- parts$evolutions$evolutions_by_entry
   out
 }
 
@@ -197,24 +197,24 @@ compute_transitions <- function(config, indicator_panel) {
     f3rev <- f3rev[keep]
     if (!is.null(f3_exit_acq)) f3_exit_acq <- f3_exit_acq[keep]
 
-    data$FOLLOW <- classify_scaling_var(data[[paste0("F3", spec$hg)]], f3grvar3y, f3rev)
-    data$FOLLOW_othvar <- classify_other_var(data[[paste0("F3", spec$othhg)]], f3othgrvar3y)
+    data$follow <- classify_scaling_var(data[[paste0("F3", spec$hg)]], f3grvar3y, f3rev)
+    data$follow_other <- classify_other_var(data[[paste0("F3", spec$othhg)]], f3othgrvar3y)
     if (!is.null(f3_exit_acq)) {
-      data$FOLLOW <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW)
-      data$FOLLOW_othvar <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW_othvar)
+      data$follow <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$follow)
+      data$follow_other <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$follow_other)
     }
 
     for (group in intersect(groups, names(data))) {
-      own <- collapse_by_group_year(data, "FOLLOW", group, spec$hg, config)
+      own <- collapse_by_group_year(data, "follow", group, spec$hg, config)
       if (!is.null(own)) {
-        own$hg <- spec$hg
-        own$var <- spec$lab
+        own$scaler <- spec$hg
+        own$variable <- spec$lab
         accumulator[[length(accumulator) + 1]] <- own
       }
-      oth <- collapse_by_group_year(data, "FOLLOW_othvar", group, spec$hg, config)
+      oth <- collapse_by_group_year(data, "follow_other", group, spec$hg, config)
       if (!is.null(oth)) {
-        oth$hg <- spec$hg
-        oth$var <- spec$othlab
+        oth$scaler <- spec$hg
+        oth$variable <- spec$othlab
         accumulator[[length(accumulator) + 1]] <- oth
       }
     }
@@ -225,10 +225,10 @@ compute_transitions <- function(config, indicator_panel) {
   }
   out <- dplyr::bind_rows(accumulator)
   names(out)[names(out) == "group_label"] <- "group"
-  out$FOLLOW <- export_label(out$FOLLOW, output_labels$follow_transitions)
-  out$FOLLOW_othvar <- export_label(out$FOLLOW_othvar, output_labels$follow_oth_transitions)
-  front <- c("category", "group", "hg", "var")
-  follow_cols <- intersect(c("FOLLOW", "FOLLOW_othvar"), names(out))
+  out$follow <- export_label(out$follow, output_labels$follow_transitions)
+  out$follow_other <- export_label(out$follow_other, output_labels$follow_oth_transitions)
+  front <- c("category", "group", "scaler", "variable")
+  follow_cols <- intersect(c("follow", "follow_other"), names(out))
   rest <- setdiff(names(out), c(front, follow_cols, "year"))
   out[c("year", follow_cols, front, rest)]
 }
@@ -240,7 +240,7 @@ collapse_evolution_cell <- function(data, by_cols, hg, config, suppress = FALSE)
       dplyr::group_by(dplyr::across(dplyr::all_of(by_cols))) %>%
       dplyr::transmute(.n_hg = sum(.data[[hg]], na.rm = TRUE)) %>%
       dplyr::pull(".n_hg")
-    for (col in c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar")) {
+    for (col in c("lead", "lead_other", "follow", "follow_other")) {
       data[[col]] <- ifelse(n_hg <= 5, 9, data[[col]])
     }
   }
@@ -267,7 +267,7 @@ collapse_evolution_cell <- function(data, by_cols, hg, config, suppress = FALSE)
       )
     cell <- dplyr::left_join(cell, dom, by = by_cols)
   }
-  group_col <- setdiff(by_cols, c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar", "entrant", "incumbent", "exiting"))
+  group_col <- setdiff(by_cols, c("lead", "lead_other", "follow", "follow_other", "entrant", "incumbent", "exiting"))
   cell <- cell[!is.na(cell[[group_col]]), ]
   if (nrow(cell) == 0) {
     return(NULL)
@@ -275,7 +275,7 @@ collapse_evolution_cell <- function(data, by_cols, hg, config, suppress = FALSE)
   cell$category <- group_col
   cell$group_label <- decode_category(cell[[group_col]], group_col)
   cell[[group_col]] <- NULL
-  names(cell)[names(cell) == hg] <- "N_scalers"
+  names(cell)[names(cell) == hg] <- "firm_count"
   cell
 }
 
@@ -301,21 +301,21 @@ compute_evolutions <- function(config, indicator_panel) {
     }
     out <- dplyr::bind_rows(accumulator)
     names(out)[names(out) == "group_label"] <- "group"
-    names(out)[names(out) == "nb_years_grow"] <- "avgN_years_gr"
-    if ("LEAD" %in% names(out)) {
-      out$LEAD <- export_label(out$LEAD, output_labels$lead_evolutions)
-      out$LEAD_othvar <- export_label(out$LEAD_othvar, output_labels$lead_evolutions)
-      out$FOLLOW <- export_label(out$FOLLOW, output_labels$follow_evolutions)
-      out$FOLLOW_othvar <- export_label(out$FOLLOW_othvar, output_labels$follow_oth_evolutions)
+    names(out)[names(out) == "nb_years_grow"] <- "mean_years_growing"
+    if ("lead" %in% names(out)) {
+      out$lead <- export_label(out$lead, output_labels$lead_evolutions)
+      out$lead_other <- export_label(out$lead_other, output_labels$lead_evolutions)
+      out$follow <- export_label(out$follow, output_labels$follow_evolutions)
+      out$follow_other <- export_label(out$follow_other, output_labels$follow_oth_evolutions)
     }
-    front <- c("category", "group", "hg", "N_scalers", "avgN_years_gr")
+    front <- c("category", "group", "scaler", "firm_count", "mean_years_growing")
     rest <- setdiff(names(out), c(front, id_cols, "year"))
     out[c("year", id_cols, front, rest)]
   }
 
   list(
-    evolutions_p1 = finalize(acc_p1, c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar")),
-    evolutions_p2 = finalize(acc_p2, c("entrant", "incumbent", "exiting"))
+    evolutions = finalize(acc_p1, c("lead", "lead_other", "follow", "follow_other")),
+    evolutions_by_entry = finalize(acc_p2, c("entrant", "incumbent", "exiting"))
   )
 }
 
@@ -373,33 +373,33 @@ evolution_cohort <- function(data, spec, t, groups, config) {
     f3rev <- as.integer(f3lab <= l3lab)
     f3rev[is.na(f3lab) | is.na(l3lab)] <- NA
 
-    data$LEAD <- classify_pre_scaling_var(data[[paste0("L3", spec$hg)]], data[[paste0("L3", spec$grvar3y)]], data$birth_year,
+    data$lead <- classify_pre_scaling_var(data[[paste0("L3", spec$hg)]], data[[paste0("L3", spec$grvar3y)]], data$birth_year,
                                           born_after = t - 6)
-    data$LEAD_othvar <- classify_pre_scaling_var(
+    data$lead_other <- classify_pre_scaling_var(
       data[[paste0("L3", spec$othhg)]], data[[paste0("L3", spec$othgrvar3y)]], data$birth_year, born_after = t - 6
     )
-    data$FOLLOW <- classify_scaling_var(data[[paste0("F3", spec$hg)]], data[[paste0("F3", spec$grvar3y)]], f3rev)
+    data$follow <- classify_scaling_var(data[[paste0("F3", spec$hg)]], data[[paste0("F3", spec$grvar3y)]], f3rev)
     if (!is.null(f3_exit_acq)) {
-      data$FOLLOW <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$FOLLOW)
+      data$follow <- ifelse(na_as_largest(f3_exit_acq) == 1, 0, data$follow)
     }
-    data$FOLLOW_othvar <- classify_other_var(data[[paste0("F3", spec$othhg)]], data[[paste0("F3", spec$othgrvar3y)]])
-    # NB: FOLLOW_othvar gets no exit_acq override in evolutions (unlike in transitions).
+    data$follow_other <- classify_other_var(data[[paste0("F3", spec$othhg)]], data[[paste0("F3", spec$othgrvar3y)]])
+    # NB: follow_other gets no exit_acq override in evolutions (unlike in transitions).
 
     data$ALL <- 1L
 
     for (group in intersect(groups, names(data))) {
       p1 <- collapse_evolution_cell(
-        data, c("LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar", group), spec$hg, config,
+        data, c("lead", "lead_other", "follow", "follow_other", group), spec$hg, config,
         suppress = TRUE
       )
       if (!is.null(p1)) {
-        p1$hg <- spec$hg
+        p1$scaler <- spec$hg
         p1$year <- t
         acc_p1[[length(acc_p1) + 1]] <- p1
       }
       p2 <- collapse_evolution_cell(data, c("entrant", "incumbent", "exiting", group), spec$hg, config, suppress = FALSE)
       if (!is.null(p2)) {
-        p2$hg <- spec$hg
+        p2$scaler <- spec$hg
         p2$year <- t
         acc_p2[[length(acc_p2) + 1]] <- p2
       }

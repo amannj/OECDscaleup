@@ -4,12 +4,11 @@
 #' coefficient:
 #'
 #' * terms in this order: continuous regressors, then each factor's levels
-#'   in code order (the lowest level present is the base, named `<code>b.<var>`),
-#'   then `_cons`;
-#' * collinear regressors are dropped left to right with `_cons` kept and
-#'   still reported, as `o.<var>` /
-#'   `<code>o.<var>`, with `b = 0` and missing `se`, `t`, `pval`, `lb95`,
-#'   `ub95`; base levels are reported the same way;
+#'   in code order, named `<var>_<code>` (the lowest level present is the
+#'   base, flagged in `base`), then `intercept`;
+#' * collinear regressors are dropped left to right with `intercept` kept and
+#'   still reported, flagged in `omitted`, with `b = 0` and missing `se`,
+#'   `t`, `pval`, `lb95`, `ub95`; base levels are reported the same way;
 #' * heteroskedasticity-robust (HC1) standard errors, `V = (X'X)^-1 X' diag(e^2)
 #'   X (X'X)^-1 * N / (N - k)`, t-based p-values and 95% intervals on `N - k`
 #'   residual degrees of freedom, which is also the `df` of every row.
@@ -22,8 +21,8 @@
 #' @param tol Relative tolerance for collinearity.
 #' @return `NULL` with fewer than 2 observations (no fit; a fit with zero
 #'   residual degrees of freedom is still reported), else a list
-#'   with `N`, `df_r` and `table` (one row per coefficient: `indepvar, b, se,
-#'   t, pval, lb95, ub95`).
+#'   with `N`, `df_r` and `table` (one row per coefficient: `indepvar, base,
+#'   omitted, b, se, t, pval, lb95, ub95`).
 #' @noRd
 ols_robust <- function(y, X, factors = list(), tol = 1e-12) {
   n <- length(y)
@@ -39,7 +38,7 @@ ols_robust <- function(y, X, factors = list(), tol = 1e-12) {
     for (j in seq_along(lv)) {
       cols[[length(cols) + 1]] <- as.double(f == lv[j])
       code <- format(lv[j], scientific = FALSE, trim = TRUE)
-      names_out <- c(names_out, if (j == 1) paste0(code, "b.", fn) else paste0(code, ".", fn))
+      names_out <- c(names_out, paste0(fn, "_", code))
       is_base <- c(is_base, j == 1)
     }
   }
@@ -59,8 +58,6 @@ ols_robust <- function(y, X, factors = list(), tol = 1e-12) {
     }
   }
   omitted <- !keep & !is_base
-  names_out[omitted] <- sub("^([0-9.]+)\\.", "\\1o.", names_out[omitted])
-  names_out[omitted & !grepl("^[0-9]", names_out)] <- paste0("o.", names_out[omitted & !grepl("^[0-9]", names_out)])
 
   Xm <- if (any(keep)) cbind(matrix(unlist(cols[keep]), nrow = n), rep(1, n)) else matrix(1, n, 1)
   k <- ncol(Xm)
@@ -76,7 +73,8 @@ ols_robust <- function(y, X, factors = list(), tol = 1e-12) {
   crit <- if (df_r > 0) stats::qt(0.975, df_r) else NA_real_
 
   est <- data.frame(b = b, se = se, t = t, pval = p, lb95 = b - crit * se, ub95 = b + crit * se)
-  tab <- data.frame(indepvar = c(names_out, "_cons"), b = 0, se = NA_real_, t = NA_real_, pval = NA_real_,
+  tab <- data.frame(indepvar = c(names_out, "intercept"), base = c(is_base, FALSE), omitted = c(omitted, FALSE),
+                    b = 0, se = NA_real_, t = NA_real_, pval = NA_real_,
                     lb95 = NA_real_, ub95 = NA_real_, stringsAsFactors = FALSE)
   est_rows <- c(which(keep), length(names_out) + 1)
   tab[est_rows, c("b", "se", "t", "pval", "lb95", "ub95")] <- est

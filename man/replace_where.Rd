@@ -25,7 +25,7 @@ where \code{cond} is definitely \code{TRUE} get \code{value}. This differs from
 fresh computation (there is no "existing value" to fall back to), but wrong
 for a replacement, where an unresolved condition must leave the row exactly
 as it was. Used throughout the sequential-overwrite classification rules
-(\code{tech_grad}, \code{ind_a38}, \code{type}, \code{FOLLOW}/\code{LEAD}, ...), written as "later
+(\code{tech_grad}, \code{ind_a38}, \code{type}, \code{follow}/\code{lead}, ...), written as "later
 rule overwrites earlier" chains.
 }
 \keyword{internal}

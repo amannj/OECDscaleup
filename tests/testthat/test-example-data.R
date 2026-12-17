@@ -18,7 +18,7 @@ test_that("example_scaleup_data() follows the input format and passes check_inpu
   expect_true(all(bf$year %in% 2012:2020))
   expect_true(all(bf$sector_1d == nace_section(bf$sector_2d, "2")))
   expect_true(all(c(trade_required_vars) %in% names(ex$trade_transactions)))
-  cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
+  cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
   rep <- NULL
   utils::capture.output(rep <- check_inputs(cfg, bf, ex$plants, ex$trade_transactions, tl3_typology = tl3_typology))
   expect_false(any(rep$result %in% "error"))
@@ -30,7 +30,7 @@ test_that("example_scaleup_data() follows the input format and passes check_inpu
 
 test_that("the example data produce scalers and run through the build", {
   ex <- example_scaleup_data(n_firms = 600)
-  cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
+  cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
   ai <- build_indicator_panel(cfg, ex$base_financials, ex$plants, tl3_typology = tl3_typology)
   expect_gt(sum(ai$HGE20 %in% 1), 20)
   expect_gt(sum(ai$employment >= 250, na.rm = TRUE), 0)

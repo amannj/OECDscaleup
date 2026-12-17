@@ -1,5 +1,5 @@
 cfg_ci <- function(...) {
-  config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2", ...)
+  config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2", ...)
 }
 # 40 firms of 10-49 employees over 2 years, turnover per employee 100 (EUR thousand)
 small_panel <- function() {
@@ -23,7 +23,7 @@ test_that("clean input gives no errors or warnings, and prints a summary", {
   out <- utils::capture.output(rep <- check_inputs(cfg_ci(), small_panel()))
   expect_s3_class(rep, "scaleup_input_check")
   expect_false(any(rep$result %in% c("error", "warning")))
-  expect_match(out[1], "Input check for FR: 0 error\\(s\\), 0 warning\\(s\\)")
+  expect_match(out[1], "Input check for FRA: 0 error\\(s\\), 0 warning\\(s\\)")
   expect_true("ok" %in% results(rep, "turnover", "unit"))
   expect_true("ok" %in% results(rep, "sector_1d", "revision"))
   expect_equal(results(rep, "exit_close", "presence"), "note")
@@ -55,7 +55,7 @@ test_that("sector codes are checked against the declared revision", {
   expect_match(rep$detail[rep$variable == "sector_1d" & rep$check == "revision"], "2020: 40")
   d <- small_panel(); d$sector_2d <- 62; d$sector_3d <- 620; d$sector_1d <- "K" # Rev. 2.1 letters
   expect_equal(results(quiet_check(cfg_ci(), d), "sector_1d", "revision"), "error")
-  expect_equal(results(quiet_check(config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+  expect_equal(results(quiet_check(config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(),
                                                   nace_revision = "2.1"), d), "sector_1d", "revision"), "ok")
   d <- small_panel(); d$sector_3d <- 271
   expect_equal(results(quiet_check(cfg_ci(), d), "sector_3d", "codes"), "warning")
@@ -68,7 +68,7 @@ test_that("the money units are checked", {
   d <- small_panel(); d$turnover <- d$turnover * 1000
   expect_equal(results(quiet_check(cfg_ci(), d), "turnover", "unit"), "error")
   expect_equal(results(quiet_check(cfg_ci(monetary_unit = "EUR"), d), "turnover", "unit"), "ok")
-  tr <- data.frame(idf = 1:40, year = 2020, trade_type = 2, trade_value = 500 * 1000, code_destin = "DE",
+  tr <- data.frame(idf = 1:40, year = 2020, trade_type = 2, trade_value = 500 * 1000, code_destin = "DEU",
                    prod_code = "12345678", stringsAsFactors = FALSE)
   rep <- quiet_check(cfg_ci(), small_panel(), trade_transactions = tr)
   expect_equal(results(rep, "trade_value", "unit"), "warning")
@@ -90,7 +90,7 @@ test_that("values, codings and codes are reported as counts, never as values", {
   d <- small_panel()
   d$turnover[1:4] <- -1
   d$exit <- 0; d$exit[1] <- 2
-  d$uco <- "DE"; d$uco[1:2] <- "XYZQ"
+  d$uco <- "DEU"; d$uco[1:2] <- "XYZQ"
   d$independent <- 1
   rep <- quiet_check(cfg_ci(), d)
   expect_equal(results(rep, "turnover", "negative"), "note")
@@ -123,12 +123,12 @@ test_that("reference data: the package's TL3 typology and exchange rates by defa
   r <- ref(quiet_check(cfg_ci(), d, tl3_typology = old))
   expect_true(any(r$result == "warning" & grepl("no `classification` column", r$detail)))
   # exchange rates: the package's cover 2008-2025
-  hr <- config_scaleup(country = "HR", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
+  hr <- config_scaleup(country = "HRV", input_dir = tempdir(), output_dir = tempdir(), nace_revision = "2")
   rep <- quiet_check(hr, small_panel())
   expect_equal(rep$result[rep$check == "reference"], "ok")
   late <- small_panel(); late$year <- late$year + 7 # 2026-2027
   rep <- quiet_check(hr, late)
-  expect_true(any(rep$result == "warning" & grepl("no exchange rate for HR in 2026, 2027", rep$detail)))
+  expect_true(any(rep$result == "warning" & grepl("no exchange rate for HRV in 2026, 2027", rep$detail)))
 })
 
 test_that("plants and trade records are linked to base_financials", {
@@ -149,7 +149,7 @@ test_that("ownership over time: snapshot, break year and plausible changes", {
     d$employment <- 20
     d$turnover <- 2000
     d$independent <- as.integer(d$idf %% 4 != 0)
-    d$uco <- ifelse(d$idf %% 10 == 0, "DE", "FR")
+    d$uco <- ifelse(d$idf %% 10 == 0, "DEU", "FRA")
     d
   }
   over_time <- function(rep, v) rep[rep$variable == v & rep$check == "over time", ]
@@ -168,8 +168,8 @@ test_that("ownership over time: snapshot, break year and plausible changes", {
   # plausible changes: a few firms each year
   d <- own()
   for (y in 2013:2021) d$independent[d$idf == (y - 2012) * 3 & d$year >= y] <- 0L
-  d$uco[d$idf %in% c(5, 15, 25) & d$year >= 2016] <- "US"
-  d$uco[d$idf %in% c(35, 45) & d$year >= 2018] <- "US"
+  d$uco[d$idf %in% c(5, 15, 25) & d$year >= 2016] <- "USA"
+  d$uco[d$idf %in% c(35, 45) & d$year >= 2018] <- "USA"
   rep <- quiet_check(cfg_ci(), d)
   expect_equal(over_time(rep, "independent")$result, "ok")
   expect_match(over_time(rep, "independent")$detail, "changes within")
@@ -183,10 +183,10 @@ test_that("ownership over time: snapshot, break year and plausible changes", {
 
 test_that("check_inputs() reads the files of input_dir", {
   dir <- local_test_dir()
-  cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = dir, nace_revision = "2")
+  cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
   rep <- quiet_check(cfg)
   expect_equal(rep$result, "error")
-  haven::write_dta(small_panel(), file.path(dir, "base_financials_FR.dta"))
+  haven::write_dta(small_panel(), file.path(dir, "base_financials_FRA.dta"))
   rep <- quiet_check(cfg)
   expect_false(any(rep$result == "error"))
   expect_true(all(c("plants", "trade_transactions") %in% rep$dataset[rep$check == "file"]))

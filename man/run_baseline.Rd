@@ -2,7 +2,7 @@
 % Please edit documentation in R/run-pipeline.R
 \name{run_baseline}
 \alias{run_baseline}
-\title{Run the full Scale-Up pipeline, reading and writing files on disk}
+\title{Run the baseline, reading and writing files on disk}
 \usage{
 run_baseline(config)
 }
@@ -29,9 +29,9 @@ data-frame-in-data-frame-out transformation.
 Call the pure functions directly if you already have the inputs loaded in
 R.
 
-The regional typology and the exchange rates are the package's
-\link{tl3_typology} (for \code{config$tl_classification}) and \link{exchange_rates},
-unless a \code{tl3_typology} or \code{exchange_rates} file is in \code{config$input_dir}.
+The regional typology and the exchange rates are those set in
+\code{\link[=config_scaleup]{config_scaleup()}}: by default the package's \link{tl3_typology} (for
+\code{config$tl_classification}) and \link{exchange_rates}.
 
 Each input may be a \code{.dta} file or a \code{.csv} file with a schema of
 its column types (see \code{\link[=write_input_schema]{write_input_schema()}}); a file in both formats

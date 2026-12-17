@@ -36,7 +36,7 @@ try the package without confidential data.
 }
 \details{
 The data are random and mean nothing: the sizes, growth rates and ratios
-are only roughly plausible. The country is France (\code{"FR"}), so the region
+are only roughly plausible. The country is France (\code{"FRA"}), so the region
 codes are real French NUTS codes that link to \link{tl3_typology} (TL2024).
 }
 \examples{

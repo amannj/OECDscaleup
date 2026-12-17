@@ -2,7 +2,7 @@
 % Please edit documentation in R/run-pipeline.R
 \name{run_trade}
 \alias{run_trade}
-\title{Run the trade package, reading and writing files on disk}
+\title{Run the trade extension, reading and writing files on disk}
 \usage{
 run_trade(config)
 }
@@ -10,17 +10,17 @@ run_trade(config)
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 }
 \value{
-Invisibly, a list with the \code{p1} and \code{p2} tables.
+Invisibly, a list with the tables \code{trade_characteristics} and
+\code{trade_exporting_scalers}.
 }
 \description{
-Reads \verb{base_financials_<country>},
-\verb{trade_transactions_<country>} and (if present) \verb{plants_<country>},
-\code{exchange_rates} and \code{tl3_typology} (\code{.dta}, or \code{.csv} with a schema; else the package's
-\link{exchange_rates} and \link{tl3_typology}) from \code{config$input_dir}; runs
-\code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}} and \code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}};
-writes \verb{trade_indicator_panel_<country>} (in the format of
-\code{base_financials}) to \code{config$input_dir} and
-\verb{n16_trade_characteristics_p1_<country>.csv} / \code{..._p2_...} to
-\code{config$output_dir}. \code{\link[=run_baseline]{run_baseline()}} is not needed first: the
-trade package builds its own panel.
+Reads \verb{base_financials_<country>}, \verb{trade_transactions_<country>} and (if
+present) \verb{plants_<country>} (\code{.dta}, or \code{.csv} with a schema) from
+\code{config$input_dir}; runs \code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}} and
+\code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}}; writes \verb{trade_indicator_panel_<country>}
+(in the format of \code{base_financials}) to \code{config$input_dir} and
+\verb{trade_characteristics_<country>.csv} and
+\verb{trade_exporting_scalers_<country>.csv} to \code{config$output_dir}. The
+reference tables are those set in \code{\link[=config_scaleup]{config_scaleup()}}. \code{\link[=run_baseline]{run_baseline()}} is
+not needed first: the trade extension builds its own panel.
 }

@@ -1,16 +1,14 @@
-#' Build a Scale-Up pipeline configuration
+#' Configuration of a country's run
 #'
 #' Constructs and validates the configuration shared by every pipeline stage,
 #' passed to every function of the package.
 #'
-#' @param country 2-letter ISO country code (e.g. `"FR"`). Drives output file
-#'   naming and several country-specific data patches inside
-#'   [build_indicator_panel()] (see `country_settings`).
+#' @param country ISO 3166-1 alpha-3 country code (three letters, e.g.
+#'   `"FRA"`). It names the input and output files and selects the
+#'   country-specific defaults of [country_settings].
 #' @param input_dir Folder holding `base_financials_<country>` (and
 #'   `plants_<country>` if available), as `.dta` files or `.csv` files
-#'   with a schema ([write_input_schema()]). A `tl3_typology` or
-#'   `exchange_rates` file there replaces the package's [tl3_typology] or
-#'   [exchange_rates]. Must already exist.
+#'   with a schema ([write_input_schema()]). Must already exist.
 #' @param output_dir Folder the final CSV outputs and logs are written to.
 #'   Must already exist.
 #' @param dominance Logical; if `TRUE`, every output table gains `dom_<var>`
@@ -31,27 +29,42 @@
 #' @param nace_rev21_from For a panel coded in Rev. 2 up to some year and in
 #'   Rev. 2.1 after: the first year in Rev. 2.1 (with `nace_revision = "2"`).
 #'   `NULL` (the default): one revision for every year.
-#' @param monetary_unit The unit of the money variables in
-#'   `base_financials`: `"EUR thousand"` (as the variable dictionary asks) or
-#'   `"EUR"` (divided by 1000 on input). `NULL` (the default): EUR for the
-#'   countries in `country_settings$rescale_to_thousands`, EUR thousand
-#'   otherwise. The build
-#'   stops when turnover per employee does not fit EUR thousand after this step.
-#' @param trade_monetary_unit Trade package only: the unit of `trade_value` in
-#'   `trade_transactions_<country>`, `"EUR"` (divided by 1000) or `"EUR thousand"`.
-#'   `NULL` (the default): EUR for PT and HU, EUR thousand otherwise
-#'   (`country_settings$trade_values_in_eur`).
+#' @param monetary_unit The monetary unit of the money variables of the
+#'   baseline (`base_financials`): `"EUR thousand"` (as the variable
+#'   dictionary asks) or `"EUR"` (divided by 1000 on input). `NULL` (the
+#'   default): EUR for the countries in `country_settings$rescale_to_thousands`,
+#'   EUR thousand otherwise. The build stops when turnover per employee does
+#'   not fit EUR thousand after this step.
+#' @param trade_monetary_unit The monetary unit of the trade extension
+#'   (`trade_value` in `trade_transactions_<country>`): `"EUR"` (divided by
+#'   1000) or `"EUR thousand"`. `NULL` (the default): EUR for the countries
+#'   in `country_settings$trade_values_in_eur`, EUR thousand otherwise. Each
+#'   extension with data of its own has its own `<extension>_monetary_unit`.
 #' @param tl_classification The OECD territorial classification of the region
 #'   codes (`region_2d`, `region_3d`): `"TL2024"` (the default; NUTS 2024 for
 #'   EU countries) or `"TL2021"` (NUTS 2021). It selects the regional typology
 #'   of [tl3_typology]; see `vignette("input-data")`.
-#' @param analysis_years The years of the tables that cover selected years
-#'   only (transitions, evolutions, contribution, the predictor
-#'   regressions). `"all"` (the default): every year the data allow, see
-#'   [table_years()]. `"original"`: the years of the original design
-#'   (transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
-#'   2019-2021, regressions 2014, 2017 and 2020), within the data. Or a
-#'   vector of years, each used where the data allow it.
+#' @param analysis_years The reference years t of the tables that follow
+#'   firms over time (transitions, evolutions, contribution, the predictor
+#'   regressions), which need data from years before and after t. A scaler in
+#'   year t grew over t-3 to t, so t-3 must be in the data; following it up
+#'   also needs t+3. `"all"` (the default): every year the data allow, see
+#'   [table_years()]. `"fixed"`: transitions 2014-2016, evolutions 2017,
+#'   contribution 2014, 2017 and 2019-2021, regressions 2014, 2017 and 2020,
+#'   where the data allow. Or a vector of years, each used where the data
+#'   allow it. For panels that run past 2021, `"all"` is preferred, as
+#'   otherwise the most recent years are not evaluated.
+#' @param tl3_typology The OECD regional typology of TL3 regions used for the
+#'   urban/rural breakdown. `NULL` (the default): the package's [tl3_typology]
+#'   (TL2024 territorial correspondence table). Or another table: a data
+#'   frame, or the path of a `.dta` file or of a `.csv` file with a schema,
+#'   with the columns `region_3d` and `typology_access_cities` (and
+#'   `classification`, to select `tl_classification`).
+#' @param exchange_rates The annual average euro exchange rates of the
+#'   non-euro countries. `NULL` (the default): the package's [exchange_rates].
+#'   Or another table: a data frame, or the path of a `.dta` file or of a
+#'   `.csv` file with a schema, with the columns `year`, `country` (ISO3)
+#'   and `rate` (national currency per euro).
 #'
 #' @return An object of class `scaleup_config`.
 #' @export
@@ -59,7 +72,7 @@
 #' @examples
 #' \dontrun{
 #' cfg <- config_scaleup(
-#'   country = "FR",
+#'   country = "FRA",
 #'   input_dir = "V:/SCALE_UP/DTA/",
 #'   output_dir = "V:/SCALE_UP/TMP/",
 #'   nace_revision = "2",
@@ -77,10 +90,12 @@ config_scaleup <- function(country,
                             monetary_unit = NULL,
                             trade_monetary_unit = NULL,
                             tl_classification = "TL2024",
-                            analysis_years = "all") {
-  if (!is.character(country) || length(country) != 1 || nchar(country) != 2) {
+                            analysis_years = "all",
+                            tl3_typology = NULL,
+                            exchange_rates = NULL) {
+  if (!is.character(country) || length(country) != 1 || !grepl("^[A-Za-z]{3}$", country)) {
     rlang::abort(
-      "`country` must be a single 2-letter ISO country code (e.g. \"FR\").",
+      "`country` must be a single ISO 3166-1 alpha-3 country code (three letters, e.g. \"FRA\").",
       class = "OECDscaleup_config_error"
     )
   }
@@ -148,11 +163,20 @@ config_scaleup <- function(country,
   }
   if (is.numeric(analysis_years)) {
     if (!length(analysis_years) || anyNA(analysis_years) || any(analysis_years != round(analysis_years))) {
-      rlang::abort("`analysis_years` must be \"all\", \"original\" or a vector of years.", class = "OECDscaleup_config_error")
+      rlang::abort("`analysis_years` must be \"all\", \"fixed\" or a vector of years.", class = "OECDscaleup_config_error")
     }
     analysis_years <- sort(unique(as.integer(analysis_years)))
-  } else if (!is.character(analysis_years) || length(analysis_years) != 1 || !analysis_years %in% c("all", "original")) {
-    rlang::abort("`analysis_years` must be \"all\", \"original\" or a vector of years.", class = "OECDscaleup_config_error")
+  } else if (!is.character(analysis_years) || length(analysis_years) != 1 || !analysis_years %in% c("all", "fixed")) {
+    rlang::abort("`analysis_years` must be \"all\", \"fixed\" or a vector of years.", class = "OECDscaleup_config_error")
+  }
+  for (nm in c("tl3_typology", "exchange_rates")) {
+    x <- get(nm)
+    ok <- is.null(x) || is.data.frame(x) ||
+      (is.character(x) && length(x) == 1 && file.exists(x) && grepl("\\.(dta|csv)$", x, ignore.case = TRUE))
+    if (!ok) {
+      rlang::abort(sprintf("`%s` must be NULL (the package's table), a data frame, or the path of an existing .dta or .csv file.", nm),
+                   class = "OECDscaleup_config_error")
+    }
   }
 
   structure(
@@ -169,7 +193,9 @@ config_scaleup <- function(country,
       monetary_unit_default = monetary_unit_default,
       trade_monetary_unit = trade_monetary_unit,
       tl_classification = tl_classification,
-      analysis_years = analysis_years
+      analysis_years = analysis_years,
+      tl3_typology = tl3_typology,
+      exchange_rates = exchange_rates
     ),
     class = "scaleup_config"
   )
@@ -178,18 +204,21 @@ config_scaleup <- function(country,
 #' @export
 print.scaleup_config <- function(x, ...) {
   cat("<scaleup_config>\n")
-  cat("  country:    ", x$country, "\n")
-  cat("  input_dir:  ", x$input_dir, "\n")
-  cat("  output_dir: ", x$output_dir, "\n")
-  cat("  NACE:       ", if (is.null(x$nace_rev21_from)) paste("Rev.", x$nace_revision) else
+  ref <- function(x) if (is.null(x)) "the package's" else if (is.data.frame(x)) "a data frame" else x
+  cat("  country:            ", x$country, "\n")
+  cat("  input_dir:          ", x$input_dir, "\n")
+  cat("  output_dir:         ", x$output_dir, "\n")
+  cat("  nace_revision:      ", if (is.null(x$nace_rev21_from)) paste("Rev.", x$nace_revision) else
     sprintf("Rev. 2, Rev. 2.1 from %d", x$nace_rev21_from), "\n")
-  cat("  financials: ", x$monetary_unit, "\n")
-  if (!is.null(x$tl_classification)) cat("  regions:    ", x$tl_classification, "\n")
-  if (!is.null(x$analysis_years)) cat("  years:      ", paste(x$analysis_years, collapse = ", "), "\n")
-  cat("  dominance:  ", x$dominance, "\n")
+  cat("  monetary_unit:      ", x$monetary_unit, "\n")
+  cat("  tl_classification:  ", x$tl_classification, "\n")
+  cat("  analysis_years:     ", paste(x$analysis_years, collapse = ", "), "\n")
+  cat("  tl3_typology:       ", ref(x$tl3_typology), "\n")
+  cat("  exchange_rates:     ", ref(x$exchange_rates), "\n")
+  cat("  dominance:          ", x$dominance, "\n")
   if (x$dominance) {
-    cat("  dominance_vars:   ", paste(x$dominance_vars, collapse = ", "), "\n")
-    cat("  dominance_n:    ", x$dominance_n, "\n")
+    cat("  dominance_vars:     ", paste(x$dominance_vars, collapse = ", "), "\n")
+    cat("  dominance_n:        ", x$dominance_n, "\n")
   }
   invisible(x)
 }
@@ -219,13 +248,13 @@ has_column <- function(data, var) {
 #' | Table | Year t | Data needed |
 #' |---|---|---|
 #' | transitions | the cohort of scalers followed | t-3 to t+3 |
-#' | evolutions (p1, p2) | the cohort of scalers followed | t-6 to t+3 |
-#' | contribution (p1, p2) | the end of the window t-3 to t | t-3 and t |
-#' | regs_predictors | the year of the dependent variable | t-3 and t |
+#' | evolutions, evolutions_by_entry | the cohort of scalers followed | t-6 to t+3 |
+#' | contribution, contribution_totals | the end of the window t-3 to t | t-3 and t |
+#' | predictor_regressions | the year of the dependent variable | t-3 and t |
 #'
 #' With `analysis_years = "all"` (the default) every year t whose data are in
-#' the panel; with a vector of years, those of them; with `"original"` the
-#' years of the original design: transitions 2014-2016 (if the panel starts by
+#' the panel; with a vector of years, those of them; with `"fixed"`:
+#' transitions 2014-2016 (if the panel starts by
 #' 2013 and ends in 2017 or later and spans 6 years), evolutions 2017 (if the
 #' panel ends in 2020 or later and spans 9 years), contribution 2014, 2017,
 #' 2019, 2020 and 2021 (those with t-3 and t in the panel), regressions 2014,
@@ -237,7 +266,7 @@ has_column <- function(data, var) {
 #'   `"regressions"`.
 #' @return An integer vector of years (empty if none).
 #' @examples
-#' cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+#' cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(),
 #'                       nace_revision = "2")
 #' table_years(cfg, 2010, 2022, "transitions")
 #' table_years(cfg, 2010, 2022, "evolutions")
@@ -247,7 +276,7 @@ table_years <- function(config, first_year, last_year,
   table <- match.arg(table)
   span <- function(a, b) if (a <= b) seq.int(a, b) else integer()
   ay <- if (is.null(config$analysis_years)) "all" else config$analysis_years
-  if (identical(ay, "original")) {
+  if (identical(ay, "fixed")) {
     return(switch(table,
       transitions = if (last_year - first_year >= 6 && first_year <= 2013 && last_year >= 2017) 2014:2016 else integer(),
       evolutions = if (last_year - first_year >= 9 && last_year >= 2020) 2017L else integer(),

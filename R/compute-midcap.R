@@ -32,8 +32,8 @@
 #' `mid` or `large` (the firm jumped past the mid-cap band).
 #'
 #' **Risk set.** A firm's sample year t is its first year as a scaler
-#' (`HGE20` / `HGT20`), as a non-scaler of the pool (`HGE20_nonscaler_pool` /
-#' `HGT20_nonscaler_pool`, as in [compute_characteristics()]; firms that scale
+#' (`HGE20` / `HGT20`), as a non-scaler of the pool (`HGE20_nonscaler` /
+#' `HGT20_nonscaler`, as in [compute_characteristics()]; firms that scale
 #' later stay in it) or as a top scaler (see `top_cutoffs`), with 10 to fewer
 #' than 250 employees at t-3, from the fourth panel year. The firm enters the
 #' risk set at **t-3**, the start of that growth window, so a crossing during
@@ -126,11 +126,11 @@ compute_midcap_crossings <- function(config, indicator_panel, money_unit = c("EU
   base_ok <- data$year >= first_year + 3 & !is.na(l3emp) & l3emp >= 10 & l3emp < 250
   specs <- list(
     HGE20 = na_as_largest(data$HGE20) == 1,
-    HGE20_nonscaler_pool = na_as_largest(data$HGE20) == 0 & na_as_largest(data$HGE_pool) == 1,
+    HGE20_nonscaler = na_as_largest(data$HGE20) == 0 & na_as_largest(data$HGE_pool) == 1,
     HGT20 = na_as_largest(data$HGT20) == 1,
-    HGT20_nonscaler_pool = na_as_largest(data$HGT20) == 0 & na_as_largest(data$HGT_pool) == 1
+    HGT20_nonscaler = na_as_largest(data$HGT20) == 0 & na_as_largest(data$HGT_pool) == 1
   )
-  specs <- specs[vapply(names(specs), function(s) has_column(data, sub("_nonscaler_pool$", "", s)), TRUE)]
+  specs <- specs[vapply(names(specs), function(s) has_column(data, sub("_nonscaler$", "", s)), TRUE)]
   # link to compute_top_scalers(): each top-scaler sample is a risk set of its own (category ALL only)
   top_only_all <- character(0)
   if (length(top_cutoffs)) {
@@ -168,7 +168,7 @@ compute_midcap_crossings <- function(config, indicator_panel, money_unit = c("EU
       }
     }
     for (scaler in c("HGE20", "HGT20")) {
-      pool <- paste0(scaler, "_nonscaler_pool")
+      pool <- paste0(scaler, "_nonscaler")
       if (is.null(spells[[scaler]]) || is.null(spells[[pool]])) next
       pp <- rbind(
         midcap_person_periods(spells[[scaler]], data$idf, covariates, scaler = 1L),
@@ -180,7 +180,7 @@ compute_midcap_crossings <- function(config, indicator_panel, money_unit = c("EU
         fit <- midcap_hazard_fit(if (w == "after_window") pp[pp$step >= 4, ] else pp)
         if (is.null(fit)) next
         fit$definition <- d
-        fit$sample <- paste(scaler, "vs", pool)
+        fit$sample <- paste0(scaler, "_vs_nonscaler")
         fit$window <- w
         haz[[length(haz) + 1]] <- fit
       }
@@ -192,9 +192,9 @@ compute_midcap_crossings <- function(config, indicator_panel, money_unit = c("EU
     if (!nrow(x)) return(dplyr::tibble())
     dplyr::as_tibble(x[c(front, setdiff(names(x), front))])
   }
-  list(incidence = tidy(inc, front), entry = tidy(ent, front), by_year = tidy(byy, front),
-       coverage = midcap_coverage(data),
-       hazard = tidy(haz, c("definition", "sample", "window")))
+  list(midcap_incidence = tidy(inc, front), midcap_entry = tidy(ent, front), midcap_by_year = tidy(byy, front),
+       midcap_coverage = midcap_coverage(data),
+       midcap_hazard = tidy(haz, c("definition", "sample", "window")))
 }
 
 #' Hazard covariates, keyed by firm-year (values of year t, used for t + 1)
@@ -244,7 +244,7 @@ midcap_hazard_fit <- function(pp) {
   xvars <- xvars[vapply(xvars, function(v) length(unique(cc[[v]])) > 1, TRUE)] # constant columns cannot be estimated
   events <- sum(cc$y)
   if (!events || events == nrow(cc) || !"scaler" %in% xvars) return(NULL)
-  X <- cbind(`(Intercept)` = 1, as.matrix(cc[xvars]))
+  X <- cbind(intercept = 1, as.matrix(cc[xvars]))
   fit <- suppressWarnings(stats::glm.fit(X, cc$y, family = stats::binomial()))
   b <- fit$coefficients
   ok <- !is.na(b)
@@ -262,7 +262,7 @@ midcap_hazard_fit <- function(pp) {
   data.frame(
     term = names(b), b = unname(b), se = unname(se), z = unname(z), pval = 2 * stats::pnorm(-abs(unname(z))),
     lb95 = unname(b - stats::qnorm(0.975) * se), ub95 = unname(b + stats::qnorm(0.975) * se),
-    odds_ratio = exp(unname(b)), obs = nrow(cc), firms = G, events = events,
+    odds_ratio = exp(unname(b)), obs = nrow(cc), firm_count = G, events = events,
     mean_depvar = mean(cc$y), ame_scaler = ame, converged = isTRUE(fit$converged)
   )
 }

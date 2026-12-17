@@ -137,7 +137,7 @@ rows <- list(
     "string", NICE1, "optional",
     "foreign_owned = 1 when uco is a country other than the country of the data (config_scaleup(country = )); a breakdown and a share in the tables.",
     source = "IFATS",
-    notes = paste("Two-letter country code, e.g. SE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS).", OWN_NOTE)),
+    notes = paste("ISO3 country code (ISO 3166-1 alpha-3), e.g. SWE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS).", OWN_NOTE)),
 
   # ---- plants ------------------------------------------------------------------
   v("plants", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",
@@ -166,7 +166,7 @@ rows <- list(
   v("trade_transactions", "code_destin", "the last country to which it is known, at the time of export, that the goods are to be exported",
     "string", MUST, "required",
     "Number of export destinations (exp_all_partners) and of EU destinations (exp_eu_partners, EU membership of the year).",
-    coding = "two-letter country code, e.g. SE for Sweden", source = "ITGS",
+    coding = "ISO3 country code (ISO 3166-1 alpha-3), e.g. SWE for Sweden", source = "ITGS",
     notes = "See 8.5.3.1 and 8.5.2.1 of the ITGS compilers' manual. Non-missing for trade_type == 2."),
   v("trade_transactions", "prod_code", "goods code at CN level (8 digits)", "string", MUST, "required",
     "Cut to its first 6 characters (HS6): number of products (exp_products, imp_products) and the share of the largest product (exp_core_prod, imp_core_prod).",

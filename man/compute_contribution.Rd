@@ -12,8 +12,8 @@ compute_contribution(config, indicator_panel)
 \item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
-A named list with two data frames, \code{contribution_p1} (creation/
-destruction detail) and \code{contribution_p2} (undifferentiated aggregate);
+A named list with two data frames, \code{contribution} (creation/
+destruction detail) and \code{contribution_totals} (undifferentiated aggregate);
 see \code{vignette("output-tables")}.
 }
 \description{

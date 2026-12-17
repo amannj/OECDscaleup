@@ -2,13 +2,13 @@
 % Please edit documentation in R/compute-persistence.R
 \name{classify_pre_scaling_var}
 \alias{classify_pre_scaling_var}
-\title{6-tier LEAD/LEAD_othvar classification (birth_year-based "Entry" tier, used pre-scaling only):
+\title{6-tier lead/lead_other classification (birth_year-based "Entry" tier, used pre-scaling only):
 "Entry" for firms born after \code{born_after} = t-6, the start of the lead window}
 \usage{
 classify_pre_scaling_var(l_hg, l_grvar3y, birth_year, born_after = 2011)
 }
 \description{
-6-tier LEAD/LEAD_othvar classification (birth_year-based "Entry" tier, used pre-scaling only):
+6-tier lead/lead_other classification (birth_year-based "Entry" tier, used pre-scaling only):
 "Entry" for firms born after \code{born_after} = t-6, the start of the lead window
 }
 \keyword{internal}

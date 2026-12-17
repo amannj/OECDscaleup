@@ -1,6 +1,6 @@
 # Trade package: the trade panel, the trade indicators and the trade characteristics.
 
-cfg_trade <- function(country = "FR", ...) {
+cfg_trade <- function(country = "FRA", ...) {
   config_scaleup(nace_revision = "2", country = country, input_dir = tempdir(), output_dir = tempdir(), ...)
 }
 trade_rows <- function(...) data.frame(..., stringsAsFactors = FALSE)
@@ -10,7 +10,7 @@ test_that("the trade panel counts distinct partners, EU partners and 6-digit pro
     idf = 1, year = 2015,
     trade_type = c(2, 2, 2, 2, 1, 1),
     trade_value = c(3, 2, 5, 4, 6, 1.5),
-    code_destin = c("DE", "DE", "US", "EL", "", "."),
+    code_destin = c("DEU", "DEU", "USA", "GRC", "", "."),
     prod_code = c("01012100", "01012190", "84713000", "84713000", "02031100", "02031190")
   )
   p <- aggregate_trade_flows(cfg_trade(), tr)
@@ -31,7 +31,7 @@ test_that("products below 1 (thousand) are blanked before the counts; an all-mis
     idf = c(1, 1, 1, 2, 2, 3, 3), year = 2015,
     trade_type = c(2, 2, 1, 2, 1, 2, 1),
     trade_value = c(0.4, 0.5, 2, NA, 3, 0.2, 1),
-    code_destin = c("DE", "FR", "", "DE", "", "US", ""),
+    code_destin = c("DEU", "FRA", "", "DEU", "", "USA", ""),
     prod_code = c("01012100", "01012190", "84713000", "01012100", "84713000", "84713000", "84713000")
   )
   p <- aggregate_trade_flows(cfg_trade(), tr)
@@ -47,12 +47,12 @@ test_that("products below 1 (thousand) are blanked before the counts; an all-mis
 
 test_that("PT and HU trade values are divided by 1000, other countries' are not", {
   tr <- trade_rows(idf = 1, year = 2015, trade_type = c(2, 1), trade_value = c(5000, 3000),
-                   code_destin = c("DE", ""), prod_code = "01012100")
-  expect_equal(aggregate_trade_flows(cfg_trade("PT"), tr)$exp_value, 5)
-  expect_equal(aggregate_trade_flows(cfg_trade("FR"), tr)$exp_value, 5000)
+                   code_destin = c("DEU", ""), prod_code = "01012100")
+  expect_equal(aggregate_trade_flows(cfg_trade("PRT"), tr)$exp_value, 5)
+  expect_equal(aggregate_trade_flows(cfg_trade("FRA"), tr)$exp_value, 5000)
   # a float trade_value stays float after the division
   tr$trade_value <- c(1234567, 3000)
-  p <- aggregate_trade_flows(cfg_trade("PT"), tr, storage_types = c(trade_value = "float"))
+  p <- aggregate_trade_flows(cfg_trade("PRT"), tr, storage_types = c(trade_value = "float"))
   expect_equal(p$exp_value, as_float32(1234.567))
 })
 
@@ -62,7 +62,7 @@ test_that("exporter flags: non-traders are 0, a firm without a flow is 0 for it;
   years <- 2011:2020
   # firm 1 exports throughout with exports tripling from 2015; firm 2 only imports; firm 3 has no trade
   t1 <- trade_rows(idf = 1, year = years, trade_type = 2,
-                   trade_value = ifelse(years >= 2015, 3000, 1000), code_destin = "DE", prod_code = "84713000")
+                   trade_value = ifelse(years >= 2015, 3000, 1000), code_destin = "DEU", prod_code = "84713000")
   t2 <- trade_rows(idf = 2, year = years, trade_type = 1, trade_value = 50, code_destin = "", prod_code = "84713000")
   out <- build_trade_indicator_panel(cfg_trade(), bf, rbind(t1, t2))
   f <- function(id, y, v) out[[v]][out$idf == id & out$year == y]
@@ -91,16 +91,16 @@ test_that("compute_trade_characteristics returns p1 and p2 with their columns", 
   set.seed(3)
   tr <- do.call(rbind, lapply(1:60, function(i) trade_rows(
     idf = i, year = 2011:2020, trade_type = rep(c(2, 1), length.out = 10),
-    trade_value = stats::rlnorm(10, log(200)), code_destin = ifelse(rep(c(2, 1), length.out = 10) == 2, "DE", ""),
+    trade_value = stats::rlnorm(10, log(200)), code_destin = ifelse(rep(c(2, 1), length.out = 10) == 2, "DEU", ""),
     prod_code = "84713000")))
   ai <- build_trade_indicator_panel(cfg_trade(dominance = TRUE, dominance_vars = c("turnover", "exp_value")), bf, tr)
   res <- compute_trade_characteristics(cfg_trade(dominance = TRUE, dominance_vars = c("turnover", "exp_value")), ai)
-  expect_named(res, c("p1", "p2"))
+  expect_named(res, c("trade_characteristics", "trade_exporting_scalers"))
   expect_true(all(c("year", "sample", "category", "group", "firm_count", "median_L3exp_value", "mean_exp_core_prod",
-                    "share_y4_exporter", "share_importer", "dom_exp_value") %in% names(res$p1)))
-  expect_true(all(c("L3exporter", "L3sector_exporter", "L3digit_sect") %in% res$p1$category))
-  expect_true(all(res$p1$group[res$p1$category == "L3exporter"] %in% c("Exporter", "Non-exporter")))
-  expect_false(any(res$p1$sample %in% c("HGX10", "HGNX10") & res$p1$category == "L3digit_sect"))
-  expect_true("share_HGX" %in% names(res$p2))
-  expect_false(any(c("HGX10", "HGX20") %in% names(res$p2)))
+                    "share_y4_exporter", "share_importer", "dom_exp_value") %in% names(res$trade_characteristics)))
+  expect_true(all(c("L3exporter", "L3sector_exporter", "L3digit_sect") %in% res$trade_characteristics$category))
+  expect_true(all(res$trade_characteristics$group[res$trade_characteristics$category == "L3exporter"] %in% c("Exporter", "Non-exporter")))
+  expect_false(any(res$trade_characteristics$sample %in% c("HGX10", "HGNX10") & res$trade_characteristics$category == "L3digit_sect"))
+  expect_true("share_HGX" %in% names(res$trade_exporting_scalers))
+  expect_false(any(c("HGX10", "HGX20") %in% names(res$trade_exporting_scalers)))
 })

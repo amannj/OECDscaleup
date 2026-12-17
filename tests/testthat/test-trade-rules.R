@@ -1,10 +1,10 @@
 # Trade rules: units, flows missing for a firm or for the whole file, product codes,
 # first-time exporters and EU membership.
 
-cfg_t <- function(country = "FR", ...) config_scaleup(nace_revision = "2", country = country, input_dir = tempdir(), output_dir = tempdir(), ...)
+cfg_t <- function(country = "FRA", ...) config_scaleup(nace_revision = "2", country = country, input_dir = tempdir(), output_dir = tempdir(), ...)
 tr_rows <- function(...) data.frame(..., stringsAsFactors = FALSE)
 exports_imports <- function(idf = 1, year = 2015, value = c(5000, 3000)) {
-  tr_rows(idf = idf, year = year, trade_type = c(2, 1), trade_value = value, code_destin = c("DE", ""),
+  tr_rows(idf = idf, year = year, trade_type = c(2, 1), trade_value = value, code_destin = c("DEU", ""),
           prod_code = c("84713000", "01012100"))
 }
 
@@ -12,22 +12,22 @@ test_that("the trade build rescales the financials like the baseline build; trad
   bf <- make_base_financials()
   tr <- exports_imports(idf = 1, year = 2010)
   # ES: financials divided by 1000 as in the baseline build
-  es <- build_trade_indicator_panel(cfg_t("ES"), bf, tr)
-  base_es <- build_indicator_panel(cfg_t("ES"), bf)
+  es <- build_trade_indicator_panel(cfg_t("ESP"), bf, tr)
+  base_es <- build_indicator_panel(cfg_t("ESP"), bf)
   one <- function(d, v) d[[v]][d$idf == 1 & d$year == 2010]
   expect_equal(one(es, "turnover"), one(base_es, "turnover"))
   # trade values: EUR by default for PT and HU only, otherwise as configured
-  expect_equal(aggregate_trade_flows(cfg_t("PT"), tr)$exp_value, 5)
-  expect_equal(aggregate_trade_flows(cfg_t("ES"), tr)$exp_value, 5000)
-  expect_equal(aggregate_trade_flows(cfg_t("ES", trade_monetary_unit = "EUR"), tr)$exp_value, 5)
-  expect_equal(aggregate_trade_flows(cfg_t("PT", trade_monetary_unit = "EUR thousand"), tr)$exp_value, 5000)
-  expect_error(cfg_t("FR", trade_monetary_unit = "USD"), class = "OECDscaleup_config_error")
+  expect_equal(aggregate_trade_flows(cfg_t("PRT"), tr)$exp_value, 5)
+  expect_equal(aggregate_trade_flows(cfg_t("ESP"), tr)$exp_value, 5000)
+  expect_equal(aggregate_trade_flows(cfg_t("ESP", trade_monetary_unit = "EUR"), tr)$exp_value, 5)
+  expect_equal(aggregate_trade_flows(cfg_t("PRT", trade_monetary_unit = "EUR thousand"), tr)$exp_value, 5000)
+  expect_error(cfg_t("FRA", trade_monetary_unit = "USD"), class = "OECDscaleup_config_error")
 })
 
 test_that("a firm in the trade file without one of the flows has 0 for it, not missing", {
   tr <- rbind(
     tr_rows(idf = 1, year = 2015, trade_type = 1, trade_value = 3, code_destin = "", prod_code = "01012100"),  # imports only
-    tr_rows(idf = 2, year = 2015, trade_type = 2, trade_value = 4, code_destin = "DE", prod_code = "01012100") # exports only
+    tr_rows(idf = 2, year = 2015, trade_type = 2, trade_value = 4, code_destin = "DEU", prod_code = "01012100") # exports only
   )
   p <- aggregate_trade_flows(cfg_t(), tr)
   expect_equal(p$exp_value[p$idf == 1], 0)
@@ -41,7 +41,7 @@ test_that("a firm in the trade file without one of the flows has 0 for it, not m
 
 test_that("trade data without import rows run; imports are unknown, not 0", {
   bf <- make_base_financials()
-  tr <- tr_rows(idf = 1, year = 2010:2012, trade_type = 2, trade_value = 5, code_destin = "DE", prod_code = "01012100")
+  tr <- tr_rows(idf = 1, year = 2010:2012, trade_type = 2, trade_value = 5, code_destin = "DEU", prod_code = "01012100")
   p <- aggregate_trade_flows(cfg_t(), tr)
   expect_true(all(is.na(p$imp_value)))
   expect_equal(attr(p, "flows"), 2)
@@ -53,7 +53,7 @@ test_that("trade data without import rows run; imports are unknown, not 0", {
 
 test_that("product codes with letters are counted, and leading zeros are kept", {
   tr <- tr_rows(idf = 1, year = 2015, trade_type = c(2, 2, 2, 2, 1), trade_value = c(5, 4, 3, 2, 1),
-                code_destin = c("DE", "DE", "DE", "DE", ""),
+                code_destin = c("DEU", "DEU", "DEU", "DEU", ""),
                 prod_code = c("0101AB00", "010121", "10121", ".", "01012100"))
   p <- aggregate_trade_flows(cfg_t(), tr)
   expect_equal(p$exp_products, 3) # 0101AB, 010121, 10121 ("." is missing)
@@ -64,7 +64,7 @@ test_that("y4_exporter is unknown while a firm exporting from its first observed
   bf <- make_base_financials_wide()
   years <- 2011:2020
   ex <- function(id, from) tr_rows(idf = id, year = years, trade_type = 2, trade_value = ifelse(years >= from, 100, 0),
-                                   code_destin = "DE", prod_code = "84713000")
+                                   code_destin = "DEU", prod_code = "84713000")
   imp <- tr_rows(idf = 99, year = 2011, trade_type = 1, trade_value = 1, code_destin = "", prod_code = "84713000")
   out <- build_trade_indicator_panel(cfg_t(), bf, rbind(ex(1, 2011), ex(2, 2016), imp))
   y4 <- function(id) vapply(years, function(y) out$y4_exporter[out$idf == id & out$year == y], numeric(1))
@@ -74,7 +74,7 @@ test_that("y4_exporter is unknown while a firm exporting from its first observed
 
 test_that("EU partners follow the membership of the year (UK until 2020, Croatia from 2013)", {
   rows <- function(y) tr_rows(idf = 1, year = y, trade_type = c(2, 2, 2, 1), trade_value = 5,
-                              code_destin = c("GB", "HR", "DE", ""), prod_code = "01012100")
+                              code_destin = c("GBR", "HRV", "DEU", ""), prod_code = "01012100")
   p <- aggregate_trade_flows(cfg_t(), rbind(rows(2012), rows(2015), rows(2021)))
   eu <- stats::setNames(p$exp_eu_partners, p$year)
   expect_equal(unname(eu[c("2012", "2015", "2021")]), c(2, 3, 2)) # GB+DE; GB+HR+DE; HR+DE

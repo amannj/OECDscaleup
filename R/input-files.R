@@ -1,16 +1,16 @@
 # Input files in .dta or .csv: the package reads what it gets.
 #
-# Every input file (base_financials_<CT>, plants_<CT>, trade_transactions_<CT>, and the optional
+# Every input file (base_financials_<CTY>, plants_<CTY>, trade_transactions_<CTY>, and the optional
 # tl3_typology, exchange_rates) may be a .dta file or a CSV file. A CSV file comes with a
 # schema, <file>_schema.csv, giving the type of each column, so that codes stay text (leading
 # zeros of product and region codes) and numbers stay numbers. The intermediate panels
-# (indicator_panel_<CT>, trade_indicator_panel_<CT>) are written in the format of
+# (indicator_panel_<CTY>, trade_indicator_panel_<CTY>) are written in the format of
 # base_financials.
 
 SCHEMA_TYPES <- c("numeric", "integer", "string")
 CSV_MISSING <- c("", ".", "NA")
 
-# The input file of a stem (e.g. "base_financials_FR") in `dir`: its path, or NULL if there is
+# The input file of a stem (e.g. "base_financials_FRA") in `dir`: its path, or NULL if there is
 # none. Both formats at once stop the run: which one to use would be a guess.
 find_input <- function(dir, stem) {
   paths <- file.path(dir, paste0(stem, c(".dta", ".csv")))
@@ -180,7 +180,7 @@ write_panel <- function(data, dir, stem, format) {
 #' @return Invisibly, the paths of the schemas written.
 #' @examples
 #' dir <- tempfile(); dir.create(dir)
-#' cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = dir, nace_revision = "2")
+#' cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
 #' p <- write_input_schema(cfg, "base_financials")
 #' head(read.csv(p))
 #' @export

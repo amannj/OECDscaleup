@@ -31,22 +31,22 @@ set by \code{config_scaleup(analysis_years = )}:
 \tabular{lll}{
    Table \tab Year t \tab Data needed \cr
    transitions \tab the cohort of scalers followed \tab t-3 to t+3 \cr
-   evolutions (p1, p2) \tab the cohort of scalers followed \tab t-6 to t+3 \cr
-   contribution (p1, p2) \tab the end of the window t-3 to t \tab t-3 and t \cr
-   regs_predictors \tab the year of the dependent variable \tab t-3 and t \cr
+   evolutions, evolutions_by_entry \tab the cohort of scalers followed \tab t-6 to t+3 \cr
+   contribution, contribution_totals \tab the end of the window t-3 to t \tab t-3 and t \cr
+   predictor_regressions \tab the year of the dependent variable \tab t-3 and t \cr
 }
 
 
 With \code{analysis_years = "all"} (the default) every year t whose data are in
-the panel; with a vector of years, those of them; with \code{"original"} the
-years of the original design: transitions 2014-2016 (if the panel starts by
+the panel; with a vector of years, those of them; with \code{"fixed"}:
+transitions 2014-2016 (if the panel starts by
 2013 and ends in 2017 or later and spans 6 years), evolutions 2017 (if the
 panel ends in 2020 or later and spans 9 years), contribution 2014, 2017,
 2019, 2020 and 2021 (those with t-3 and t in the panel), regressions 2014,
 2017 and 2020.
 }
 \examples{
-cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(),
                       nace_revision = "2")
 table_years(cfg, 2010, 2022, "transitions")
 table_years(cfg, 2010, 2022, "evolutions")

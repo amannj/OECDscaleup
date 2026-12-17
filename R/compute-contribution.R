@@ -50,8 +50,8 @@ contribution_dominance <- function(data, sample, group, config) {
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param indicator_panel The output of [build_indicator_panel()].
-#' @return A named list with two data frames, `contribution_p1` (creation/
-#'   destruction detail) and `contribution_p2` (undifferentiated aggregate);
+#' @return A named list with two data frames, `contribution` (creation/
+#'   destruction detail) and `contribution_totals` (undifferentiated aggregate);
 #'   see `vignette("output-tables")`.
 #' @export
 compute_contribution <- function(config, indicator_panel) {
@@ -123,7 +123,7 @@ compute_contribution <- function(config, indicator_panel) {
   data$firms <- 1L
   for (stub in c("HGE", "HGT", "HGET")) {
     for (i in c("10", "20")) {
-      data[[paste0("non", stub, i)]] <- as.integer(
+      data[[paste0(stub, i, "_nonscaler")]] <- as.integer(
         na_as_largest(data[[paste0(stub, i)]]) == 0 & na_as_largest(data[[paste0(stub, "_pool")]]) == 1
       )
     }
@@ -131,7 +131,7 @@ compute_contribution <- function(config, indicator_panel) {
 
   samples <- c(
     "ALL", "micro", "SMEs", "HGE10", "HGE20", "HGT10", "HGT20", "HGET10", "HGET20",
-    "nonHGE10", "nonHGE20", "nonHGT10", "nonHGT20", "nonHGET10", "nonHGET20",
+    "HGE10_nonscaler", "HGE20_nonscaler", "HGT10_nonscaler", "HGT20_nonscaler", "HGET10_nonscaler", "HGET20_nonscaler",
     "entrants", "exiting"
   )
 
@@ -161,7 +161,7 @@ compute_contribution <- function(config, indicator_panel) {
         for (group in groups) {
           if (identical(sample, "entrants") && identical(group, "L3age_cat")) next
 
-          # --- detail block -> contribution_p1 ---
+          # --- detail block -> contribution ---
           # An empty detail block also skips the aggregate block below (so
           # `exiting` gets its p2 rows only from the D pass, since exiting firms
           # never create).
@@ -175,8 +175,8 @@ compute_contribution <- function(config, indicator_panel) {
             cell <- detail %>%
               dplyr::group_by(dplyr::across(dplyr::all_of(c("year", group)))) %>%
               dplyr::summarise(
-                N_firms = sum(.data$firms), S3sum = sum(.data$.xy, na.rm = TRUE),
-                L3sum = sum(.data$.l3xxx, na.rm = TRUE), .groups = "drop"
+                firm_count = sum(.data$firms), sum_S3 = sum(.data$.xy, na.rm = TRUE),
+                sum_L3 = sum(.data$.l3xxx, na.rm = TRUE), .groups = "drop"
               )
             if (!is.null(dom)) cell <- dplyr::left_join(cell, dom, by = c("year", group))
             cell <- cell[!is.na(cell[[group]]), ]
@@ -185,13 +185,13 @@ compute_contribution <- function(config, indicator_panel) {
               cell$group_label <- decode_category(cell[[group]], group)
               cell[[group]] <- NULL
               cell$sample <- sample
-              cell$type <- Y
+              cell$direction <- Y
               cell$variable <- var
               acc_p1[[length(acc_p1) + 1]] <- cell
             }
           }
 
-          # --- aggregate block -> contribution_p2 (once per (var,sample,group)) ---
+          # --- aggregate block -> contribution_totals (once per (var,sample,group)) ---
           if (Y == "D" && sample != "exiting") next
           agg_src <- data[cond, cell_cols]
           if (nrow(agg_src) > 0) {
@@ -199,7 +199,7 @@ compute_contribution <- function(config, indicator_panel) {
             dom <- contribution_dominance(agg_src, sample, group, config)
             cell2 <- agg_src %>%
               dplyr::group_by(dplyr::across(dplyr::all_of(c("year", group)))) %>%
-              dplyr::summarise(N_firms = sum(.data$firms), L3sum = sum(.data$.l3xxx, na.rm = TRUE), .groups = "drop")
+              dplyr::summarise(firm_count = sum(.data$firms), sum_L3 = sum(.data$.l3xxx, na.rm = TRUE), .groups = "drop")
             if (!is.null(dom)) cell2 <- dplyr::left_join(cell2, dom, by = c("year", group))
             cell2 <- cell2[!is.na(cell2[[group]]), ]
             if (nrow(cell2) > 0) {
@@ -217,8 +217,8 @@ compute_contribution <- function(config, indicator_panel) {
   }
 
   list(
-    contribution_p1 = finalize_contribution(acc_p1, config, is_p1 = TRUE),
-    contribution_p2 = finalize_contribution(acc_p2, config, is_p1 = FALSE)
+    contribution = finalize_contribution(acc_p1, config, is_p1 = TRUE),
+    contribution_totals = finalize_contribution(acc_p2, config, is_p1 = FALSE)
   )
 }
 
@@ -231,14 +231,14 @@ finalize_contribution <- function(accumulator, config, is_p1) {
   names(out)[names(out) == "group_label"] <- "group"
 
   if (is_p1) {
-    out <- out[!(out$sample == "entrants" & out$type == "D"), ]
-    out <- out[!(out$sample == "exiting" & out$type == "C"), ]
-    out$type <- ifelse(out$type == "C", "creation", "destruction")
-    front <- c("category", "group", "sample", "type", "variable")
+    out <- out[!(out$sample == "entrants" & out$direction == "D"), ]
+    out <- out[!(out$sample == "exiting" & out$direction == "C"), ]
+    out$direction <- ifelse(out$direction == "C", "creation", "destruction")
+    front <- c("category", "group", "sample", "direction", "variable")
   } else {
     front <- c("category", "group", "sample", "variable")
   }
-  out$sample[out$sample == "SMEs"] <- "non_micro_SMEs"
+  out$sample[out$sample == "SMEs"] <- "non_micro_sme"
 
   if (isTRUE(config$dominance)) {
     for (domvar in config$dominance_vars) {

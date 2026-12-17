@@ -12,7 +12,7 @@ compute_predictors(config, indicator_panel)
 \item{indicator_panel}{The output of \code{\link[=build_indicator_panel]{build_indicator_panel()}}.}
 }
 \value{
-A named list with \code{desc_predictors} and \code{regs_predictors} data
+A named list with \code{predictor_types} and \code{predictor_regressions} data
 frames (see \code{vignette("output-tables")}), or an empty list if the
 precondition isn't met.
 }

@@ -1,8 +1,8 @@
 # run_high_growth_scalers(): reads the indicators panel, writes the scaler-analysis tables.
 
-test_that("run_high_growth_scalers writes every table from indicator_panel_<CT>.dta", {
+test_that("run_high_growth_scalers writes every table from indicator_panel_<CTY>.dta", {
   dir <- local_test_dir()
-  cfg <- config_scaleup(nace_revision = "2", country = "FR", input_dir = dir, output_dir = dir)
+  cfg <- config_scaleup(nace_revision = "2", country = "FRA", input_dir = dir, output_dir = dir)
   expect_error(run_high_growth_scalers(cfg), class = "OECDscaleup_data_error")
 
   bf <- make_base_financials_wide()
@@ -10,13 +10,13 @@ test_that("run_high_growth_scalers writes every table from indicator_panel_<CT>.
   bf$employment[fast] <- round(20 * 1.3^(bf$year[fast] - 2011) * (1 + bf$idf[fast] / 100))
   bf$turnover[fast] <- bf$employment[fast] * 100
   ai <- build_indicator_panel(cfg, bf)
-  haven::write_dta(to_dta_panel(ai), file.path(dir, "indicator_panel_FR.dta"))
+  haven::write_dta(to_dta_panel(ai), file.path(dir, "indicator_panel_FRA.dta"))
 
   out <- run_high_growth_scalers(cfg)
-  files <- sprintf("sa_%s_FR.csv", c("top_scalers", "midcap_incidence", "midcap_entry", "midcap_by_year", "midcap_coverage", "midcap_hazard"))
+  files <- sprintf("hgs_%s_FRA.csv", c("top_scalers", "midcap_incidence", "midcap_entry", "midcap_by_year", "midcap_coverage", "midcap_hazard"))
   expect_true(all(file.exists(file.path(dir, files))))
   expect_setequal(unique(out$top_scalers$joint_growth), c(FALSE, TRUE))
-  expect_equal(nrow(utils::read.csv(file.path(dir, "sa_top_scalers_FR.csv"))), nrow(out$top_scalers))
+  expect_equal(nrow(utils::read.csv(file.path(dir, "hgs_top_scalers_FRA.csv"))), nrow(out$top_scalers))
   # the tables from the stored panel carry the same group labels as those computed in memory
   mem <- dplyr::bind_rows(compute_top_scalers(cfg, ai, joint_growth = FALSE),
                           compute_top_scalers(cfg, ai, joint_growth = TRUE))

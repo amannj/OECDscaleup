@@ -10,7 +10,7 @@ A data frame with one row per currency and year:
 \item{currency}{3-letter currency code (e.g. \code{"HUF"}).}
 \item{year}{Calendar year.}
 \item{rate}{Annual average, units of national currency per euro.}
-\item{country}{2-letter country code, joined with \code{year} to the data.}
+\item{country}{ISO3 country code, joined with \code{year} to the data.}
 }
 }
 \source{

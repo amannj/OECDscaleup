@@ -57,13 +57,13 @@ OECD team.
 
 The pipeline reads its inputs from `config$input_dir`. Each file may be a
 `.dta` file or a CSV file with a schema (see
-[CSV files](#csv-files) below): the package reads what it gets. `<CT>` is
+[CSV files](#csv-files) below): the package reads what it gets. `<CTY>` is
 the two-letter country code given to `config_scaleup()`.
 
 | File | Content | Needed |
 |---|---|---|
-| `base_financials_<CT>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
-| `plants_<CT>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
+| `base_financials_<CTY>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
+| `plants_<CTY>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
 | `tl3_typology.dta` or `.csv` | OECD regional typology of TL3 regions | not needed: replaces the package's `tl3_typology` |
 | `exchange_rates.dta` or `.csv` | Annual average euro exchange rates | not needed: replaces the package's `exchange_rates` |
 
@@ -73,14 +73,14 @@ The regional typology and the exchange rates ship with the package (see
 from earlier rounds to use the package's current tables. `check_inputs()`
 says which tables are used.
 
-The pipeline writes the indicator panel `indicator_panel_<CT>` back to
+The pipeline writes the indicator panel `indicator_panel_<CTY>` back to
 the input folder, in the format of `base_financials`.
 
 ### CSV files
 
 A file in both formats stops the run: keep one. A CSV file comes with a
 **schema**, a small CSV file next to it named `<file>_schema.csv` (for
-example `base_financials_FR_schema.csv`), with one row per column of the
+example `base_financials_FRA_schema.csv`), with one row per column of the
 data file and two columns:
 
 | variable | type |

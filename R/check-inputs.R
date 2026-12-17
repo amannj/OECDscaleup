@@ -10,9 +10,9 @@
 #' values, so it can be shared, e.g. with the OECD team.
 #'
 #' With `base_financials = NULL` (the default) the files are read from
-#' `config$input_dir`, as the pipelines read them: `base_financials_<CT>`
-#' and, where they exist, `plants_<CT>`, `trade_transactions_<CT>`,
-#' `tl3_typology` and `exchange_rates`, each a `.dta` or a `.csv` file with
+#' `config$input_dir`, as the pipelines read them: `base_financials_<CTY>`
+#' and, where they exist, `plants_<CTY>` and `trade_transactions_<CTY>`, each a
+#' `.dta` or a `.csv` file with
 #' its schema (see [write_input_schema()]; only the columns the checks need).
 #' A file in both formats, a CSV file without a schema or with a column not
 #' in it, and values that do not fit their type are errors. Otherwise the
@@ -28,12 +28,12 @@
 #' * `base_financials`: duplicate firm-years; sector codes (NACE divisions,
 #'   groups within their division, section letters against the declared
 #'   `nace_revision`, the sectors the analysis leaves out); `birth_year`
-#'   after `year`; the money unit (turnover per employee, after
+#'   after `year`; the monetary unit (turnover per employee, after
 #'   `monetary_unit`); the reference data: the region codes against the
 #'   TL3 typology of the declared `tl_classification` (and how many are found
 #'   under TL2024 and TL2021), the years of a non-euro country against the
-#'   exchange rates, and which tables are used (the package's, unless files
-#'   in the input folder or arguments replace them); ownership over time:
+#'   exchange rates, and which tables are used (the package's, unless
+#'   `config_scaleup()` or the arguments set others); ownership over time:
 #'   whether `independent` and `foreign_owned` (from `uco`) ever change within
 #'   a firm, and in which years. The breakdowns by ownership at t-3
 #'   (`L3independent`, `L3foreign_owned`) need the owner of each year: a value
@@ -50,15 +50,15 @@
 #'   when `base_financials` is `NULL` too).
 #' @param tl3_typology,exchange_rates Reference data replacing the package's
 #'   [tl3_typology] and [exchange_rates], as in [build_indicator_panel()].
-#'   `NULL` (the default) uses the package's, or, when the files are read, a
-#'   `tl3_typology.dta` / `exchange_rates.dta` in `config$input_dir`.
+#'   `NULL` (the default) uses the tables set in [config_scaleup()], else the
+#'   package's.
 #' @return Invisibly, a data frame of class `scaleup_input_check` with one
 #'   row per check: `dataset`, `variable` (`""` for checks of a whole file),
 #'   `priority` (of the dictionary), `check`, `result` (`"error"`,
 #'   `"warning"`, `"note"` or `"ok"`) and `detail`. Printing it lists the
 #'   errors, warnings and notes.
 #' @examples
-#' cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+#' cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(),
 #'                       nace_revision = "2")
 #' bf <- data.frame(idf = 1:3, year = 2020, sector_1d = "C", sector_2d = 26, sector_3d = 262,
 #'                  region_2d = "FR10", employment = c(10, 20, 30), turnover = c(1000, 2500, 4000),
@@ -75,7 +75,6 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
   }
 
   from_files <- is.null(base_financials)
-  ref_files <- c(tl3_typology = "tl3_typology", exchange_rates = "exchange_rates")
   if (from_files) {
     dir <- config$input_dir
     # find and read one input file; a problem (both formats, no schema, a column not in the schema,
@@ -105,7 +104,6 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
       if (dataset %in% c("base_financials", "plants", "trade_transactions")) {
         add(dataset, "", "file", "ok", sprintf("%s read (%s).", basename(p), input_format(p)))
       }
-      ref_files[[dataset]] <<- basename(p)
       d
     }
     base_financials <- get("base_financials", paste0("base_financials_", ct),
@@ -114,11 +112,12 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
     plants <- get("plants", paste0("plants_", ct),
                       sprintf("plants_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
     trade_transactions <- get("trade_transactions", paste0("trade_transactions_", ct),
-                     sprintf("trade_transactions_%s.dta or .csv not found: needed for the trade package only.", ct))
-    tl3_typology <- get("tl3_typology", "tl3_typology", NULL, columns = FALSE)
-    exchange_rates <- get("exchange_rates", "exchange_rates", NULL, columns = FALSE)
+                     sprintf("trade_transactions_%s.dta or .csv not found: needed for the trade extension only.", ct))
   }
-  ref_name <- function(x) if (from_files) paste0(ref_files[[x]], " in input_dir") else sprintf("the `%s` argument", x)
+  given <- c(tl3_typology = !is.null(tl3_typology), exchange_rates = !is.null(exchange_rates))
+  if (is.null(tl3_typology)) tl3_typology <- config_reference(config, "tl3_typology")
+  if (is.null(exchange_rates)) exchange_rates <- config_reference(config, "exchange_rates")
+  ref_name <- function(x) if (given[[x]]) sprintf("the `%s` argument", x) else sprintf("the table set in config_scaleup(%s = )", x)
   plain <- function(d) {
     d <- as.data.frame(d)
     for (v in names(d)) if (inherits(d[[v]], "haven_labelled")) d[[v]] <- haven::zap_labels(d[[v]])
@@ -252,7 +251,7 @@ check_variables <- function(data, dataset) {
                                                        count_share(k, length(xv))))
     }
     pattern <- switch(v,
-      uco = , code_destin = "^[A-Z]{2}$",
+      uco = , code_destin = "^[A-Z]{3}$",
       region_2d = , p_region_2d = "^[A-Z]{2}[A-Z0-9]{2}$",
       region_3d = , p_region_3d = "^[A-Z]{2}[A-Z0-9]{3}$",
       sector_1d = "^[A-V]$",
@@ -298,7 +297,7 @@ one_line <- function(cnd) {
 }
 
 code_form <- function(v) {
-  switch(v, uco = , code_destin = "two capital letters, e.g. SE",
+  switch(v, uco = , code_destin = "three capital letters (ISO3), e.g. SWE",
          region_2d = , p_region_2d = "NUTS2, e.g. FR10", region_3d = , p_region_3d = "NUTS3, e.g. FR101",
          sector_1d = "one section letter A-V", "")
 }
@@ -372,7 +371,7 @@ check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_
     if (!is.null(res)) {
       add(B, "turnover", "unit", "error", one_line(res), MUST_PRIORITY)
     } else if (small < 30) {
-      add(B, "turnover", "unit", "note", sprintf("too few firm-years with 10-49 employees to check the money unit (%s).", unit),
+      add(B, "turnover", "unit", "note", sprintf("too few firm-years with 10-49 employees to check the monetary unit (%s).", unit),
           MUST_PRIORITY)
     } else {
       add(B, "turnover", "unit", "ok", sprintf("turnover per employee fits EUR thousand with %s.", unit), MUST_PRIORITY)
@@ -408,7 +407,7 @@ check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_
           else sprintf("every region_3d is in the TL3 typology of %s.", ref_name("tl3_typology")), P1)
       if (!"classification" %in% names(tl3_typology)) {
         add(B, "region_3d", "reference", "warning",
-            sprintf("%s is used instead of the package's TL2024/TL2021 typology; it has no `classification` column (a table of an earlier release?). Remove it to use the package's table (version of 20 November 2026).",
+            sprintf("%s is used instead of the package's TL2024/TL2021 typology; it has no `classification` column (a table of an earlier release?). Leave config_scaleup(tl3_typology = ) empty to use the package's table (version of 20 November 2026).",
                     ref_name("tl3_typology")), P1)
       }
     }

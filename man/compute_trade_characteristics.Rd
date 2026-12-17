@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute-trade-characteristics.R
 \name{compute_trade_characteristics}
 \alias{compute_trade_characteristics}
-\title{Characteristics of exporting and non-exporting scalers (trade package)}
+\title{Characteristics of exporting and non-exporting scalers (trade extension)}
 \usage{
 compute_trade_characteristics(config, trade_indicator_panel)
 }

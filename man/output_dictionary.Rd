@@ -8,9 +8,9 @@
 A data frame with one row per table and column:
 \describe{
 \item{table}{The table, e.g. \code{"characteristics"}.}
-\item{file}{The file written to \code{output_dir}; \verb{<CT>} is the country code
+\item{file}{The file written to \code{output_dir}; \verb{<CTY>} is the country code
 of \code{\link[=config_scaleup]{config_scaleup()}}.}
-\item{part}{\code{"Baseline"}, \code{"Scaler analysis"} or \code{"Trade (optional)"}.}
+\item{part}{\code{"Baseline"}, \code{"High-growth scalers"} or \code{"Trade extension"}.}
 \item{function}{The function that computes the table.}
 \item{column}{The column name; \verb{dom_<var>} stands for one column per
 variable in \code{dominance_vars} (only with \code{dominance = TRUE}).}

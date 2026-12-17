@@ -104,7 +104,7 @@ predictors_type_labels <- c(
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param indicator_panel The output of [build_indicator_panel()].
-#' @return A named list with `desc_predictors` and `regs_predictors` data
+#' @return A named list with `predictor_types` and `predictor_regressions` data
 #'   frames (see `vignette("output-tables")`), or an empty list if the
 #'   precondition isn't met.
 #' @export
@@ -136,7 +136,7 @@ compute_predictors <- function(config, indicator_panel) {
   data <- data[ever_nonmicro == 1 & ever_nonlarge == 1, ]
 
   for (hg in c("HGE10", "HGE20", "HGT10", "HGT20", "HGET10", "HGET20")) {
-    data[[paste0("f_", hg)]] <- first_occurrence_flag(data$idf, data$year, data[[hg]])
+    data[[paste0("first_", hg)]] <- first_occurrence_flag(data$idf, data$year, data[[hg]])
   }
 
   data$gross_profit <- as_float32(data$added_value - data$labour_costs)
@@ -169,8 +169,8 @@ compute_predictors <- function(config, indicator_panel) {
     names(data)
   )
   scalers <- c(
-    "HGE20", "HGT20", "HGET20", "f_HGE20", "f_HGT20", "f_HGET20",
-    "HGE10", "HGT10", "HGET10", "f_HGE10", "f_HGT10", "f_HGET10"
+    "HGE20", "HGT20", "HGET20", "first_HGE20", "first_HGT20", "first_HGET20",
+    "HGE10", "HGT10", "HGET10", "first_HGE10", "first_HGT10", "first_HGET10"
   )
   median_vars <- intersect(
     c("L3age", "L3employment", "L3turnover", "employment", "turnover", "employment_growth3y", "turnover_growth3y"),
@@ -192,7 +192,7 @@ compute_predictors <- function(config, indicator_panel) {
       # overwrite the growth columns the medians need
       cell <- grp %>%
         dplyr::summarise(
-          N_firms = dplyr::n(),
+          firm_count = dplyr::n(),
           dplyr::across(dplyr::all_of(median_vars), approx_median, .names = "median_{.col}"),
           dplyr::across(dplyr::all_of(c("employment_growth3y", "turnover_growth3y")), ~ finite_or_na(mean(.x, na.rm = TRUE))),
           .groups = "drop"
@@ -208,22 +208,21 @@ compute_predictors <- function(config, indicator_panel) {
       cell <- cell[!is.na(cell[[cat]]), ]
       if (nrow(cell) == 0) next
 
-      totals <- cell[cell$type >= 1 & cell$type <= 6, c(cat, "year", "N_firms")]
+      totals <- cell[cell$type >= 1 & cell$type <= 6, c(cat, "year", "firm_count")]
       if (nrow(totals) > 0) {
-        totals <- stats::aggregate(N_firms ~ ., data = totals, FUN = sum)
-        names(totals)[names(totals) == "N_firms"] <- "total"
+        totals <- stats::aggregate(firm_count ~ ., data = totals, FUN = sum)
+        names(totals)[names(totals) == "firm_count"] <- "total"
         cell <- dplyr::left_join(cell, totals, by = c(cat, "year"))
       } else {
         cell$total <- NA_real_
       }
-      cell$Perc <- ifelse(cell$type >= 1 & cell$type <= 6, cell$N_firms / cell$total * 100, NA_real_)
+      cell$share <- ifelse(cell$type >= 1 & cell$type <= 6, cell$firm_count / cell$total, NA_real_)
       cell$total <- NULL
 
-      # here ALL is labelled "Total" (label define ALL 1 "Total")
-      cell$group <- if (identical(cat, "ALL")) "Total" else decode_category(cell[[cat]], cat)
+      cell$group <- decode_category(cell[[cat]], cat)
       cell[[cat]] <- NULL
       cell$category <- cat
-      cell$scalertype <- scaler
+      cell$scaler <- scaler
       desc_acc[[length(desc_acc) + 1]] <- cell
     }
   }
@@ -323,8 +322,8 @@ compute_predictors <- function(config, indicator_panel) {
   }
 
   list(
-    desc_predictors = finalize_desc_predictors(desc_acc, config),
-    regs_predictors = finalize_regs_predictors(regs_acc, tech_dummy_labels)
+    predictor_types = finalize_desc_predictors(desc_acc, config),
+    predictor_regressions = finalize_regs_predictors(regs_acc, tech_dummy_labels)
   )
 }
 
@@ -335,9 +334,10 @@ finalize_desc_predictors <- function(accumulator, config) {
   }
   out <- dplyr::bind_rows(accumulator)
   out$type <- export_label(out$type, output_labels$type)
+  names(out)[names(out) == "type"] <- "scaler_type"
   names(out)[names(out) == "employment_growth3y"] <- "mean_employment_growth3y"
   names(out)[names(out) == "turnover_growth3y"] <- "mean_turnover_growth3y"
-  front <- c("category", "group", "scalertype")
+  front <- c("category", "group", "scaler")
   dom_cols <- if (isTRUE(config$dominance)) grep("^dom_", names(out), value = TRUE) else character(0)
   rest <- setdiff(names(out), c(front, dom_cols, "year"))
   dplyr::as_tibble(out[c("year", front, rest, dom_cols)])
@@ -352,7 +352,7 @@ finalize_regs_predictors <- function(accumulator, tech_dummy_labels) {
   for (col in names(tech_dummy_labels)) {
     out$sample[out$sample == col] <- tech_dummy_labels[[col]]
   }
-  out$sample[out$sample == "L3young"] <- "Young firms"
-  out$sample[out$sample == "L3small"] <- "Small firms (< 50 employees)"
+  out$sample[out$sample == "L3young"] <- "young"
+  out$sample[out$sample == "L3small"] <- "small"
   dplyr::as_tibble(out)
 }

@@ -45,7 +45,7 @@ var_needs <- function(v) VARS[[v]][2]
 OWN_NOTE <- " Read as ownership at t-3 only when ownership is recorded for each year: check_inputs() says whether it is."
 
 # Definition of a summary column from its name: median_<x>, median_L3<x>, mean_<x>, mean_L3<x>,
-# share_<x>, L3share_<x>, share_L3<x>.
+# share_<x>, share_L3<x>, share_L3<x>.
 stat_col <- function(col) {
   at <- function(lag) if (lag) " at t-3" else " at t"
   m <- regmatches(col, regexec("^(median|mean|L3share|share)_(L3)?(.*)$", col))[[1]]
@@ -69,9 +69,7 @@ COMMON <- list(
   category = "The breakdown of the row (see 'Categories'); ALL for all firms of the sample.",
   group = "The group within the breakdown, e.g. 'size 10-19' for category L3size_cat (see 'Categories'). Breakdowns are taken at t-3, the start of the growth window.",
   firm_count = "Number of firms in the row.",
-  N_firms = "Number of firms in the row.",
-  hg = "The scaler definition of the row (see 'Scaler definitions').",
-  N_scalers = "Number of scalers in the row.",
+  scaler = "The scaler definition of the row (see 'Scaler definitions').",
   "dom_<var>" = "Dominance statistic of the row (only with config_scaleup(dominance = TRUE)): the share of the row's total of <var> (one column per variable in dominance_vars) held by its dominance_n largest firms. Used to decide which cells to suppress before publication; nothing is suppressed by the package."
 )
 common <- function(col) list(definition = COMMON[[col]], needs = "")
@@ -95,7 +93,7 @@ characteristics_cols <- c("year", "sample", "category", "group", "firm_count",
                       "findep_rat2", "findep_rat3", "findep_rat4", "phys_assets", "MFP", "employment_growth3y",
                       "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth", "MFP_gr")),
   paste0("mean_", c("employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth")),
-  "share_acquisition", paste0("L3share_", c("multiplant", "independent", "foreign_owned", "young")),
+  "share_acquisition", paste0("share_L3", c("multiplant", "independent", "foreign_owned", "young")),
   paste0("share_", c("multiplant", "independent", "foreign_owned")), "dom_<var>")
 SHARE_SAME <- " Empty in the rows broken down by the same variable."
 
@@ -108,104 +106,109 @@ persistence_levels <- function(prefixes) {
 
 TABLES <- list(
   characteristics = list(
-    file = "n13_characteristics_<CT>.csv", part = "Baseline", fun = "compute_characteristics()",
+    file = "baseline_characteristics_<CTY>.csv", part = "Baseline", fun = "compute_characteristics()",
     cols = characteristics_cols,
     specific = list(
-      L3share_young = c(paste0("Share of young firms (0 to 5 years old) at t-3 among the firms of the row (0 to 1).", " Empty in the rows broken down by age class.")))
+      share_L3young = c(paste0("Share of young firms (0 to 5 years old) at t-3 among the firms of the row (0 to 1).", " Empty in the rows broken down by age class.")))
   ),
   transitions = list(
-    file = "n13_transitions_<CT>.csv", part = "Baseline", fun = "compute_persistence()",
-    cols = c("year", "FOLLOW", "FOLLOW_othvar", "category", "group", "hg", "var", "N_scalers",
+    file = "baseline_transitions_<CTY>.csv", part = "Baseline", fun = "compute_persistence()",
+    cols = c("year", "follow", "follow_other", "category", "group", "scaler", "variable", "firm_count",
              "L3employment", "employment", "F3employment", "L3turnover", "turnover", "F3turnover", "dom_<var>"),
     specific = c(list(
       year = "The cohort year t: the scalers of the row became scalers for the first time in t.",
-      FOLLOW = "What happened to the scalers' own variable over the three years after t, t to t+3 (see 'Persistence classes'). Empty in the rows that classify the other variable.",
-      FOLLOW_othvar = "The same for the other variable (turnover for employment scalers, employment for turnover scalers). Empty in the rows that classify the own variable.",
-      var = "The variable the row classifies: employment or turnover."
+      follow = "What happened to the scalers' own variable over the three years after t, t to t+3 (see 'Persistence classes'). Empty in the rows that classify the other variable.",
+      follow_other = "The same for the other variable (turnover for employment scalers, employment for turnover scalers). Empty in the rows that classify the own variable.",
+      variable = "The variable the row classifies: employment or turnover.",
+      firm_count = "Number of scalers in the row."
     ), persistence_levels(c("L3", "", "F3")))
   ),
-  evolutions_p1 = list(
-    file = "n13_evolutions_p1_<CT>.csv", part = "Baseline", fun = "compute_persistence()",
-    cols = c("year", "LEAD", "LEAD_othvar", "FOLLOW", "FOLLOW_othvar", "category", "group", "hg", "N_scalers", "avgN_years_gr",
+  evolutions = list(
+    file = "baseline_evolutions_<CTY>.csv", part = "Baseline", fun = "compute_persistence()",
+    cols = c("year", "lead", "lead_other", "follow", "follow_other", "category", "group", "scaler", "firm_count", "mean_years_growing",
              "L6employment", "L3employment", "employment", "F3employment", "L6turnover", "L3turnover", "turnover",
              "F3turnover", "dom_<var>"),
     specific = c(list(
-      LEAD = "How the scalers' own variable grew over the three years before their growth window, t-6 to t-3 (see 'Persistence classes').",
-      year = "The cohort year t: the scalers of the row are scalers (of definition hg) in t.",
-      LEAD_othvar = "The same for the other variable.",
-      FOLLOW = "What happened to the own variable over the three years after t, t to t+3 (see 'Persistence classes').",
-      FOLLOW_othvar = "The same for the other variable.",
-      avgN_years_gr = "Mean over the scalers of the number of years in the data in which their own variable grew by more than 10 % on the year before."
+      firm_count = "Number of scalers in the row.",
+      lead = "How the scalers' own variable grew over the three years before their growth window, t-6 to t-3 (see 'Persistence classes').",
+      year = "The cohort year t: the scalers of the row are scalers (of the definition in scaler) in t.",
+      lead_other = "The same for the other variable.",
+      follow = "What happened to the own variable over the three years after t, t to t+3 (see 'Persistence classes').",
+      follow_other = "The same for the other variable.",
+      mean_years_growing = "Mean over the scalers of the number of years in the data in which their own variable grew by more than 10 % on the year before."
     ), persistence_levels(c("L6", "L3", "", "F3")))
   ),
-  evolutions_p2 = list(
-    file = "n13_evolutions_p2_<CT>.csv", part = "Baseline", fun = "compute_persistence()",
-    cols = c("year", "entrant", "incumbent", "exiting", "category", "group", "hg", "N_scalers", "avgN_years_gr",
+  evolutions_by_entry = list(
+    file = "baseline_evolutions_by_entry_<CTY>.csv", part = "Baseline", fun = "compute_persistence()",
+    cols = c("year", "entrant", "incumbent", "exiting", "category", "group", "scaler", "firm_count", "mean_years_growing",
              "L6employment", "L3employment", "employment", "F3employment", "L6turnover", "L3turnover", "turnover",
              "F3turnover", "dom_<var>"),
     specific = c(list(
-      year = "The cohort year t: the scalers of the row are scalers (of definition hg) in t.",
+      firm_count = "Number of scalers in the row.",
+      year = "The cohort year t: the scalers of the row are scalers (of the definition in scaler) in t.",
       entrant = "1 = the scalers of the row entered the market recently: not in the data at t-6, and an entry year after t-6.",
       incumbent = "1 = the scalers of the row are in the data at t-6 and at t+3.",
       exiting = "1 = the scalers of the row are not in the data at t+3 (they left it before t+3).",
-      avgN_years_gr = "Mean over the scalers of the number of years in the data in which their own variable grew by more than 10 % on the year before."
+      mean_years_growing = "Mean over the scalers of the number of years in the data in which their own variable grew by more than 10 % on the year before."
     ), persistence_levels(c("L6", "L3", "", "F3")))
   ),
-  contribution_p1 = list(
-    file = "n13_contribution_p1_<CT>.csv", part = "Baseline", fun = "compute_contribution()",
-    cols = c("year", "category", "group", "sample", "type", "variable", "N_firms", "S3sum", "L3sum", "dom_<var>"),
+  contribution = list(
+    file = "baseline_contribution_<CTY>.csv", part = "Baseline", fun = "compute_contribution()",
+    cols = c("year", "category", "group", "sample", "direction", "variable", "firm_count", "sum_S3", "sum_L3", "dom_<var>"),
     specific = list(
       year = "The year t: changes are measured over the three years t-3 to t.",
       group = "The group within the breakdown, taken at t-3 (at t for firms not in the data at t-3, such as entrants).",
       sample = "The group of firms (see 'Samples'). The samples overlap: a high-growth firm is also in ALL and in its size class.",
-      type = "creation: the firms whose variable grew over t-3 to t; destruction: those whose variable fell or did not change.",
+      direction = "creation: the firms whose variable grew over t-3 to t; destruction: those whose variable fell or did not change.",
       variable = "The variable: employment or turnover.",
-      N_firms = "Number of firms of the sample with a change of this type.",
-      S3sum = "Sum of the changes x(t) - x(t-3) of these firms: positive for creation, negative for destruction. A firm not in the data at t-3 (an entrant) counts with its whole value at t; a firm not in the data at t (an exit) with minus its value at t-3.",
-      L3sum = "Sum of the values at t-3 of these firms."
+      firm_count = "Number of firms of the sample with a change in this direction.",
+      sum_S3 = "Sum of the changes x(t) - x(t-3) of these firms: positive for creation, negative for destruction. A firm not in the data at t-3 (an entrant) counts with its whole value at t; a firm not in the data at t (an exit) with minus its value at t-3.",
+      sum_L3 = "Sum of the values at t-3 of these firms."
     )
   ),
-  contribution_p2 = list(
-    file = "n13_contribution_p2_<CT>.csv", part = "Baseline", fun = "compute_contribution()",
-    cols = c("year", "category", "group", "sample", "variable", "N_firms", "L3sum", "dom_<var>"),
+  contribution_totals = list(
+    file = "baseline_contribution_totals_<CTY>.csv", part = "Baseline", fun = "compute_contribution()",
+    cols = c("year", "category", "group", "sample", "variable", "firm_count", "sum_L3", "dom_<var>"),
     specific = list(
       year = "The year t: the start of the window is t-3.",
       group = "The group within the breakdown, taken at t-3 (at t for firms not in the data at t-3, such as entrants).",
       sample = "The group of firms (see 'Samples').",
       variable = "The variable: employment or turnover.",
-      N_firms = "Number of firms of the sample.",
-      L3sum = "Sum of the values at t-3 of the firms of the sample: the size of the sample at the start of the window, to which the changes of contribution_p1 compare."
+      firm_count = "Number of firms of the sample.",
+      sum_L3 = "Sum of the values at t-3 of the firms of the sample: the size of the sample at the start of the window, to which the changes of contribution compare."
     )
   ),
-  desc_predictors = list(
-    file = "n13_desc_predictors_<CT>.csv", part = "Baseline", fun = "compute_predictors()",
+  predictor_types = list(
+    file = "baseline_predictor_types_<CTY>.csv", part = "Baseline", fun = "compute_predictors()",
     needs = "added_value, labour_costs, tangible_fixed_assets",
-    cols = c("year", "category", "group", "scalertype", "type", "N_firms",
+    cols = c("year", "category", "group", "scaler", "scaler_type", "firm_count",
              paste0("median_", c("L3age", "L3employment", "L3turnover", "employment", "turnover",
                                  "employment_growth3y", "turnover_growth3y")),
-             "mean_employment_growth3y", "mean_turnover_growth3y", "Perc", "dom_<var>"),
+             "mean_employment_growth3y", "mean_turnover_growth3y", "share", "dom_<var>"),
     specific = list(
-      group = "The group within the breakdown, taken at t-3; 'Total' for category ALL.",
-      scalertype = "The scalers the row describes (see 'Scaler definitions'); f_ marks a firm's first year as a scaler.",
-      type = "The scaler type, from where the firm stood at t-3 in its sector and year (see 'Scaler types').",
-      N_firms = "Number of scalers of this type in the row's group and year.",
-      Perc = "Share of this type among the classified scalers (types Strategic, Transformational and Expansionist) of the same group and year, in %. Empty for the other types."
+      group = "The group within the breakdown, taken at t-3.",
+      scaler = "The scalers the row describes (see 'Scaler definitions'); first_ marks a firm's first year as a scaler.",
+      scaler_type = "The scaler type, from where the firm stood at t-3 in its sector and year (see 'Scaler types').",
+      firm_count = "Number of scalers of this type in the row's group and year.",
+      share = "Share of this type among the classified scalers (types Strategic, Transformational and Expansionist) of the same group and year (0 to 1). Empty for the other types."
     )
   ),
-  regs_predictors = list(
-    file = "n13_regs_predictors_<CT>.csv", part = "Baseline", fun = "compute_predictors()",
+  predictor_regressions = list(
+    file = "baseline_predictor_regressions_<CTY>.csv", part = "Baseline", fun = "compute_predictors()",
     needs = "added_value, labour_costs, tangible_fixed_assets",
-    cols = c("model", "controls", "obs", "year", "sample", "depvar", "mean_depvar", "indepvar", "b", "se", "t",
+    cols = c("model", "controls", "obs", "year", "sample", "depvar", "mean_depvar", "indepvar", "base", "omitted", "b", "se", "t",
              "pval", "lb95", "ub95", "df", "dom_<var>"),
     specific = list(
       model = "The predictor of the model (see 'Regression terms'): 1 = MFP at t-3 in the top quartile; 2 = MFP growth over t-3 to t in the top quartile; 3 = the average wage and capital intensity at t-3 in the top quartile.",
       controls = "yes = the model also controls for age class, size class and region at t-3; no = it does not.",
       obs = "Number of firms in the estimation: firms that could be scalers under depvar in year t (10 or more and fewer than 250 employees at t-3, growth known), in the sample, with every variable of the model known.",
       year = "The year t of the dependent variable.",
-      sample = "The firms of the estimation (see 'Samples'): ALL, young firms, small firms, or one sector group.",
+      sample = "The firms of the estimation (see 'Samples'): ALL, young, small, or one sector group.",
       depvar = "The dependent variable: 1 if the firm is a scaler in t under this definition (see 'Scaler definitions'), else 0. A linear probability model.",
       mean_depvar = "Mean of the dependent variable in the estimation: the share of scalers.",
       indepvar = "The term of the row (see 'Regression terms').",
+      base = "TRUE for the base level of a control, left out of the estimation (b = 0).",
+      omitted = "TRUE for a term omitted from the estimation because no firm has it, it does not vary or it duplicates other terms (b = 0).",
       b = "Coefficient: the change in the probability of being a scaler (0 to 1) linked to the term.",
       se = "Standard error, robust to heteroskedasticity (HC1).",
       t = "t statistic, b / se.",
@@ -217,7 +220,7 @@ TABLES <- list(
     )
   ),
   top_scalers = list(
-    file = "sa_top_scalers_<CT>.csv", part = "Scaler analysis", fun = "compute_top_scalers()",
+    file = "hgs_top_scalers_<CTY>.csv", part = "High-growth scalers", fun = "compute_top_scalers()",
     cols = c("year", "sample", "joint_growth", "category", "group", "firm_count", "n_ranked", "rank_cutoff",
              paste0("median_", c("L3age", "L3employment", "L3turnover", "L3labour_prod", "L3findep_rat1",
                                  "L3findep_rat2", "L3findep_rat3", "L3findep_rat4", "L3MFP", "employment", "turnover",
@@ -239,7 +242,7 @@ TABLES <- list(
     )
   ),
   midcap_incidence = list(
-    file = "sa_midcap_incidence_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
+    file = "hgs_midcap_incidence_<CTY>.csv", part = "High-growth scalers", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "step", "at_risk", "cross_mid", "cross_large", "exits",
              "censored", "cif_mid", "cif_large", "cif_exit"),
     specific = list(
@@ -258,7 +261,7 @@ TABLES <- list(
     )
   ),
   midcap_entry = list(
-    file = "sa_midcap_entry_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
+    file = "hgs_midcap_entry_<CTY>.csv", part = "High-growth scalers", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "n_entering", "n_followed", "n_above_at_entry",
              "n_status_missing_at_entry", "n_no_followup"),
     specific = list(
@@ -273,7 +276,7 @@ TABLES <- list(
     )
   ),
   midcap_by_year = list(
-    file = "sa_midcap_by_year_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
+    file = "hgs_midcap_by_year_<CTY>.csv", part = "High-growth scalers", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "category", "group", "year", "at_risk", "cross_mid", "cross_large", "exits",
              "status_missing"),
     specific = list(
@@ -289,7 +292,7 @@ TABLES <- list(
     )
   ),
   midcap_coverage = list(
-    file = "sa_midcap_coverage_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
+    file = "hgs_midcap_coverage_<CTY>.csv", part = "High-growth scalers", fun = "compute_midcap_crossings()",
     cols = c("year", "firm_years_100plus", "with_turnover_and_assets", "share_with_both"),
     specific = list(
       year = "The calendar year.",
@@ -299,12 +302,12 @@ TABLES <- list(
     )
   ),
   midcap_hazard = list(
-    file = "sa_midcap_hazard_<CT>.csv", part = "Scaler analysis", fun = "compute_midcap_crossings()",
+    file = "hgs_midcap_hazard_<CTY>.csv", part = "High-growth scalers", fun = "compute_midcap_crossings()",
     cols = c("definition", "sample", "window", "term", "b", "se", "z", "pval", "lb95", "ub95", "odds_ratio", "obs",
-             "firms", "events", "mean_depvar", "ame_scaler", "converged"),
+             "firm_count", "events", "mean_depvar", "ame_scaler", "converged"),
     specific = list(
       definition = "The mid-cap definition (see 'Mid-cap definitions').",
-      sample = "The firms of the model: scalers and their pool of non-scalers together, e.g. 'HGE20 vs HGE20_nonscaler_pool'.",
+      sample = "The firms of the model: scalers and their pool of non-scalers together, e.g. HGE20_vs_nonscaler.",
       window = "from_t-3: every year from entry at t-3; after_window: only the years after the growth window (from t+1) of firms that had not crossed by t, so the scaler effect is net of the growth that makes a scaler.",
       term = "The term of the row (see 'Regression terms').",
       b = "Coefficient of the logit model of crossing into mid-cap or large status in a year (log odds).",
@@ -315,15 +318,15 @@ TABLES <- list(
       ub95 = "Upper bound of the 95 % confidence interval of b.",
       odds_ratio = "exp(b): the factor by which the odds of crossing change with the term.",
       obs = "Number of firm-years in the model.",
-      firms = "Number of firms in the model.",
+      firm_count = "Number of firms in the model.",
       events = "Number of crossings in the model.",
       mean_depvar = "Share of firm-years with a crossing.",
       ame_scaler = "Average change in the yearly probability of crossing when 'scaler' goes from 0 to 1 (the same in every row of the model).",
       converged = "TRUE if the estimation converged."
     )
   ),
-  trade_characteristics_p1 = list(
-    file = "n16_trade_characteristics_p1_<CT>.csv", part = "Trade (optional)", fun = "compute_trade_characteristics()",
+  trade_characteristics = list(
+    file = "trade_characteristics_<CTY>.csv", part = "Trade extension", fun = "compute_trade_characteristics()",
     needs = "trade_transactions",
     cols = c("year", "sample", "category", "group", "firm_count",
              paste0("median_", c("L3age", "L3employment", "L3turnover", "L3labour_share", "L3avg_wage", "L3labour_prod",
@@ -336,16 +339,16 @@ TABLES <- list(
                                  "exp_eu_partners")),
              paste0("mean_", c("employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth")),
              "share_acquisition", "mean_L3exp_core_prod", "mean_exp_core_prod",
-             paste0("L3share_", c("multiplant", "independent", "foreign_owned", "young")),
+             paste0("share_L3", c("multiplant", "independent", "foreign_owned", "young")),
              paste0("share_", c("multiplant", "independent", "foreign_owned")),
              "share_y4_exporter", "share_L3importer", "share_importer", "dom_<var>"),
     specific = list(
-      L3share_young = "Share of young firms (0 to 5 years old) at t-3 among the firms of the row (0 to 1).",
+      share_L3young = "Share of young firms (0 to 5 years old) at t-3 among the firms of the row (0 to 1).",
       share_L3importer = c("Share of importers at t-3 among the firms of the row (0 to 1).", "trade_transactions")
     )
   ),
-  trade_characteristics_p2 = list(
-    file = "n16_trade_characteristics_p2_<CT>.csv", part = "Trade (optional)", fun = "compute_trade_characteristics()",
+  trade_exporting_scalers = list(
+    file = "trade_exporting_scalers_<CTY>.csv", part = "Trade extension", fun = "compute_trade_characteristics()",
     needs = "trade_transactions",
     cols = c("year", "sample", "category", "group", "firm_count",
              paste0("median_", c("L3exp_value", "exp_value", "L3exp_products", "exp_products", "L3exp_all_partners",
@@ -381,7 +384,7 @@ stopifnot(!anyDuplicated(output_dictionary[c("table", "column")]))
 code <- function(field, code, meaning, tables) {
   data.frame(field = field, code = code, meaning = meaning, tables = tables, stringsAsFactors = FALSE)
 }
-SCALER_TABLES <- "characteristics, transitions, evolutions, desc_predictors, regs_predictors, contribution, top_scalers, midcap, trade_characteristics"
+SCALER_TABLES <- "characteristics, transitions, evolutions, predictor_types, predictor_regressions, contribution, top_scalers, midcap, trade_characteristics"
 scaler_defs <- rbind(
   code("scaler definition", "HGE20", "Employment scaler: average annual employment growth above 20 % over t-3 to t, with 10 or more employees at t-3.", SCALER_TABLES),
   code("scaler definition", "HGE10", "As HGE20 with growth above 10 % a year.", SCALER_TABLES),
@@ -393,7 +396,7 @@ scaler_defs <- rbind(
   code("scaler definition", "HGB10", "Employment and turnover scaler (HGE10 and HGT10).", "characteristics"),
   code("scaler definition", "MHGE20", "Micro employment scaler: as HGE20 for firms with fewer than 10 employees at t-3.", "characteristics, transitions, evolutions"),
   code("scaler definition", "MHGT20", "Micro turnover scaler: as HGT20 for firms with fewer than 10 employees at t-3.", "characteristics, transitions, evolutions"),
-  code("scaler definition", "f_<scaler>", "The firm's first year as a scaler of this definition, e.g. f_HGET20.", "characteristics, desc_predictors"),
+  code("scaler definition", "first_<scaler>", "The firm's first year as a scaler of this definition, e.g. first_HGET20.", "characteristics, predictor_types"),
   code("scaler definition", "HGX20", "Heavy exporting turnover scaler: an HGT20 scaler whose exports grew over t-3 to t by at least half the turnover growth that makes an HGT20 scaler.", "trade_characteristics"),
   code("scaler definition", "HGX10", "The same for HGT10.", "trade_characteristics"),
   code("scaler definition", "HGNX20", "Light exporting turnover scaler: an HGT20 scaler whose exports grew less than that.", "trade_characteristics"),
@@ -401,23 +404,21 @@ scaler_defs <- rbind(
 )
 samples <- rbind(
   code("sample", "<scaler>", "The scalers of a definition (see 'Scaler definitions'), with 10 to fewer than 250 employees at t-3 (fewer than 10 for MHGE20 / MHGT20).", "characteristics, contribution, midcap, trade_characteristics"),
-  code("sample", "<scaler>_nonscaler_pool", "The comparison group of a definition: firms that could have been scalers (10 to fewer than 250 employees at t-3, growth known) but are not. For MHGE20 / MHGT20: firms with fewer than 10 employees at t-3 that are not micro scalers. For HGB: firms that are neither HGE nor HGT scalers.", "characteristics, midcap, trade_characteristics"),
+  code("sample", "<scaler>_nonscaler", "The comparison group of a definition: firms that could have been scalers (10 to fewer than 250 employees at t-3, growth known) but are not. For MHGE20 / MHGT20: firms with fewer than 10 employees at t-3 that are not micro scalers. For HGB: firms that are neither HGE nor HGT scalers.", "characteristics, contribution, midcap, trade_characteristics"),
   code("sample", "micro", "Firms with fewer than 10 employees at t-3.", "characteristics, contribution"),
-  code("sample", "non_micro_sme", "Firms with 10 to fewer than 250 employees at t-3.", "characteristics"),
-  code("sample", "non_micro_SMEs", "Firms with 10 to fewer than 250 employees at t-3.", "contribution"),
-  code("sample", "ALL", "All firms (in regs_predictors: all firms that could be scalers).", "contribution, regs_predictors"),
-  code("sample", "non<scaler>", "Firms that could have been scalers of the definition but are not (as <scaler>_nonscaler_pool), e.g. nonHGE20.", "contribution"),
+  code("sample", "non_micro_sme", "Firms with 10 to fewer than 250 employees at t-3.", "characteristics, contribution"),
+  code("sample", "ALL", "All firms (in predictor_regressions: all firms that could be scalers).", "contribution, predictor_regressions"),
   code("sample", "entrants", "Firms that entered the market in t, t-1 or t-2.", "contribution"),
   code("sample", "exiting", "Firms that left the data in t-2, t-1 or t (their last year in the data was t-3, t-2 or t-1).", "contribution"),
-  code("sample", "Young firms", "Firms 0 to 5 years old at t-3.", "regs_predictors"),
-  code("sample", "Small firms (< 50 employees)", "Firms with fewer than 50 employees at t-3.", "regs_predictors"),
-  code("sample", "<sector group>", "The firms of one sector group at t-3 (see the groups of L3tech_grad).", "regs_predictors"),
+  code("sample", "young", "Firms 0 to 5 years old at t-3.", "predictor_regressions"),
+  code("sample", "small", "Firms with fewer than 50 employees at t-3.", "predictor_regressions"),
+  code("sample", "<sector group>", "The firms of one sector group at t-3 (see the groups of L3tech_grad).", "predictor_regressions"),
   code("sample", "<scaler>_<index>_<cutoff>", "Top scalers: HGE20 or HGT20 scalers ranked by growth index <index> (rel: relative growth x(t) / x(t-3) - 1; abs: absolute growth x(t) - x(t-3); bs: Birch-Schreyer, the absolute growth times x(t) / x(t-3)), keeping the ranks up to <cutoff> (top50: the 50 fastest; p1, p5, p10, p25: the fastest 1, 5, 10, 25 % of the ranked scalers). Ranked within the year, nationally; growth by acquisition is not ranked.", "top_scalers, midcap"),
   code("sample", "<scaler>_ranked", "All ranked scalers of the year (the base of the cut-offs).", "top_scalers"),
-  code("sample", "<scaler> vs <scaler>_nonscaler_pool", "Scalers and their comparison group in one model.", "midcap_hazard")
+  code("sample", "<scaler>_vs_nonscaler", "Scalers and their comparison group in one model.", "midcap_hazard")
 )
 categories <- rbind(
-  code("category", "ALL", "No breakdown: all firms of the sample (group 'full sample'; 'Total' in desc_predictors).", "all"),
+  code("category", "ALL", "No breakdown: all firms of the sample (group 'full sample').", "all"),
   code("category", "L3size_cat", "Size class by employment at t-3: size 0-9, size 10-19, size 20-49, size 50-99, size 100-249, size 250+.", "all"),
   code("category", "L3age_cat", "Age class at t-3: Young (0-5), Medium-age (6-10), Mature (11+) years.", "all"),
   code("category", "L3tech_grad", "Sector group at t-3, from the NACE division: Medium-high tech mfg, Medium-low tech mfg & extractive, Advanced services, Other services tradable, Education, social, health, Construction, Other services non-tradable.", "all"),
@@ -434,40 +435,38 @@ categories <- rbind(
   code("category", "L3digit_sect", "Digital intensity of the A38 industry at t-3: Low, Medium-low, Medium-high, High digital intensity.", "trade_characteristics")
 )
 classes <- rbind(
-  code("persistence class", "HG again", "High growth again in the three years after t: a scaler of the same definition at t+3 (FOLLOW); for FOLLOW_othvar, of the other variable's definition.", "transitions, evolutions"),
-  code("persistence class", "HG", "Before: already high growth over t-6 to t-3 (LEAD).", "evolutions"),
+  code("persistence class", "HG again", "High growth again in the three years after t: a scaler of the same definition at t+3 (follow); for follow_other, of the other variable's definition.", "transitions, evolutions"),
+  code("persistence class", "HG", "Before: already high growth over t-6 to t-3 (lead).", "evolutions"),
   code("persistence class", "Growing", "Grew by more than 10 % over the three years, without high growth.", "transitions, evolutions"),
   code("persistence class", "Stable", "Changed by between -10 % and +10 % over the three years.", "transitions, evolutions"),
   code("persistence class", "Partial reversal", "Fell by more than 10 % over t to t+3, but stayed above its level at t-3.", "transitions, evolutions"),
   code("persistence class", "Full reversal", "Fell back to or below its level at t-3, the start of the growth window.", "transitions, evolutions"),
-  code("persistence class", "Shrinking", "Fell by more than 10 % over the three years (the other variable, and LEAD).", "transitions, evolutions"),
-  code("persistence class", "Entry", "Before: the firm was born after t-6, so it has no growth over t-6 to t-3 (LEAD).", "evolutions"),
+  code("persistence class", "Shrinking", "Fell by more than 10 % over the three years (the other variable, and lead).", "transitions, evolutions"),
+  code("persistence class", "Entry", "Before: the firm was born after t-6, so it has no growth over t-6 to t-3 (lead).", "evolutions"),
   code("persistence class", "Missing info", "Growth over the three years unknown, e.g. the firm left the data or a value is missing.", "transitions, evolutions"),
   code("persistence class", "Acquisition", "The firm exited by acquisition in t to t+2 (needs exit_acq).", "transitions, evolutions"),
-  code("persistence class", "Aggregated", "Rows of evolutions_p1 with 5 scalers or fewer are merged into one row per group, with every class 'Aggregated'.", "evolutions")
+  code("persistence class", "Aggregated", "Rows of evolutions with 5 scalers or fewer are merged into one row per group, with every class 'Aggregated'.", "evolutions")
 )
 types <- rbind(
-  code("scaler type", "Strategic (productivity)", "At t-3 in the top quartile of its NACE division and year for MFP only.", "desc_predictors"),
-  code("scaler type", "Strategic (capital)", "At t-3 in the top quartile for capital intensity (tangible fixed assets over turnover) only.", "desc_predictors"),
-  code("scaler type", "Strategic (labour)", "At t-3 in the top quartile for the average wage only.", "desc_predictors"),
-  code("scaler type", "Strategic (mixed)", "At t-3 in the top quartile for more than one of the three.", "desc_predictors"),
-  code("scaler type", "Transformational", "In none of the top quartiles, but MFP or gross profit (value added minus labour costs) grew over t-3 to t.", "desc_predictors"),
-  code("scaler type", "Expansionist", "In none of the top quartiles, and neither MFP nor gross profit grew.", "desc_predictors"),
-  code("scaler type", "Missing info", "A quartile or MFP growth is unknown, and none of the known quartiles is the top one.", "desc_predictors"),
-  code("scaler type", "<50 year-sector N", "Missing info because the division and year have fewer than 50 firms with the value, too few for quartiles.", "desc_predictors"),
-  code("scaler type", "Unclassified", "None of the rules apply.", "desc_predictors"),
-  code("contribution type", "creation", "Firms whose variable grew over t-3 to t.", "contribution_p1"),
-  code("contribution type", "destruction", "Firms whose variable fell or did not change over t-3 to t.", "contribution_p1")
+  code("scaler type", "Strategic (productivity)", "At t-3 in the top quartile of its NACE division and year for MFP only.", "predictor_types"),
+  code("scaler type", "Strategic (capital)", "At t-3 in the top quartile for capital intensity (tangible fixed assets over turnover) only.", "predictor_types"),
+  code("scaler type", "Strategic (labour)", "At t-3 in the top quartile for the average wage only.", "predictor_types"),
+  code("scaler type", "Strategic (mixed)", "At t-3 in the top quartile for more than one of the three.", "predictor_types"),
+  code("scaler type", "Transformational", "In none of the top quartiles, but MFP or gross profit (value added minus labour costs) grew over t-3 to t.", "predictor_types"),
+  code("scaler type", "Expansionist", "In none of the top quartiles, and neither MFP nor gross profit grew.", "predictor_types"),
+  code("scaler type", "Missing info", "A quartile or MFP growth is unknown, and none of the known quartiles is the top one.", "predictor_types"),
+  code("scaler type", "<50 year-sector N", "Missing info because the division and year have fewer than 50 firms with the value, too few for quartiles.", "predictor_types"),
+  code("scaler type", "Unclassified", "None of the rules apply.", "predictor_types"),
+  code("contribution direction", "creation", "Firms whose variable grew over t-3 to t.", "contribution"),
+  code("contribution direction", "destruction", "Firms whose variable fell or did not change over t-3 to t.", "contribution")
 )
 terms <- rbind(
-  code("regression term", "L3q4_MFP_d", "1 if MFP at t-3 is in the top quartile of the firm's NACE division and year (model 1).", "regs_predictors"),
-  code("regression term", "q4_MFP_gr_d", "1 if MFP growth over t-3 to t is in the top quartile of the division and year (model 2).", "regs_predictors"),
-  code("regression term", "L3q4_avg_wage_d", "1 if the average wage at t-3 is in the top quartile (model 3).", "regs_predictors"),
-  code("regression term", "L3q4_phys_assets_d", "1 if capital intensity at t-3 is in the top quartile (model 3).", "regs_predictors"),
-  code("regression term", "_cons", "The constant.", "regs_predictors"),
-  code("regression term", "<level>.<control>", "A control (controls = yes) for one level of L3age_cat (0, 6, 11), L3size_cat (10, 20, 50, 100) or L3region_2d (the regions numbered in the sort order of their codes). A 'b' after the level, e.g. 0b.L3age_cat, marks the base level, left out of the estimation (b = 0); an 'o', e.g. 20o.L3size_cat, a level omitted because no firm of the estimation has it or it duplicates other terms (b = 0).", "regs_predictors"),
-  code("regression term", "o.<term>", "A predictor omitted from the estimation because it does not vary or duplicates other terms (b = 0), e.g. o.L3q4_avg_wage_d.", "regs_predictors"),
-  code("regression term", "(Intercept)", "The constant.", "midcap_hazard"),
+  code("regression term", "L3q4_MFP_d", "1 if MFP at t-3 is in the top quartile of the firm's NACE division and year (model 1).", "predictor_regressions"),
+  code("regression term", "q4_MFP_gr_d", "1 if MFP growth over t-3 to t is in the top quartile of the division and year (model 2).", "predictor_regressions"),
+  code("regression term", "L3q4_avg_wage_d", "1 if the average wage at t-3 is in the top quartile (model 3).", "predictor_regressions"),
+  code("regression term", "L3q4_phys_assets_d", "1 if capital intensity at t-3 is in the top quartile (model 3).", "predictor_regressions"),
+  code("regression term", "intercept", "The constant.", "predictor_regressions, midcap_hazard"),
+  code("regression term", "<control>_<level>", "A control (controls = yes) for one level of L3age_cat (0, 6, 11), L3size_cat (10, 20, 50, 100) or L3region_2d (the regions numbered in the sort order of their codes), e.g. L3age_cat_6. The lowest level is the base (column base = TRUE, b = 0); a level no firm of the estimation has, or that duplicates other terms, is omitted (column omitted = TRUE, b = 0).", "predictor_regressions"),
   code("regression term", "scaler", "1 for the scalers, 0 for their comparison group: the scaler effect.", "midcap_hazard"),
   code("regression term", "log_employment", "Logarithm of employment in the year before.", "midcap_hazard"),
   code("regression term", "employment_growth1y", "Employment growth over the year before.", "midcap_hazard"),

@@ -13,7 +13,7 @@ compute_persistence(config, indicator_panel)
 }
 \value{
 A named list with up to 3 elements — \code{transitions},
-\code{evolutions_p1}, \code{evolutions_p2} — each a data frame (see
+\code{evolutions}, \code{evolutions_by_entry} — each a data frame (see
 \code{vignette("output-tables")}), or absent from the list if this country's
 panel was too short to satisfy any \verb{(hgstub, def)} combination's length
 requirement for that output (a short panel may produce none of the 3

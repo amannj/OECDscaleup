@@ -2,7 +2,7 @@
 % Please edit documentation in R/trade-panel.R
 \name{build_trade_indicator_panel}
 \alias{build_trade_indicator_panel}
-\title{Build the trade package's firm-year panel (\code{trade_indicator_panel})}
+\title{Build the trade extension's firm-year panel (\code{trade_indicator_panel})}
 \usage{
 build_trade_indicator_panel(
   config,

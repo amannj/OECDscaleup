@@ -2,11 +2,11 @@
 % Please edit documentation in R/compute-persistence.R
 \name{classify_scaling_var}
 \alias{classify_scaling_var}
-\title{6-tier FOLLOW/LEAD classification (sequential-overwrite rules: a later rule wins)}
+\title{6-tier follow/lead classification (sequential-overwrite rules: a later rule wins)}
 \usage{
 classify_scaling_var(f_hg, f_grvar3y, f_rev)
 }
 \description{
-6-tier FOLLOW/LEAD classification (sequential-overwrite rules: a later rule wins)
+6-tier follow/lead classification (sequential-overwrite rules: a later rule wins)
 }
 \keyword{internal}

@@ -1,7 +1,7 @@
 # Indicator rules: each test pins one rule of the indicator build, the
 # characteristics, contribution and predictor samples.
 
-cfg_fr <- function(...) config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir(), ...)
+cfg_fr <- function(...) config_scaleup(nace_revision = "2", country = "FRA", input_dir = tempdir(), output_dir = tempdir(), ...)
 
 # a panel whose firms cover the given 2-digit sectors (one firm per sector)
 bf_sectors <- function(s2) {
@@ -65,8 +65,8 @@ test_that("a firm that is micro at t-3 does not enter the regressions", {
   extra$employment <- ifelse(extra$year <= 2013, 5, 12) # micro at t-3 = 2011, not in the HG pool in 2014
   ai0 <- build_indicator_panel(cfg_fr(), bf)
   ai1 <- build_indicator_panel(cfg_fr(), rbind(bf, extra))
-  r0 <- compute_predictors(cfg_fr(), ai0)$regs_predictors
-  r1 <- compute_predictors(cfg_fr(), ai1)$regs_predictors
+  r0 <- compute_predictors(cfg_fr(), ai0)$predictor_regressions
+  r1 <- compute_predictors(cfg_fr(), ai1)$predictor_regressions
   key <- c("model", "controls", "year", "sample", "depvar", "indepvar")
   m <- merge(r0[r0$year == 2014, c(key, "obs")], r1[r1$year == 2014, c(key, "obs")], by = key)
   expect_gt(nrow(m), 0)
@@ -111,17 +111,17 @@ test_that("with both age_cat and birth_year, birth_year drives age and entry; ag
 
 test_that("contribution years need their t-3 inside the panel", {
   # the original years (2014, 2017, 2019-2021) are kept only where t-3 is in the panel
-  orig <- cfg_fr(analysis_years = "original")
+  orig <- cfg_fr(analysis_years = "fixed")
   bf <- make_base_financials()
   bf$birth_year <- 2000
   ai <- build_indicator_panel(cfg_fr(), bf[bf$year >= 2012, ]) # panel 2012-2018
   co <- compute_contribution(orig, ai)
-  expect_false(2014 %in% co$contribution_p1$year) # t-3 = 2011 is outside the panel
-  expect_true(all(co$contribution_p1$year %in% 2017))
+  expect_false(2014 %in% co$contribution$year) # t-3 = 2011 is outside the panel
+  expect_true(all(co$contribution$year %in% 2017))
   ai_full <- build_indicator_panel(cfg_fr(), bf) # panel 2010-2018: 2014 and 2017
-  expect_setequal(unique(compute_contribution(orig, ai_full)$contribution_p1$year), c(2014, 2017))
+  expect_setequal(unique(compute_contribution(orig, ai_full)$contribution$year), c(2014, 2017))
   # by default, every year with t-3 in the panel
-  expect_setequal(unique(compute_contribution(cfg_fr(), ai)$contribution_p1$year), 2015:2018)
+  expect_setequal(unique(compute_contribution(cfg_fr(), ai)$contribution$year), 2015:2018)
 })
 
 test_that("fractional FTE below 10 (or below 1) at t-3 is micro, in scalers and comparison pool alike", {
@@ -133,7 +133,7 @@ test_that("fractional FTE below 10 (or below 1) at t-3 is micro, in scalers and 
   ai <- build_indicator_panel(cfg_fr(), bf)
   expect_equal(ai$MHGE20[ai$idf == 2 & ai$year == 2015], 1L)
   ch <- compute_characteristics(cfg_fr(), ai)
-  pool <- ch[ch$sample == "MHGE20_nonscaler_pool" & ch$category == "ALL" & ch$year == 2015, ]
+  pool <- ch[ch$sample == "MHGE20_nonscaler" & ch$category == "ALL" & ch$year == 2015, ]
   scal <- ch[ch$sample == "MHGE20" & ch$category == "ALL" & ch$year == 2015, ]
   expect_equal(pool$firm_count, 1) # the 9.5 FTE firm
   expect_equal(scal$firm_count, 1) # the 0.5 FTE firm
@@ -148,13 +148,13 @@ test_that("an unlabelled user-supplied age_cat does not stop the pipeline", {
   expect_true("L3age_cat" %in% ch$category)
 })
 
-test_that("with no regression year in the panel, desc_predictors is still produced", {
+test_that("with no regression year in the panel, predictor_types is still produced", {
   bf <- make_base_financials_wide()
   bf <- bf[bf$year >= 2015 & bf$year <= 2019, ] # regressions need 2014/2017/2020 after the t-3 cut
   ai <- build_indicator_panel(cfg_fr(), bf)
-  pr <- compute_predictors(cfg_fr(analysis_years = "original"), ai)
-  expect_gt(nrow(pr$desc_predictors), 0)
-  expect_true(is.null(pr$regs_predictors) || nrow(pr$regs_predictors) == 0)
+  pr <- compute_predictors(cfg_fr(analysis_years = "fixed"), ai)
+  expect_gt(nrow(pr$predictor_types), 0)
+  expect_true(is.null(pr$predictor_regressions) || nrow(pr$predictor_regressions) == 0)
 })
 
 test_that("divisions 58-63, 77, 90-94 and 96 have a tech_grad group; 01, 64 and 84 none", {
@@ -169,7 +169,7 @@ test_that("cash_flow and gross_profit are rescaled to thousands with the other f
   bf <- make_base_financials()
   bf$birth_year <- 2000
   bf$cash_flow <- 2000; bf$gross_profit <- 3000; bf$total_assets <- 10000
-  cfg <- config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())
+  cfg <- config_scaleup(nace_revision = "2", country = "PRT", input_dir = tempdir(), output_dir = tempdir())
   ai <- build_indicator_panel(cfg, bf)
   expect_true(all(ai$cash_flow == 2, na.rm = TRUE))
   expect_true(all(ai$gross_profit == 3, na.rm = TRUE))

@@ -1,4 +1,4 @@
-#' Run the full Scale-Up pipeline, reading and writing files on disk
+#' Run the baseline, reading and writing files on disk
 #'
 #' Reads the raw
 #' inputs from `config$input_dir`, runs [build_indicator_panel()] followed
@@ -14,9 +14,9 @@
 #' Call the pure functions directly if you already have the inputs loaded in
 #' R.
 #'
-#' The regional typology and the exchange rates are the package's
-#' [tl3_typology] (for `config$tl_classification`) and [exchange_rates],
-#' unless a `tl3_typology` or `exchange_rates` file is in `config$input_dir`.
+#' The regional typology and the exchange rates are those set in
+#' [config_scaleup()]: by default the package's [tl3_typology] (for
+#' `config$tl_classification`) and [exchange_rates].
 #'
 #' Each input may be a `.dta` file or a `.csv` file with a schema of
 #' its column types (see [write_input_schema()]); a file in both formats
@@ -31,12 +31,10 @@ run_baseline <- function(config) {
   base_financials_path <- require_input(dir, paste0("base_financials_", config$country))
   base_financials <- read_input(base_financials_path)
   plants <- read_optional_input(dir, paste0("plants_", config$country))
-  exchange_rates <- read_optional_input(dir, "exchange_rates")
-  tl3_typology <- read_optional_input(dir, "tl3_typology")
 
   indicator_panel <- build_indicator_panel(
     config, base_financials,
-    plants = plants, exchange_rates = exchange_rates, tl3_typology = tl3_typology,
+    plants = plants,
     storage_types = input_storage_types(base_financials_path)
   )
   # R lets garbage grow to a multiple of the live data before it collects, so
@@ -57,28 +55,28 @@ run_baseline <- function(config) {
   outputs <- outputs[!vapply(outputs, is.null, logical(1))]
 
   for (name in names(outputs)) {
-    out_path <- file.path(config$output_dir, sprintf("n13_%s_%s.csv", name, config$country))
+    out_path <- file.path(config$output_dir, sprintf("baseline_%s_%s.csv", name, config$country))
     utils::write.csv(outputs[[name]], out_path, row.names = FALSE, na = "")
   }
 
   invisible(outputs)
 }
 
-#' Run the trade package, reading and writing files on disk
+#' Run the trade extension, reading and writing files on disk
 #'
-#' Reads `base_financials_<country>`,
-#' `trade_transactions_<country>` and (if present) `plants_<country>`,
-#' `exchange_rates` and `tl3_typology` (`.dta`, or `.csv` with a schema; else the package's
-#' [exchange_rates] and [tl3_typology]) from `config$input_dir`; runs
-#' [build_trade_indicator_panel()] and [compute_trade_characteristics()];
-#' writes `trade_indicator_panel_<country>` (in the format of
-#' `base_financials`) to `config$input_dir` and
-#' `n16_trade_characteristics_p1_<country>.csv` / `..._p2_...` to
-#' `config$output_dir`. [run_baseline()] is not needed first: the
-#' trade package builds its own panel.
+#' Reads `base_financials_<country>`, `trade_transactions_<country>` and (if
+#' present) `plants_<country>` (`.dta`, or `.csv` with a schema) from
+#' `config$input_dir`; runs [build_trade_indicator_panel()] and
+#' [compute_trade_characteristics()]; writes `trade_indicator_panel_<country>`
+#' (in the format of `base_financials`) to `config$input_dir` and
+#' `trade_characteristics_<country>.csv` and
+#' `trade_exporting_scalers_<country>.csv` to `config$output_dir`. The
+#' reference tables are those set in [config_scaleup()]. [run_baseline()] is
+#' not needed first: the trade extension builds its own panel.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @return Invisibly, a list with the `p1` and `p2` tables.
+#' @return Invisibly, a list with the tables `trade_characteristics` and
+#'   `trade_exporting_scalers`.
 #' @export
 run_trade <- function(config) {
   dir <- config$input_dir
@@ -87,8 +85,6 @@ run_trade <- function(config) {
   trade_ai <- build_trade_indicator_panel(
     config, read_input(bf_path), read_input(trade_path),
     plants = read_optional_input(dir, paste0("plants_", config$country)),
-    exchange_rates = read_optional_input(dir, "exchange_rates"),
-    tl3_typology = read_optional_input(dir, "tl3_typology"),
     storage_types = input_storage_types(bf_path),
     trade_storage_types = input_storage_types(trade_path)
   )
@@ -96,7 +92,7 @@ run_trade <- function(config) {
               if (is_csv(bf_path)) "csv" else "dta")
   out <- compute_trade_characteristics(config, trade_ai)
   for (p in names(out)) {
-    utils::write.csv(out[[p]], file.path(config$output_dir, sprintf("n16_trade_characteristics_%s_%s.csv", p, config$country)),
+    utils::write.csv(out[[p]], file.path(config$output_dir, sprintf("%s_%s.csv", p, config$country)),
                      row.names = FALSE, na = "")
   }
   invisible(out)

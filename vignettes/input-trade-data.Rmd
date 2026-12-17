@@ -22,18 +22,18 @@ juergen.amann@oecd.org.
 The trade package
 (`run_trade()`) adds
 firm-level international trade in goods to the scale-up indicators. It
-reads the same `base_financials_<CT>` (and, if present,
-`plants_<CT>`, `tl3_typology`, `exchange_rates`) as the
+reads the same `base_financials_<CTY>` (and, if present,
+`plants_<CTY>`, `tl3_typology`, `exchange_rates`) as the
 scale-up pipeline, described in `vignette("input-data")`, plus one trade
 file. The same information is in the package dataset `variable_dictionary`
-(`?variable_dictionary`). `check_inputs(cfg)` also checks `trade_transactions_<CT>`
+(`?variable_dictionary`). `check_inputs(cfg)` also checks `trade_transactions_<CTY>`
 when it is in `input_dir`.
 
 ## File
 
-`trade_transactions_<CT>.dta`, or `trade_transactions_<CT>.csv` with its schema (see
+`trade_transactions_<CTY>.dta`, or `trade_transactions_<CTY>.csv` with its schema (see
 [Input data: CSV files](input-data.html#csv-files); `prod_code` and
-`code_destin` are `string`), in `config$input_dir`, where `<CT>` is the
+`code_destin` are `string`), in `config$input_dir`, where `<CTY>` is the
 two-letter country code given to `config_scaleup()`. It holds transaction-level
 international trade in goods statistics (ITGS): one row per firm, year,
 flow (import or export), destination country and 8-digit CN product.

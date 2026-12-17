@@ -8,7 +8,7 @@
 #' try the package without confidential data.
 #'
 #' The data are random and mean nothing: the sizes, growth rates and ratios
-#' are only roughly plausible. The country is France (`"FR"`), so the region
+#' are only roughly plausible. The country is France (`"FRA"`), so the region
 #' codes are real French NUTS codes that link to [tl3_typology] (TL2024).
 #'
 #' @param n_firms Number of firms.
@@ -70,7 +70,7 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
     capital = stats::runif(n_firms, 0.1, 0.8),
     leverage = stats::runif(n_firms, 0.3, 0.8),
     independent = as.integer(stats::runif(n_firms) < 0.8),
-    uco = sample(c("FR", "DE", "US", "NL"), n_firms, replace = TRUE, prob = c(0.85, 0.06, 0.05, 0.04)),
+    uco = sample(c("FRA", "DEU", "USA", "NLD"), n_firms, replace = TRUE, prob = c(0.85, 0.06, 0.05, 0.04)),
     plants = ifelse(stats::runif(n_firms) < 0.85, 1L, sample(2:5, n_firms, replace = TRUE)),
     acquired = stats::runif(n_firms) < 0.03
   )
@@ -122,7 +122,7 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
   export_share <- stats::runif(n_firms, 0.05, 0.5)
   products <- sprintf("%08d", c(84213920, 85044083, 39269097, 73181595, 94036090, 30049000, 22030001, 87089997,
                                 61091000, 90189084, 84798997, 48191000))
-  partners <- c("DE", "BE", "IT", "ES", "NL", "PL", "US", "GB", "CN", "CH")
+  partners <- c("DEU", "BEL", "ITA", "ESP", "NLD", "POL", "USA", "GBR", "CHN", "CHE")
   flows <- function(type, who, share) {
     fy <- bf[who[bf$idf] & stats::runif(nrow(bf)) < 0.9, c("idf", "year", "turnover")]
     k <- sample(1:5, nrow(fy), replace = TRUE)

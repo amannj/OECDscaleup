@@ -1,6 +1,6 @@
 # NACE revision (Rev. 2 / Rev. 2.1) and the unit of the money variables.
 
-cfg_n <- function(...) config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(), ...)
+cfg_n <- function(...) config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(), ...)
 
 test_that("nace_section: letters per revision, NA for divisions that do not exist", {
   s2 <- c(1, 26, 45, 47, 58, 61, 62, 64, 68, 77, 84, 95, 97, 99, 34)
@@ -11,7 +11,7 @@ test_that("nace_section: letters per revision, NA for divisions that do not exis
 })
 
 test_that("config_scaleup: nace_revision is required and checked", {
-  expect_error(config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir()),
+  expect_error(config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir()),
                "nace_revision", class = "OECDscaleup_config_error")
   expect_error(cfg_n(nace_revision = "2.2"), class = "OECDscaleup_config_error")
   expect_error(cfg_n(nace_revision = "2.1", nace_rev21_from = 2025), class = "OECDscaleup_config_error")
@@ -92,6 +92,6 @@ test_that("monetary_unit: euros are rescaled when declared, and stop the build w
   expect_error(build_indicator_panel(cfg_n(nace_revision = "2", monetary_unit = "EUR"), bf),
                "too small", class = "OECDscaleup_data_error")
   # the default follows country_settings$rescale_to_thousands
-  expect_equal(config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())$monetary_unit, "EUR")
+  expect_equal(config_scaleup(nace_revision = "2", country = "PRT", input_dir = tempdir(), output_dir = tempdir())$monetary_unit, "EUR")
   expect_equal(cfg_n(nace_revision = "2")$monetary_unit, "EUR thousand")
 })

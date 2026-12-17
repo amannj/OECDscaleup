@@ -2,7 +2,7 @@
 % Please edit documentation in R/config.R
 \name{config_scaleup}
 \alias{config_scaleup}
-\title{Build a Scale-Up pipeline configuration}
+\title{Configuration of a country's run}
 \usage{
 config_scaleup(
   country,
@@ -16,19 +16,19 @@ config_scaleup(
   monetary_unit = NULL,
   trade_monetary_unit = NULL,
   tl_classification = "TL2024",
-  analysis_years = "all"
+  analysis_years = "all",
+  tl3_typology = NULL,
+  exchange_rates = NULL
 )
 }
 \arguments{
-\item{country}{2-letter ISO country code (e.g. \code{"FR"}). Drives output file
-naming and several country-specific data patches inside
-\code{\link[=build_indicator_panel]{build_indicator_panel()}} (see \code{country_settings}).}
+\item{country}{ISO 3166-1 alpha-3 country code (three letters, e.g.
+\code{"FRA"}). It names the input and output files and selects the
+country-specific defaults of \link{country_settings}.}
 
 \item{input_dir}{Folder holding \verb{base_financials_<country>} (and
 \verb{plants_<country>} if available), as \code{.dta} files or \code{.csv} files
-with a schema (\code{\link[=write_input_schema]{write_input_schema()}}). A \code{tl3_typology} or
-\code{exchange_rates} file there replaces the package's \link{tl3_typology} or
-\link{exchange_rates}. Must already exist.}
+with a schema (\code{\link[=write_input_schema]{write_input_schema()}}). Must already exist.}
 
 \item{output_dir}{Folder the final CSV outputs and logs are written to.
 Must already exist.}
@@ -56,30 +56,47 @@ computed on (only used if \code{dominance = TRUE}). Default
 \item{dominance_n}{Number of top units defining the dominance ratio (e.g. \code{2}
 means "share held by the 2 largest firms"). Default \code{2}.}
 
-\item{monetary_unit}{The unit of the money variables in
-\code{base_financials}: \code{"EUR thousand"} (as the variable dictionary asks) or
-\code{"EUR"} (divided by 1000 on input). \code{NULL} (the default): EUR for the
-countries in \code{country_settings$rescale_to_thousands}, EUR thousand
-otherwise. The build
-stops when turnover per employee does not fit EUR thousand after this step.}
+\item{monetary_unit}{The monetary unit of the money variables of the
+baseline (\code{base_financials}): \code{"EUR thousand"} (as the variable
+dictionary asks) or \code{"EUR"} (divided by 1000 on input). \code{NULL} (the
+default): EUR for the countries in \code{country_settings$rescale_to_thousands},
+EUR thousand otherwise. The build stops when turnover per employee does
+not fit EUR thousand after this step.}
 
-\item{trade_monetary_unit}{Trade package only: the unit of \code{trade_value} in
-\verb{trade_transactions_<country>}, \code{"EUR"} (divided by 1000) or \code{"EUR thousand"}.
-\code{NULL} (the default): EUR for PT and HU, EUR thousand otherwise
-(\code{country_settings$trade_values_in_eur}).}
+\item{trade_monetary_unit}{The monetary unit of the trade extension
+(\code{trade_value} in \verb{trade_transactions_<country>}): \code{"EUR"} (divided by
+1000) or \code{"EUR thousand"}. \code{NULL} (the default): EUR for the countries
+in \code{country_settings$trade_values_in_eur}, EUR thousand otherwise. Each
+extension with data of its own has its own \verb{<extension>_monetary_unit}.}
 
 \item{tl_classification}{The OECD territorial classification of the region
 codes (\code{region_2d}, \code{region_3d}): \code{"TL2024"} (the default; NUTS 2024 for
 EU countries) or \code{"TL2021"} (NUTS 2021). It selects the regional typology
 of \link{tl3_typology}; see \code{vignette("input-data")}.}
 
-\item{analysis_years}{The years of the tables that cover selected years
-only (transitions, evolutions, contribution, the predictor
-regressions). \code{"all"} (the default): every year the data allow, see
-\code{\link[=table_years]{table_years()}}. \code{"original"}: the years of the original design
-(transitions 2014-2016, evolutions 2017, contribution 2014, 2017 and
-2019-2021, regressions 2014, 2017 and 2020), within the data. Or a
-vector of years, each used where the data allow it.}
+\item{analysis_years}{The reference years t of the tables that follow
+firms over time (transitions, evolutions, contribution, the predictor
+regressions), which need data from years before and after t. A scaler in
+year t grew over t-3 to t, so t-3 must be in the data; following it up
+also needs t+3. \code{"all"} (the default): every year the data allow, see
+\code{\link[=table_years]{table_years()}}. \code{"fixed"}: transitions 2014-2016, evolutions 2017,
+contribution 2014, 2017 and 2019-2021, regressions 2014, 2017 and 2020,
+where the data allow. Or a vector of years, each used where the data
+allow it. For panels that run past 2021, \code{"all"} is preferred, as
+otherwise the most recent years are not evaluated.}
+
+\item{tl3_typology}{The OECD regional typology of TL3 regions used for the
+urban/rural breakdown. \code{NULL} (the default): the package's \link{tl3_typology}
+(TL2024 territorial correspondence table). Or another table: a data
+frame, or the path of a \code{.dta} file or of a \code{.csv} file with a schema,
+with the columns \code{region_3d} and \code{typology_access_cities} (and
+\code{classification}, to select \code{tl_classification}).}
+
+\item{exchange_rates}{The annual average euro exchange rates of the
+non-euro countries. \code{NULL} (the default): the package's \link{exchange_rates}.
+Or another table: a data frame, or the path of a \code{.dta} file or of a
+\code{.csv} file with a schema, with the columns \code{year}, \code{country} (ISO3)
+and \code{rate} (national currency per euro).}
 }
 \value{
 An object of class \code{scaleup_config}.
@@ -91,7 +108,7 @@ passed to every function of the package.
 \examples{
 \dontrun{
 cfg <- config_scaleup(
-  country = "FR",
+  country = "FRA",
   input_dir = "V:/SCALE_UP/DTA/",
   output_dir = "V:/SCALE_UP/TMP/",
   nace_revision = "2",

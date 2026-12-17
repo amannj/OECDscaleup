@@ -28,6 +28,6 @@ The values of the code columns of the output tables (see
 \link{output_dictionary}): scaler definitions, samples, categories (breakdowns)
 and their groups, persistence classes, scaler types, regression terms and
 mid-cap definitions. A code in angle brackets is a pattern, e.g.
-\verb{<scaler>_nonscaler_pool} for \code{HGE20_nonscaler_pool}.
+\verb{<scaler>_nonscaler} for \code{HGE20_nonscaler}.
 }
 \keyword{datasets}

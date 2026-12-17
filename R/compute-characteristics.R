@@ -10,7 +10,7 @@
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param indicator_panel The output of [build_indicator_panel()].
 #' @return A data frame, one row per `(sample, category, group, year)` cell,
-#'   with the columns of `n13_characteristics_<country>.csv` (see
+#'   with the columns of `baseline_characteristics_<country>.csv` (see
 #'   `vignette("output-tables")`).
 #' @export
 compute_characteristics <- function(config, indicator_panel) {
@@ -18,8 +18,8 @@ compute_characteristics <- function(config, indicator_panel) {
   data$ALL <- 1L
   data$firms <- data$ALL
 
-  data$f_HGET20 <- first_occurrence_flag(data$idf, data$year, data$HGET20)
-  data$f_HGET10 <- first_occurrence_flag(data$idf, data$year, data$HGET10)
+  data$first_HGET20 <- first_occurrence_flag(data$idf, data$year, data$HGET20)
+  data$first_HGET10 <- first_occurrence_flag(data$idf, data$year, data$HGET10)
   data$L3idf <- panel_lag(data$idf, 3, data$idf, data$year)
 
   # --- financial dependency ratios (each conditional on its inputs) ----------
@@ -47,7 +47,7 @@ compute_characteristics <- function(config, indicator_panel) {
   data <- data[intersect(names(data), c(
     "year", "firms", "L3idf", "L3employment", categories, median_vars,
     c(outer(c("HGE", "HGT", "HGET", "HGB"), c("10", "20"), paste0)), "MHGE20", "MHGT20",
-    "HGE_pool", "HGT_pool", "HGET_pool", "f_HGET10", "f_HGET20",
+    "HGE_pool", "HGT_pool", "HGET_pool", "first_HGET10", "first_HGET20",
     "employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth", "acquisition",
     "L3multiplant", "L3independent", "L3foreign_owned", "L3young", "multiplant", "independent", "foreign_owned",
     if (isTRUE(config$dominance)) config$dominance_vars
@@ -59,11 +59,11 @@ compute_characteristics <- function(config, indicator_panel) {
     for (i in c("10", "20")) {
       flag <- data[[paste0(stub, i)]]
       pool <- data[[paste0(stub, "_pool")]]
-      data[[paste0(stub, i, "_nonscaler_pool")]] <- as.integer(na_as_largest(flag) == 0 & na_as_largest(pool) == 1)
+      data[[paste0(stub, i, "_nonscaler")]] <- as.integer(na_as_largest(flag) == 0 & na_as_largest(pool) == 1)
     }
   }
   for (i in c("10", "20")) {
-    data[[paste0("HGB", i, "_nonscaler_pool")]] <- as.integer(
+    data[[paste0("HGB", i, "_nonscaler")]] <- as.integer(
       na_as_largest(data[[paste0("HGE", i)]]) == 0 & na_as_largest(data[[paste0("HGT", i)]]) == 0 &
         !is.na(data$L3employment) & data$L3employment >= 10
     )
@@ -71,7 +71,7 @@ compute_characteristics <- function(config, indicator_panel) {
   # micro = employers with fewer than 10 employees at t-3 (0 < L3employment < 10),
   # as for the micro scalers, so fractional FTE such as 9.5 count
   for (scaler in c("MHGE20", "MHGT20")) {
-    data[[paste0(scaler, "_nonscaler_pool")]] <- as.integer(
+    data[[paste0(scaler, "_nonscaler")]] <- as.integer(
       na_as_largest(data[[scaler]]) == 0 & !is.na(data$L3employment) &
         data$L3employment > 0 & data$L3employment < 10
     )
@@ -80,15 +80,15 @@ compute_characteristics <- function(config, indicator_panel) {
   data$non_micro_sme <- as.integer(data$L3employment >= 10)
 
   samples <- c(
-    "HGE10", "HGE10_nonscaler_pool", "HGT10", "HGT10_nonscaler_pool", "HGET10",
-    "HGET10_nonscaler_pool", "f_HGET10", "HGB10", "HGB10_nonscaler_pool",
-    "HGE20", "HGE20_nonscaler_pool", "HGT20", "HGT20_nonscaler_pool", "HGET20",
-    "HGET20_nonscaler_pool", "f_HGET20", "HGB20", "HGB20_nonscaler_pool",
-    "MHGE20", "MHGT20", "MHGE20_nonscaler_pool", "MHGT20_nonscaler_pool",
+    "HGE10", "HGE10_nonscaler", "HGT10", "HGT10_nonscaler", "HGET10",
+    "HGET10_nonscaler", "first_HGET10", "HGB10", "HGB10_nonscaler",
+    "HGE20", "HGE20_nonscaler", "HGT20", "HGT20_nonscaler", "HGET20",
+    "HGET20_nonscaler", "first_HGET20", "HGB20", "HGB20_nonscaler",
+    "MHGE20", "MHGT20", "MHGE20_nonscaler", "MHGT20_nonscaler",
     "non_micro_sme", "micro"
   )
 
-  micro_only_samples <- c("MHGE20", "MHGT20", "MHGE20_nonscaler_pool", "MHGT20_nonscaler_pool", "micro")
+  micro_only_samples <- c("MHGE20", "MHGT20", "MHGE20_nonscaler", "MHGT20_nonscaler", "micro")
 
   othcat_for <- function(cat) {
     full <- intersect(
@@ -175,7 +175,7 @@ compute_characteristics <- function(config, indicator_panel) {
   # --- finalize -----------------------------------------------------------------
   for (x in c("multiplant", "independent", "foreign_owned", "young")) {
     l3x <- paste0("L3", x)
-    if (l3x %in% names(out)) names(out)[names(out) == l3x] <- paste0("L3share_", x)
+    if (l3x %in% names(out)) names(out)[names(out) == l3x] <- paste0("share_L3", x)
     if (x %in% names(out)) names(out)[names(out) == x] <- paste0("share_", x)
   }
   for (v in c("employment_growth3y", "turnover_growth3y", "employment_futgrowth", "turnover_futgrowth")) {

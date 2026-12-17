@@ -46,7 +46,7 @@ separator, UTF-8, and missing values written as an empty field, \code{.} or
 }
 \examples{
 dir <- tempfile(); dir.create(dir)
-cfg <- config_scaleup(country = "FR", input_dir = dir, output_dir = dir, nace_revision = "2")
+cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
 p <- write_input_schema(cfg, "base_financials")
 head(read.csv(p))
 }

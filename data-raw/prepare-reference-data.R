@@ -66,7 +66,7 @@ er <- rbind(
   data.frame(currency = "HRK", year = ecb$TIME_PERIOD, rate = round(ecb$OBS_VALUE, 4)),
   data.frame(currency = "HRK", year = 2023:max(years), rate = 7.5345)
 )
-er$country <- unname(c(CAD = "CA", DKK = "DK", HRK = "HR", HUF = "HU", RON = "RO")[er$currency])
+er$country <- unname(c(CAD = "CAN", DKK = "DNK", HRK = "HRV", HUF = "HUN", RON = "ROU")[er$currency])
 er$year <- as.double(er$year)
 er <- er[order(er$country, er$year), ]
 stopifnot(nrow(er) == 5 * length(years), !anyNA(er$rate))

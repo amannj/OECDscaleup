@@ -88,7 +88,7 @@
 #'   \item{currency}{3-letter currency code (e.g. `"HUF"`).}
 #'   \item{year}{Calendar year.}
 #'   \item{rate}{Annual average, units of national currency per euro.}
-#'   \item{country}{2-letter country code, joined with `year` to the data.}
+#'   \item{country}{ISO3 country code, joined with `year` to the data.}
 #' }
 #' @source Eurostat, `ert_bil_eur_a`,
 #'   \url{https://ec.europa.eu/eurostat/databrowser/view/ERT_BIL_EUR_A/default/table?lang=en};
@@ -100,7 +100,7 @@
 #'
 #' The input variables the OECD Scale Up project asks for, one row per
 #' variable of each input file: the firm-level panel `base_financials`, the
-#' optional establishment file `plants` and, for the trade package, the
+#' optional establishment file `plants` and, for the trade extension, the
 #' transaction-level `trade_transactions`. It carries the OECD variable dictionary
 #' (definitions, formats, codings, sources, priorities and notes) and adds
 #' what this package does with each variable. `vignette("input-data")` and
@@ -109,8 +109,8 @@
 #' @format A data frame with one row per dataset and variable:
 #' \describe{
 #'   \item{dataset}{`"base_financials"`, `"plants"` or `"trade_transactions"`.}
-#'   \item{file}{File name the pipeline reads from `input_dir`; `<CT>` is
-#'     the two-letter country code of [config_scaleup()].}
+#'   \item{file}{File name the pipeline reads from `input_dir`; `<CTY>` is
+#'     the ISO3 country code of [config_scaleup()].}
 #'   \item{variable}{Variable name, as the pipeline expects it.}
 #'   \item{definition}{What the variable measures.}
 #'   \item{format}{`"numeric"` or `"string"`.}
@@ -153,9 +153,9 @@
 #' @format A data frame with one row per table and column:
 #' \describe{
 #'   \item{table}{The table, e.g. `"characteristics"`.}
-#'   \item{file}{The file written to `output_dir`; `<CT>` is the country code
+#'   \item{file}{The file written to `output_dir`; `<CTY>` is the country code
 #'     of [config_scaleup()].}
-#'   \item{part}{`"Baseline"`, `"Scaler analysis"` or `"Trade (optional)"`.}
+#'   \item{part}{`"Baseline"`, `"High-growth scalers"` or `"Trade extension"`.}
 #'   \item{function}{The function that computes the table.}
 #'   \item{column}{The column name; `dom_<var>` stands for one column per
 #'     variable in `dominance_vars` (only with `dominance = TRUE`).}
@@ -173,7 +173,7 @@
 #' [output_dictionary]): scaler definitions, samples, categories (breakdowns)
 #' and their groups, persistence classes, scaler types, regression terms and
 #' mid-cap definitions. A code in angle brackets is a pattern, e.g.
-#' `<scaler>_nonscaler_pool` for `HGE20_nonscaler_pool`.
+#' `<scaler>_nonscaler` for `HGE20_nonscaler`.
 #'
 #' @format A data frame with one row per field and code:
 #' \describe{

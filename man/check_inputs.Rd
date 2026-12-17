@@ -22,8 +22,8 @@ when \code{base_financials} is \code{NULL} too).}
 
 \item{tl3_typology, exchange_rates}{Reference data replacing the package's
 \link{tl3_typology} and \link{exchange_rates}, as in \code{\link[=build_indicator_panel]{build_indicator_panel()}}.
-\code{NULL} (the default) uses the package's, or, when the files are read, a
-\code{tl3_typology.dta} / \code{exchange_rates.dta} in \code{config$input_dir}.}
+\code{NULL} (the default) uses the tables set in \code{\link[=config_scaleup]{config_scaleup()}}, else the
+package's.}
 }
 \value{
 Invisibly, a data frame of class \code{scaleup_input_check} with one
@@ -44,9 +44,9 @@ The report holds counts, shares and years only, never firm records or
 values, so it can be shared, e.g. with the OECD team.
 
 With \code{base_financials = NULL} (the default) the files are read from
-\code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CT>}
-and, where they exist, \verb{plants_<CT>}, \verb{trade_transactions_<CT>},
-\code{tl3_typology} and \code{exchange_rates}, each a \code{.dta} or a \code{.csv} file with
+\code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CTY>}
+and, where they exist, \verb{plants_<CTY>} and \verb{trade_transactions_<CTY>}, each a
+\code{.dta} or a \code{.csv} file with
 its schema (see \code{\link[=write_input_schema]{write_input_schema()}}; only the columns the checks need).
 A file in both formats, a CSV file without a schema or with a column not
 in it, and values that do not fit their type are errors. Otherwise the
@@ -63,12 +63,12 @@ the country, region and product codes;
 \item \code{base_financials}: duplicate firm-years; sector codes (NACE divisions,
 groups within their division, section letters against the declared
 \code{nace_revision}, the sectors the analysis leaves out); \code{birth_year}
-after \code{year}; the money unit (turnover per employee, after
+after \code{year}; the monetary unit (turnover per employee, after
 \code{monetary_unit}); the reference data: the region codes against the
 TL3 typology of the declared \code{tl_classification} (and how many are found
 under TL2024 and TL2021), the years of a non-euro country against the
-exchange rates, and which tables are used (the package's, unless files
-in the input folder or arguments replace them); ownership over time:
+exchange rates, and which tables are used (the package's, unless
+\code{config_scaleup()} or the arguments set others); ownership over time:
 whether \code{independent} and \code{foreign_owned} (from \code{uco}) ever change within
 a firm, and in which years. The breakdowns by ownership at t-3
 (\code{L3independent}, \code{L3foreign_owned}) need the owner of each year: a value
@@ -81,7 +81,7 @@ whether exports fit EUR thousand next to turnover (after
 }
 }
 \examples{
-cfg <- config_scaleup(country = "FR", input_dir = tempdir(), output_dir = tempdir(),
+cfg <- config_scaleup(country = "FRA", input_dir = tempdir(), output_dir = tempdir(),
                       nace_revision = "2")
 bf <- data.frame(idf = 1:3, year = 2020, sector_1d = "C", sector_2d = 26, sector_3d = 262,
                  region_2d = "FR10", employment = c(10, 20, 30), turnover = c(1000, 2500, 4000),

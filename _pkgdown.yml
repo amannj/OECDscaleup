@@ -48,8 +48,8 @@ reference:
   - check_inputs
   - write_input_schema
   - country_settings
-- title: Scale-up pipeline
-  desc: The baseline indicators, from files or step by step.
+- title: Baseline
+  desc: The indicator panel and the baseline tables, from files or step by step.
   contents:
   - run_baseline
   - build_indicator_panel
@@ -57,13 +57,13 @@ reference:
   - compute_persistence
   - compute_contribution
   - compute_predictors
-- title: Scaler analysis
+- title: High-growth scalers
   desc: The fastest-growing scalers and scalers growing into mid-caps.
   contents:
   - run_high_growth_scalers
   - compute_top_scalers
   - compute_midcap_crossings
-- title: Trade (optional)
+- title: Trade extension
   desc: Firm-level international trade in goods.
   contents:
   - run_trade

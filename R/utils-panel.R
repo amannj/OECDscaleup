@@ -55,7 +55,7 @@ na_as_largest <- function(x) {
 #' fresh computation (there is no "existing value" to fall back to), but wrong
 #' for a replacement, where an unresolved condition must leave the row exactly
 #' as it was. Used throughout the sequential-overwrite classification rules
-#' (`tech_grad`, `ind_a38`, `type`, `FOLLOW`/`LEAD`, ...), written as "later
+#' (`tech_grad`, `ind_a38`, `type`, `follow`/`lead`, ...), written as "later
 #' rule overwrites earlier" chains.
 #'
 #' @param cur The current value of the variable being updated.

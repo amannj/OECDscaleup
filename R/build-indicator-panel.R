@@ -208,7 +208,7 @@ build_accounts_core <- function(config,
 
   # --- Step 8: national-currency turnover for non-Euro countries --------------
   if (config$country %in% country_settings$non_euro) {
-    rates <- rates_or_default(exchange_rates) %>%
+    rates <- rates_or_default(exchange_rates, config) %>%
       dplyr::filter(.data$country == config$country) %>%
       dplyr::select("year", "rate")
     data <- dplyr::left_join(data, rates, by = "year")

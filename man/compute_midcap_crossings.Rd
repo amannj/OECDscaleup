@@ -99,8 +99,8 @@ not a crossing. The crossing's type is the status in the crossing year:
 \code{mid} or \code{large} (the firm jumped past the mid-cap band).
 
 \strong{Risk set.} A firm's sample year t is its first year as a scaler
-(\code{HGE20} / \code{HGT20}), as a non-scaler of the pool (\code{HGE20_nonscaler_pool} /
-\code{HGT20_nonscaler_pool}, as in \code{\link[=compute_characteristics]{compute_characteristics()}}; firms that scale
+(\code{HGE20} / \code{HGT20}), as a non-scaler of the pool (\code{HGE20_nonscaler} /
+\code{HGT20_nonscaler}, as in \code{\link[=compute_characteristics]{compute_characteristics()}}; firms that scale
 later stay in it) or as a top scaler (see \code{top_cutoffs}), with 10 to fewer
 than 250 employees at t-3, from the fourth panel year. The firm enters the
 risk set at \strong{t-3}, the start of that growth window, so a crossing during

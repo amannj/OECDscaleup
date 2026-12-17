@@ -41,7 +41,7 @@ The input data are described in `vignette("input-data")` and
 ## How to read the tables
 
 * **Files.** The tables are CSV files in `output_dir`, named
-  `<prefix>_<table>_<CT>.csv`, where `<CT>` is the two-letter country code:
+  `<prefix>_<table>_<CTY>.csv`, where `<CTY>` is the two-letter country code:
   `n13_` for the baseline tables (`run_baseline()`), `sa_` for the
   scaler analysis (`run_high_growth_scalers()`) and `n16_` for the trade tables
   (`run_trade()`). Empty cells are missing values.
@@ -91,12 +91,12 @@ tabs <- unique(od[c("part", "table", "file", "function")])
 one_row <- c(
   characteristics = "sample, breakdown group, year",
   transitions = "scaler definition, cohort year, follow-up class, breakdown group",
-  evolutions_p1 = "scaler definition, class before and after, breakdown group",
-  evolutions_p2 = "scaler definition, entrant/incumbent/exiting, breakdown group",
-  contribution_p1 = "year, sample, creation or destruction, variable, breakdown group",
-  contribution_p2 = "year, sample, variable, breakdown group",
-  desc_predictors = "scalers, scaler type, breakdown group, year",
-  regs_predictors = "model term (one regression per model, controls, year, sample and scaler definition)",
+  evolutions = "scaler definition, class before and after, breakdown group",
+  evolutions_by_entry = "scaler definition, entrant/incumbent/exiting, breakdown group",
+  contribution = "year, sample, creation or destruction, variable, breakdown group",
+  contribution_totals = "year, sample, variable, breakdown group",
+  predictor_types = "scalers, scaler type, breakdown group, year",
+  predictor_regressions = "model term (one regression per model, controls, year, sample and scaler definition)",
   top_scalers = "top-scaler sample, ranking variant, breakdown group, year",
   midcap_incidence = "definition, sample, breakdown group, years since entry",
   midcap_entry = "definition, sample, breakdown group",
@@ -133,38 +133,38 @@ The scalers of a cohort year t (their first year as scalers) are classified
 by how their employment or turnover developed over the next three years, t
 to t+3: high growth again, growing, stable, partial or full reversal (see
 [Persistence classes](#persistence-classes)). Each row classifies one
-variable: the scalers' own variable (`FOLLOW`) or the other one
-(`FOLLOW_othvar`).
+variable: the scalers' own variable (`follow`) or the other one
+(`follow_other`).
 
 ```{r}
 columns("transitions")
 ```
 
-### evolutions_p1
+### evolutions
 
-`r file_of("evolutions_p1")`: the scalers of one cohort year t followed
+`r file_of("evolutions")`: the scalers of one cohort year t followed
 before and after their growth: the class of their growth over t-6 to t-3
-(`LEAD`) and over t to t+3 (`FOLLOW`), for their own and the other
+(`lead`) and over t to t+3 (`follow`), for their own and the other
 variable, with their total employment and turnover at t-6, t-3, t and t+3.
 Rows with five scalers or fewer are merged.
 
 ```{r}
-columns("evolutions_p1")
+columns("evolutions")
 ```
 
-### evolutions_p2
+### evolutions_by_entry
 
-`r file_of("evolutions_p2")`: the same scalers, split into recent
+`r file_of("evolutions_by_entry")`: the same scalers, split into recent
 entrants, incumbents (in the data at t-6 and t+3) and those exiting before
 t+3.
 
 ```{r}
-columns("evolutions_p2")
+columns("evolutions_by_entry")
 ```
 
-### contribution_p1
+### contribution
 
-`r file_of("contribution_p1")`: how much each group of firms adds to and
+`r file_of("contribution")`: how much each group of firms adds to and
 takes from employment and turnover over three years. For each sample, the
 firms whose employment (or turnover) grew over t-3 to t (creation) and
 those whose employment fell (destruction), with the sum of their changes.
@@ -173,33 +173,33 @@ years earlier. Divided by the totals of the sample `ALL`, the sums give the
 sample's share of job creation and destruction.
 
 ```{r}
-columns("contribution_p1")
+columns("contribution")
 ```
 
-### contribution_p2
+### contribution_totals
 
-`r file_of("contribution_p2")`: the size of each sample at the start of
-the window (t-3), to which the changes of contribution_p1 compare.
+`r file_of("contribution_totals")`: the size of each sample at the start of
+the window (t-3), to which the changes of contribution compare.
 
 ```{r}
-columns("contribution_p2")
+columns("contribution_totals")
 ```
 
-### desc_predictors
+### predictor_types
 
-`r file_of("desc_predictors")`: scalers by type. Each scaler is classified
+`r file_of("predictor_types")`: scalers by type. Each scaler is classified
 by where it stood at t-3 within its NACE division and year: in the top
 quartile for productivity (MFP), capital intensity or the average wage (the
 Strategic types), or in none of them (Transformational, if MFP or gross
 profit grew; Expansionist otherwise). See [Scaler types](#scaler-types).
 
 ```{r}
-columns("desc_predictors")
+columns("predictor_types")
 ```
 
-### regs_predictors
+### predictor_regressions
 
-`r file_of("regs_predictors")`: which firm characteristics predict scaling.
+`r file_of("predictor_regressions")`: which firm characteristics predict scaling.
 Linear probability models of being a scaler in year t (1 or 0), among the
 firms that could be scalers (10 or more and fewer than 250 employees at
 t-3), on dummies for being in the top quartile of the division and year at
@@ -207,7 +207,7 @@ t-3. One row per term of each model; see
 [Regression terms](#regression-terms).
 
 ```{r}
-columns("regs_predictors")
+columns("predictor_regressions")
 ```
 
 ## Scaler analysis tables
@@ -304,8 +304,8 @@ columns("trade_characteristics_p2")
 
 ## Codes
 
-A code in angle brackets is a pattern: `<scaler>_nonscaler_pool` stands for
-`HGE20_nonscaler_pool`, `HGT10_nonscaler_pool` and so on.
+A code in angle brackets is a pattern: `<scaler>_nonscaler` stands for
+`HGE20_nonscaler`, `HGT10_nonscaler` and so on.
 
 ### Scaler definitions
 
@@ -329,8 +329,8 @@ codes("category")
 
 ### Persistence classes
 
-The classes of `FOLLOW`, `FOLLOW_othvar`, `LEAD` and `LEAD_othvar`. Growth
-is measured over three years: t to t+3 for `FOLLOW`, t-6 to t-3 for `LEAD`.
+The classes of `follow`, `follow_other`, `lead` and `lead_other`. Growth
+is measured over three years: t to t+3 for `follow`, t-6 to t-3 for `lead`.
 
 ```{r}
 codes("persistence class")

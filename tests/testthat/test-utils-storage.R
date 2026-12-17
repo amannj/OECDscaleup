@@ -39,23 +39,25 @@ test_that("ols_robust() gives OLS with HC1 robust standard errors and the term n
   n <- 120
   d <- data.frame(y = rbinom(n, 1, .3), x = rbinom(n, 1, .25), g = sample(c(0, 6, 11), n, TRUE))
   fit <- ols_robust(d$y, d["x"], list(L3age_cat = d$g))
-  expect_equal(fit$table$indepvar, c("x", "0b.L3age_cat", "6.L3age_cat", "11.L3age_cat", "_cons"))
+  expect_equal(fit$table$indepvar, c("x", "L3age_cat_0", "L3age_cat_6", "L3age_cat_11", "intercept"))
+  expect_equal(fit$table$base, c(FALSE, TRUE, FALSE, FALSE, FALSE))
   X <- model.matrix(~ x + factor(g), d)
   e <- resid(lm(y ~ x + factor(g), d))
   V <- solve(crossprod(X)) %*% crossprod(X * e) %*% solve(crossprod(X)) * n / (n - ncol(X))
-  est <- fit$table[fit$table$indepvar != "0b.L3age_cat", ]
+  est <- fit$table[!fit$table$base, ]
   expect_equal(est$b, unname(coef(lm(y ~ x + factor(g), d)))[c(2, 3, 4, 1)], tolerance = 1e-10)
   expect_equal(est$se, unname(sqrt(diag(V)))[c(2, 3, 4, 1)], tolerance = 1e-10)
   expect_equal(fit$df_r, n - 4)
-  base <- fit$table[fit$table$indepvar == "0b.L3age_cat", ]
+  base <- fit$table[fit$table$base, ]
   expect_equal(base$b, 0)
   expect_true(is.na(base$se))
 })
 
-test_that("ols_robust() drops collinear terms left to right as o. and rejects N < 2", {
+test_that("ols_robust() drops collinear terms left to right (omitted) and rejects N < 2", {
   d <- data.frame(y = c(0, 1, 0, 1, 1, 0), x = c(1, 1, 0, 0, 1, 0))
   fit <- ols_robust(d$y, data.frame(x = d$x, x2 = 2 * d$x), list())
-  expect_equal(fit$table$indepvar, c("x", "o.x2", "_cons"))
+  expect_equal(fit$table$indepvar, c("x", "x2", "intercept"))
+  expect_equal(fit$table$omitted, c(FALSE, TRUE, FALSE))
   expect_equal(fit$table$b[2], 0)
   expect_true(is.na(fit$table$se[2]))
   expect_null(ols_robust(1, data.frame(x = 1), list()))

@@ -134,7 +134,7 @@ make_base_financials_wide <- function(seed = 42) {
 }
 
 #' Minimal exchange_rates fixture.
-make_exchange_rates <- function(country = "FR") {
+make_exchange_rates <- function(country = "FRA") {
   data.frame(year = 2010:2018, country = country, rate = 1.0)
 }
 

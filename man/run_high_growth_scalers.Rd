@@ -2,7 +2,7 @@
 % Please edit documentation in R/run-high-growth-scalers.R
 \name{run_high_growth_scalers}
 \alias{run_high_growth_scalers}
-\title{Run the scaler analysis (top scalers, scalers to mid-caps) from files}
+\title{Run the high-growth scalers (top scalers, scalers to mid-caps) from files}
 \usage{
 run_high_growth_scalers(config)
 }
@@ -13,21 +13,21 @@ run_high_growth_scalers(config)
 Invisibly, a list of the tables written.
 }
 \description{
-New analysis, after \code{\link[=run_baseline]{run_baseline()}} (or \code{\link[=run_trade]{run_trade()}}):
-reads the indicators panel those write to \code{config$input_dir}, preferring
+After \code{\link[=run_baseline]{run_baseline()}} (or \code{\link[=run_trade]{run_trade()}}):
+reads the indicator panel those write to \code{config$input_dir}, preferring
 \verb{trade_indicator_panel_<country>} (it adds exporter status as a
 breakdown) over \verb{indicator_panel_<country>}, \code{.dta} or \code{.csv}, runs
 \code{\link[=compute_top_scalers]{compute_top_scalers()}} twice (without and with \code{joint_growth}) and
 \code{\link[=compute_midcap_crossings]{compute_midcap_crossings()}}, and writes to \code{config$output_dir}:
 \itemize{
-\item \verb{sa_top_scalers_<country>.csv} (both versions, column \code{joint_growth});
-\item \verb{sa_midcap_incidence_<country>.csv}, \verb{sa_midcap_entry_<country>.csv},
-\verb{sa_midcap_by_year_<country>.csv}, \verb{sa_midcap_coverage_<country>.csv},
-\verb{sa_midcap_hazard_<country>.csv}.
+\item \verb{hgs_top_scalers_<country>.csv} (both versions, column \code{joint_growth});
+\item \verb{hgs_midcap_incidence_<country>.csv}, \verb{hgs_midcap_entry_<country>.csv},
+\verb{hgs_midcap_by_year_<country>.csv}, \verb{hgs_midcap_coverage_<country>.csv},
+\verb{hgs_midcap_hazard_<country>.csv}.
 }
 }
 \details{
-The money variables of the indicators panel are in EUR thousand (the build
+The money variables of the indicator panel are in EUR thousand (the build
 rescales them, see \code{monetary_unit} in \code{\link[=config_scaleup]{config_scaleup()}}), as the mid-cap
 thresholds need; \code{\link[=compute_midcap_crossings]{compute_midcap_crossings()}} stops if they look like
 euros.

@@ -87,13 +87,13 @@ aggregate_trade_flows <- function(config, trade_transactions, storage_types = NU
   share_product <- ifelse(na_as_largest(unique_product) == 1, as_float32(total_prod / total_tmp), NA_real_)
   share_product[!is.finite(share_product)] <- NA_real_
 
-  # EU partner (Greece as EL or GR), by EU membership in the year: the UK up to
-  # 2020, Croatia from 2013 (it joined in July 2013).
-  eu27 <- c("AT", "BE", "BG", "CZ", "DE", "EE", "IE", "EL", "GR", "ES", "FR", "HR", "HU", "CY", "IT",
-            "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "DK", "FI", "SE")
+  # EU partner, by EU membership in the year: the UK up to 2020, Croatia from
+  # 2013 (it joined in July 2013).
+  eu27 <- c("AUT", "BEL", "BGR", "CZE", "DEU", "EST", "IRL", "GRC", "ESP", "FRA", "HRV", "HUN", "CYP", "ITA",
+            "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "DNK", "FIN", "SWE")
   in_eu <- country_code %in% eu27
-  in_eu[country_code == "HR" & d$year < 2013] <- FALSE
-  in_eu[country_code %in% c("GB", "UK") & d$year <= 2020] <- TRUE
+  in_eu[country_code == "HRV" & d$year < 2013] <- FALSE
+  in_eu[country_code == "GBR" & d$year <= 2020] <- TRUE
   EU <- as.integer(in_eu & na_as_largest(unique_trade_partner) == 1)
   EU[country_code == ""] <- NA
 
@@ -177,7 +177,7 @@ group_all <- function(x, g) {
   group_fill(as.integer(!x), as.integer(g), "max") == 0
 }
 
-#' Build the trade package's firm-year panel (`trade_indicator_panel`)
+#' Build the trade extension's firm-year panel (`trade_indicator_panel`)
 #'
 #' The panel of [build_indicator_panel()] with the firm-year
 #' trade panel ([aggregate_trade_flows()]) merged in, and exporter/importer flags,

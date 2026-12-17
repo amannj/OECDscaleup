@@ -1,7 +1,7 @@
 # Storage and arithmetic rules of the indicator build: missing values from
 # x/0 and ln(0), float storage, .dta storage types and labelled categories.
 
-cfg_fr <- function() config_scaleup(nace_revision = "2", country = "FR", input_dir = tempdir(), output_dir = tempdir())
+cfg_fr <- function() config_scaleup(nace_revision = "2", country = "FRA", input_dir = tempdir(), output_dir = tempdir())
 
 test_that("turnover 0 at t-3: no HG flag and no growth rate (x/0 is missing), but still in the pool", {
   bf <- make_base_financials()
@@ -55,7 +55,7 @@ test_that("rescaling a float variable rounds to single precision", {
   # v/1000 leaves a float (or byte/int) variable float, a long/double one double
   expect_equal(type_after_rescale(c("byte", "int", "long", "float", "double", NA)),
                c("float", "float", "double", "float", "double", "double"))
-  cfg <- config_scaleup(nace_revision = "2", country = "PT", input_dir = tempdir(), output_dir = tempdir())
+  cfg <- config_scaleup(nace_revision = "2", country = "PRT", input_dir = tempdir(), output_dir = tempdir())
   bf <- make_base_financials()
   bf$turnover <- as_float32(bf$turnover * 1.37) # values a float column can hold
   bf$added_value <- bf$turnover
