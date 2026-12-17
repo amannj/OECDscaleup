@@ -99,8 +99,8 @@
 #' Variable dictionary of the input data
 #'
 #' The input variables the OECD Scale Up project asks for, one row per
-#' variable of each input file: the firm-level panel `base_financials`, the
-#' optional establishment file `plants` and, for the trade extension, the
+#' variable of each input file: the firm-level panel `baseline_financials`, the
+#' optional establishment file `baseline_plants` and, for the trade extension, the
 #' transaction-level `trade_transactions`. It carries the OECD variable dictionary
 #' (definitions, formats, codings, sources, priorities and notes) and adds
 #' what this package does with each variable. `vignette("input-data")` and
@@ -108,7 +108,7 @@
 #'
 #' @format A data frame with one row per dataset and variable:
 #' \describe{
-#'   \item{dataset}{`"base_financials"`, `"plants"` or `"trade_transactions"`.}
+#'   \item{dataset}{`"baseline_financials"`, `"baseline_plants"` or `"trade_transactions"`.}
 #'   \item{file}{File name the pipeline reads from `input_dir`; `<CTY>` is
 #'     the ISO3 country code of [config_scaleup()].}
 #'   \item{variable}{Variable name, as the pipeline expects it.}

@@ -32,7 +32,7 @@ VARS <- list(
   exp_eu_partners = c("number of export destination countries in the EU (EU membership of the year)", "trade_transactions"),
   exp_core_prod = c("share of the largest exported good (6-digit HS) in the firm's exports", "trade_transactions"),
   acquisition = c("growth by acquisition: one year's employment change is more than 80 % of the three-year change t-3 to t, and that change is more than 10 persons", ""),
-  multiplant = c("firms with more than one plant", "plants"),
+  multiplant = c("firms with more than one plant", "baseline_plants"),
   independent = c("independent firms (not part of a business group)", "independent"),
   foreign_owned = c("foreign-owned firms (ultimate owner in another country)", "uco"),
   young = c("young firms (0 to 5 years old)", ""),

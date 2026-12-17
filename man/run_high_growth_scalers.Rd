@@ -16,7 +16,7 @@ Invisibly, a list of the tables written.
 After \code{\link[=run_baseline]{run_baseline()}} (or \code{\link[=run_trade]{run_trade()}}):
 reads the indicator panel those write to \code{config$input_dir}, preferring
 \verb{trade_indicator_panel_<country>} (it adds exporter status as a
-breakdown) over \verb{indicator_panel_<country>}, \code{.dta} or \code{.csv}, runs
+breakdown) over \verb{baseline_indicator_panel_<country>}, \code{.dta} or \code{.csv}, runs
 \code{\link[=compute_top_scalers]{compute_top_scalers()}} twice (without and with \code{joint_growth}) and
 \code{\link[=compute_midcap_crossings]{compute_midcap_crossings()}}, and writes to \code{config$output_dir}:
 \itemize{

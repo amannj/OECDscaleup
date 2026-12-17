@@ -1,16 +1,16 @@
 # Input files in .dta or .csv: the package reads what it gets.
 #
-# Every input file (base_financials_<CTY>, plants_<CTY>, trade_transactions_<CTY>, and the optional
+# Every input file (baseline_financials_<CTY>, baseline_plants_<CTY>, trade_transactions_<CTY>, and the optional
 # tl3_typology, exchange_rates) may be a .dta file or a CSV file. A CSV file comes with a
 # schema, <file>_schema.csv, giving the type of each column, so that codes stay text (leading
 # zeros of product and region codes) and numbers stay numbers. The intermediate panels
-# (indicator_panel_<CTY>, trade_indicator_panel_<CTY>) are written in the format of
-# base_financials.
+# (baseline_indicator_panel_<CTY>, trade_indicator_panel_<CTY>) are written in the format of
+# baseline_financials.
 
 SCHEMA_TYPES <- c("numeric", "integer", "string")
 CSV_MISSING <- c("", ".", "NA")
 
-# The input file of a stem (e.g. "base_financials_FRA") in `dir`: its path, or NULL if there is
+# The input file of a stem (e.g. "baseline_financials_FRA") in `dir`: its path, or NULL if there is
 # none. Both formats at once stop the run: which one to use would be a guess.
 find_input <- function(dir, stem) {
   paths <- file.path(dir, paste0(stem, c(".dta", ".csv")))
@@ -130,7 +130,7 @@ read_input <- function(path, columns = NULL) {
 # whose values are read as double.
 input_storage_types <- function(path) if (is_csv(path)) NULL else dta_storage_types(path)
 
-# Write an intermediate panel next to the inputs, in the format of base_financials. A copy of the
+# Write an intermediate panel next to the inputs, in the format of baseline_financials. A copy of the
 # same panel in the other format (from an earlier run) is removed, so the next step finds one.
 write_panel <- function(data, dir, stem, format) {
   other <- file.path(dir, paste0(stem, if (format == "csv") ".dta" else ".csv"))
@@ -174,19 +174,19 @@ write_panel <- function(data, dir, stem, format) {
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
 #' @param datasets The files to write a schema for: any of
-#'   `"base_financials"`, `"plants"`, `"trade_transactions"`.
+#'   `"baseline_financials"`, `"baseline_plants"`, `"trade_transactions"`.
 #' @param dir The folder of the data files; by default `config$input_dir`.
 #' @param overwrite Replace a schema that is already there.
 #' @return Invisibly, the paths of the schemas written.
 #' @examples
 #' dir <- tempfile(); dir.create(dir)
 #' cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
-#' p <- write_input_schema(cfg, "base_financials")
+#' p <- write_input_schema(cfg, "baseline_financials")
 #' head(read.csv(p))
 #' @export
-write_input_schema <- function(config, datasets = c("base_financials", "plants", "trade_transactions"),
+write_input_schema <- function(config, datasets = c("baseline_financials", "baseline_plants", "trade_transactions"),
                                dir = config$input_dir, overwrite = FALSE) {
-  datasets <- match.arg(datasets, c("base_financials", "plants", "trade_transactions"), several.ok = TRUE)
+  datasets <- match.arg(datasets, c("baseline_financials", "baseline_plants", "trade_transactions"), several.ok = TRUE)
   written <- character()
   for (ds in datasets) {
     csv <- file.path(dir, paste0(ds, "_", config$country, ".csv"))

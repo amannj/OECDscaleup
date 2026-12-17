@@ -20,12 +20,12 @@ NICE1 <- "nice-to-have, first order"
 NICE2 <- "nice-to-have, second order"
 NACE_DEF <- "core sector, %s, NACE Rev. 2 or Rev. 2.1 (or ISIC Rev. 4); not ISIC Rev. 3 or NACE Rev. 1.1"
 NACE_NOTE <- "Declare the revision in config_scaleup(nace_revision = ); a panel that switches from Rev. 2 to Rev. 2.1 also gives nace_rev21_from (the first Rev. 2.1 year)."
-BF <- "base_financials"
+BF <- "baseline_financials"
 TL_NOTE <- "Declare the classification in config_scaleup(tl_classification = ): \"TL2024\" (the default; NUTS 2024 for EU countries) or \"TL2021\" (NUTS 2021)."
 OWN_NOTE <- "Record the value of each year (the owner in that year), not the current owner copied to every year: the breakdowns by ownership at t-3 read it three years back. check_inputs() reports whether the values change over time."
 
 rows <- list(
-  # ---- base_financials ---------------------------------------------------------
+  # ---- baseline_financials ---------------------------------------------------------
   v(BF, "idf", "unique firm-level identifier", "numeric", MUST, "required",
     "Firm key. A firm may appear only once per year: the build stops on duplicate (idf, year) pairs.",
     source = "BR"),
@@ -140,22 +140,22 @@ rows <- list(
     notes = paste("ISO3 country code (ISO 3166-1 alpha-3), e.g. SWE for Sweden; NSOs typically use this variable in Foreign Affiliates Statistics (FATS).", OWN_NOTE)),
 
   # ---- plants ------------------------------------------------------------------
-  v("plants", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",
-    "Links plants to firms.", notes = "Allows the data to be joined with base_financials."),
-  v("plants", "idp", "unique plant-level identifier", "numeric", MUST, "required (if the file is supplied)",
-    "number_plants = distinct plants of a firm in a year; multiplant = 1 with more than one plant, a breakdown (L3multiplant) and a share in the tables.",
+  v("baseline_plants", "idf", "unique firm-level identifier", "numeric", MUST, "required (if the file is supplied)",
+    "Links baseline_plants to firms.", notes = "Allows the data to be joined with baseline_financials."),
+  v("baseline_plants", "idp", "unique plant-level identifier", "numeric", MUST, "required (if the file is supplied)",
+    "number_plants = distinct baseline_plants of a firm in a year; multiplant = 1 with more than one plant, a breakdown (L3multiplant) and a share in the tables.",
     notes = "It should not change if a plant is acquired by a new firm."),
-  v("plants", "year", "calendar year", "numeric", MUST, "required (if the file is supplied)",
+  v("baseline_plants", "year", "calendar year", "numeric", MUST, "required (if the file is supplied)",
     "Plants are counted per firm and year."),
-  v("plants", "p_region_2d", "plant location, TL2 (NUTS 2) code, same classification as region_2d", "string", NICE2, "not used", "Not used."),
-  v("plants", "p_region_3d", "plant location, TL3 (NUTS 3) code, same classification as region_3d", "string", NICE2, "not used", "Not used."),
-  v("plants", "hq", "indicator of whether a plant is the firm's headquarters", "numeric", NICE2, "not used", "Not used.",
+  v("baseline_plants", "p_region_2d", "plant location, TL2 (NUTS 2) code, same classification as region_2d", "string", NICE2, "not used", "Not used."),
+  v("baseline_plants", "p_region_3d", "plant location, TL3 (NUTS 3) code, same classification as region_3d", "string", NICE2, "not used", "Not used."),
+  v("baseline_plants", "hq", "indicator of whether a plant is the firm's headquarters", "numeric", NICE2, "not used", "Not used.",
     coding = "1 = the plant is the firm's headquarters, 0 = not the headquarters"),
 
   # ---- trade_transactions ------------------------------------------------------------------
   v("trade_transactions", "idf", "unique firm-level identifier", "numeric", MUST, "required",
-    "Links the trade records to base_financials. Firm-years of base_financials without trade records are non-traders (value 0); trade records of firms not in base_financials are dropped.",
-    notes = "Allows the data to be joined with base_financials."),
+    "Links the trade records to baseline_financials. Firm-years of baseline_financials without trade records are non-traders (value 0); trade records of firms not in baseline_financials are dropped.",
+    notes = "Allows the data to be joined with baseline_financials."),
   v("trade_transactions", "year", "calendar year", "numeric", MUST, "required", "Trade is summed per firm and year."),
   v("trade_transactions", "trade_type", "indicator of import or export", "numeric", MUST, "required",
     "Splits the flows into imports (imp_*) and exports (exp_*). A missing trade_type stops the build. A file with only one flow gives missing values for the other.",
@@ -173,8 +173,8 @@ rows <- list(
     source = "ITGS", notes = "See 8.4.1 of the ITGS compilers' manual.")
 )
 variable_dictionary <- do.call(rbind, rows)
-variable_dictionary$file <- c(base_financials = "base_financials_<CT>.dta or .csv", plants = "plants_<CT>.dta or .csv",
-                              trade_transactions = "trade_transactions_<CT>.dta or .csv")[variable_dictionary$dataset]
+variable_dictionary$file <- c(baseline_financials = "baseline_financials_<CTY>.dta or .csv", baseline_plants = "baseline_plants_<CTY>.dta or .csv",
+                              trade_transactions = "trade_transactions_<CTY>.dta or .csv")[variable_dictionary$dataset]
 variable_dictionary <- variable_dictionary[c("dataset", "file", setdiff(names(variable_dictionary), c("dataset", "file")))]
 stopifnot(!anyDuplicated(variable_dictionary[c("dataset", "variable")]))
 variable_dictionary <- tibble::as_tibble(variable_dictionary)

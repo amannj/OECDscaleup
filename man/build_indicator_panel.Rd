@@ -6,8 +6,8 @@
 \usage{
 build_indicator_panel(
   config,
-  base_financials,
-  plants = NULL,
+  baseline_financials,
+  baseline_plants = NULL,
   exchange_rates = NULL,
   tl3_typology = NULL,
   storage_types = NULL
@@ -16,26 +16,26 @@ build_indicator_panel(
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{base_financials}{A data frame of raw firm-level financials, as
+\item{baseline_financials}{A data frame of raw firm-level financials, as
 described in \link{variable_dictionary} and \code{vignette("input-data")}. Must
 contain \verb{idf, year, sector_1d, sector_2d, sector_3d, employment, turnover, region_2d}; every other column is optional and used only if
 present.}
 
-\item{plants}{Optional data frame of establishment-level data
-(\code{plants} in \link{variable_dictionary}), with columns \verb{idf, idp, year}.
+\item{baseline_plants}{Optional data frame of establishment-level data
+(\code{baseline_plants} in \link{variable_dictionary}), with columns \verb{idf, idp, year}.
 If \code{NULL} (the default), no \code{multiplant} indicator is produced.}
 
 \item{exchange_rates}{Optional data frame with columns \verb{year, country, rate}, used for the non-euro countries in \code{country_settings$non_euro}.
 \code{NULL} (the default) uses the package's \link{exchange_rates}.}
 
 \item{tl3_typology}{Optional data frame with columns \verb{region_3d, typology_access_cities} (and \code{classification}, to select
-\code{config$tl_classification}), used when \code{base_financials} has a
+\code{config$tl_classification}), used when \code{baseline_financials} has a
 \code{region_3d} column. \code{NULL} (the default) uses the package's
 \link{tl3_typology}.}
 
 \item{storage_types}{Optional named character vector giving the
 storage type (\code{"byte"}, \code{"int"}, \code{"long"}, \code{"float"}, \code{"double"}) of the
-columns of \code{base_financials}, as stored in its \code{.dta} file.
+columns of \code{baseline_financials}, as stored in its \code{.dta} file.
 \code{\link[=run_baseline]{run_baseline()}} reads it from the file header. A \code{float} (or
 \code{byte}/\code{int}) variable rescaled to EUR thousand is rounded to single
 precision, as the file stores it. \code{NULL} (the

@@ -13,25 +13,25 @@
 #' in a firm's years gives a missing value.
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param base_financials A data frame of raw firm-level financials, as
+#' @param baseline_financials A data frame of raw firm-level financials, as
 #'   described in [variable_dictionary] and `vignette("input-data")`. Must
 #'   contain `idf, year, sector_1d, sector_2d, sector_3d, employment,
 #'   turnover, region_2d`; every other column is optional and used only if
 #'   present.
-#' @param plants Optional data frame of establishment-level data
-#'   (`plants` in [variable_dictionary]), with columns `idf, idp, year`.
+#' @param baseline_plants Optional data frame of establishment-level data
+#'   (`baseline_plants` in [variable_dictionary]), with columns `idf, idp, year`.
 #'   If `NULL` (the default), no `multiplant` indicator is produced.
 #' @param exchange_rates Optional data frame with columns `year, country,
 #'   rate`, used for the non-euro countries in `country_settings$non_euro`.
 #'   `NULL` (the default) uses the package's [exchange_rates].
 #' @param tl3_typology Optional data frame with columns `region_3d,
 #'   typology_access_cities` (and `classification`, to select
-#'   `config$tl_classification`), used when `base_financials` has a
+#'   `config$tl_classification`), used when `baseline_financials` has a
 #'   `region_3d` column. `NULL` (the default) uses the package's
 #'   [tl3_typology].
 #' @param storage_types Optional named character vector giving the
 #'   storage type (`"byte"`, `"int"`, `"long"`, `"float"`, `"double"`) of the
-#'   columns of `base_financials`, as stored in its `.dta` file.
+#'   columns of `baseline_financials`, as stored in its `.dta` file.
 #'   [run_baseline()] reads it from the file header. A `float` (or
 #'   `byte`/`int`) variable rescaled to EUR thousand is rounded to single
 #'   precision, as the file stores it. `NULL` (the
@@ -42,18 +42,18 @@
 #'   [compute_contribution()], and [compute_predictors()].
 #' @export
 build_indicator_panel <- function(config,
-                                       base_financials,
-                                       plants = NULL,
+                                       baseline_financials,
+                                       baseline_plants = NULL,
                                        exchange_rates = NULL,
                                        tl3_typology = NULL,
                                        storage_types = NULL) {
-  build_accounts_core(config, base_financials,
-    plants = plants, exchange_rates = exchange_rates,
+  build_accounts_core(config, baseline_financials,
+    baseline_plants = baseline_plants, exchange_rates = exchange_rates,
     tl3_typology = tl3_typology, storage_types = storage_types
   )
 }
 
-# Money variables of base_financials: divided by 1000 when config$monetary_unit is "EUR" (step 6).
+# Money variables of baseline_financials: divided by 1000 when config$monetary_unit is "EUR" (step 6).
 # Kept in sync with the `money` column of `variable_dictionary` (tested).
 base_money_vars <- c(
   "turnover", "added_value", "labour_costs", "operating_costs",
@@ -84,23 +84,23 @@ base_required_vars <- c(
 #' trade panel. The differences are marked `trade:` below.
 #' @noRd
 build_accounts_core <- function(config,
-                                base_financials,
-                                plants = NULL,
+                                baseline_financials,
+                                baseline_plants = NULL,
                                 exchange_rates = NULL,
                                 tl3_typology = NULL,
                                 storage_types = NULL,
                                 trade_panel = NULL) {
   trade <- !is.null(trade_panel)
-  data <- base_financials
+  data <- baseline_financials
 
   # --- Step 2: optional plant-count / multiplant flag ------------------------
-  if (!is.null(plants)) {
-    plant_counts <- plants %>%
+  if (!is.null(baseline_plants)) {
+    plant_counts <- baseline_plants %>%
       dplyr::distinct(.data$idf, .data$idp, .data$year) %>%
       dplyr::count(.data$idf, .data$year, name = "number_plants") %>%
       dplyr::mutate(multiplant = dplyr::if_else(.data$number_plants > 1, 1, 0))
     # Where a firm-year has plant records the computed counts win; a
-    # base_financials that already carries number_plants/multiplant keeps its
+    # baseline_financials that already carries number_plants/multiplant keeps its
     # own values elsewhere.
     data <- dplyr::left_join(
       data, dplyr::rename(plant_counts, .number_plants = "number_plants", .multiplant = "multiplant"),
@@ -113,8 +113,8 @@ build_accounts_core <- function(config,
     }
   }
 
-  # --- trade: merge the firm-year trade panel onto base_financials -------------
-  # Every base_financials firm-year is kept, trade-only firm-years are dropped.
+  # --- trade: merge the firm-year trade panel onto baseline_financials -------------
+  # Every baseline_financials firm-year is kept, trade-only firm-years are dropped.
   # Firm-years with no trade record are non-exporters / non-importers (value 0).
   if (trade) {
     in_trade <- !is.na(collapse::fmatch(list(as.double(data$idf), as.double(data$year)),
@@ -659,7 +659,7 @@ build_accounts_core <- function(config,
   attr(out, "code_table") <- encode_levels
   # A user-supplied age_cat keeps the value label it arrived with (none if it
   # had none); the package's age labels apply only to an age_cat it builds itself.
-  if (age_cat_supplied) attr(out, "age_cat_labels") <- list(attr(base_financials$age_cat, "labels"))
+  if (age_cat_supplied) attr(out, "age_cat_labels") <- list(attr(baseline_financials$age_cat, "labels"))
   out
 }
 

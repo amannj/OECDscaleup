@@ -6,7 +6,7 @@
 \usage{
 write_input_schema(
   config,
-  datasets = c("base_financials", "plants", "trade_transactions"),
+  datasets = c("baseline_financials", "baseline_plants", "trade_transactions"),
   dir = config$input_dir,
   overwrite = FALSE
 )
@@ -15,7 +15,7 @@ write_input_schema(
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
 \item{datasets}{The files to write a schema for: any of
-\code{"base_financials"}, \code{"plants"}, \code{"trade_transactions"}.}
+\code{"baseline_financials"}, \code{"baseline_plants"}, \code{"trade_transactions"}.}
 
 \item{dir}{The folder of the data files; by default \code{config$input_dir}.}
 
@@ -47,6 +47,6 @@ separator, UTF-8, and missing values written as an empty field, \code{.} or
 \examples{
 dir <- tempfile(); dir.create(dir)
 cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
-p <- write_input_schema(cfg, "base_financials")
+p <- write_input_schema(cfg, "baseline_financials")
 head(read.csv(p))
 }

@@ -7,8 +7,8 @@ output_run <- local({
     ex <- example_scaleup_data(n_firms = 1500)
     dir <- tempfile("outdict")
     dir.create(dir)
-    haven::write_dta(ex$base_financials, file.path(dir, "base_financials_FRA.dta"))
-    haven::write_dta(ex$plants, file.path(dir, "plants_FRA.dta"))
+    haven::write_dta(ex$baseline_financials, file.path(dir, "baseline_financials_FRA.dta"))
+    haven::write_dta(ex$baseline_plants, file.path(dir, "baseline_plants_FRA.dta"))
     haven::write_dta(ex$trade_transactions, file.path(dir, "trade_transactions_FRA.dta"))
     cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2",
                           dominance = TRUE, dominance_vars = c("employment", "turnover"))

@@ -66,12 +66,12 @@ test_that("rescaling a float variable rounds to single precision", {
   expect_identical(as_float$added_value, as_double$added_value) # double stays double
 })
 
-test_that("plant counts replace number_plants/multiplant already in base_financials", {
+test_that("plant counts replace number_plants/multiplant already in baseline_financials", {
   bf <- make_base_financials()
   bf$number_plants <- 5
   bf$multiplant <- 1
-  plants <- data.frame(idf = c(1, 1, 1), idp = c(1, 2, 1), year = c(2010, 2010, 2011))
-  out <- build_indicator_panel(cfg_fr(), bf, plants = plants)
+  baseline_plants <- data.frame(idf = c(1, 1, 1), idp = c(1, 2, 1), year = c(2010, 2010, 2011))
+  out <- build_indicator_panel(cfg_fr(), bf, baseline_plants = baseline_plants)
   expect_false(any(grepl("\\.(x|y)$|^\\.", names(out))))
   one <- function(y, v) out[[v]][out$idf == 1 & out$year == y]
   expect_equal(c(one(2010, "number_plants"), one(2010, "multiplant")), c(2, 1)) # from the plants file

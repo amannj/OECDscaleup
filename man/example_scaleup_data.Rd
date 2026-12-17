@@ -17,10 +17,10 @@ random number stream is left as it was.}
 \value{
 A list of three data frames:
 \itemize{
-\item \code{base_financials}: one row per firm and year (\code{idf}, \code{year},
+\item \code{baseline_financials}: one row per firm and year (\code{idf}, \code{year},
 \code{birth_year}, sector, region, employment and the financial
 variables, \code{independent}, \code{uco}, \code{exit_acq}); money in EUR thousand;
-\item \code{plants}: one row per plant and year (\code{idf}, \code{idp}, \code{year});
+\item \code{baseline_plants}: one row per plant and year (\code{idf}, \code{idp}, \code{year});
 \item \code{trade_transactions}: one row per firm, year, flow, destination and product
 (\code{idf}, \code{year}, \code{trade_type}, \code{trade_value}, \code{code_destin},
 \code{prod_code}).
@@ -42,5 +42,5 @@ codes are real French NUTS codes that link to \link{tl3_typology} (TL2024).
 \examples{
 ex <- example_scaleup_data(n_firms = 200)
 sapply(ex, nrow)
-head(ex$base_financials)
+head(ex$baseline_financials)
 }

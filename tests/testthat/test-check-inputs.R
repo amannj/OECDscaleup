@@ -131,14 +131,14 @@ test_that("reference data: the package's TL3 typology and exchange rates by defa
   expect_true(any(rep$result == "warning" & grepl("no exchange rate for HRV in 2026, 2027", rep$detail)))
 })
 
-test_that("plants and trade records are linked to base_financials", {
+test_that("plants and trade records are linked to baseline_financials", {
   pl <- data.frame(idf = c(1, 1, 99), idp = c(1, 2, 3), year = 2020)
-  rep <- quiet_check(cfg_ci(), small_panel(), plants = pl)
-  expect_equal(results(rep[rep$dataset == "plants", ], "idf", "link"), "note")
-  expect_equal(results(rep[rep$dataset == "plants", ], "hq", "presence"), "note")
+  rep <- quiet_check(cfg_ci(), small_panel(), baseline_plants = pl)
+  expect_equal(results(rep[rep$dataset == "baseline_plants", ], "idf", "link"), "note")
+  expect_equal(results(rep[rep$dataset == "baseline_plants", ], "hq", "presence"), "note")
   pl$idp <- NULL
-  rep <- quiet_check(cfg_ci(), small_panel(), plants = pl)
-  expect_equal(results(rep[rep$dataset == "plants", ], "idp", "presence"), "error")
+  rep <- quiet_check(cfg_ci(), small_panel(), baseline_plants = pl)
+  expect_equal(results(rep[rep$dataset == "baseline_plants", ], "idp", "presence"), "error")
 })
 
 test_that("ownership over time: snapshot, break year and plausible changes", {
@@ -186,8 +186,8 @@ test_that("check_inputs() reads the files of input_dir", {
   cfg <- config_scaleup(country = "FRA", input_dir = dir, output_dir = dir, nace_revision = "2")
   rep <- quiet_check(cfg)
   expect_equal(rep$result, "error")
-  haven::write_dta(small_panel(), file.path(dir, "base_financials_FRA.dta"))
+  haven::write_dta(small_panel(), file.path(dir, "baseline_financials_FRA.dta"))
   rep <- quiet_check(cfg)
   expect_false(any(rep$result == "error"))
-  expect_true(all(c("plants", "trade_transactions") %in% rep$dataset[rep$check == "file"]))
+  expect_true(all(c("baseline_plants", "trade_transactions") %in% rep$dataset[rep$check == "file"]))
 })

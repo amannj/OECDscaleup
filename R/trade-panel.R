@@ -188,20 +188,20 @@ group_all <- function(x, g) {
 #' @inheritParams build_indicator_panel
 #' @param trade_transactions The transaction-level trade data (see [aggregate_trade_flows()]).
 #' @param trade_storage_types Optional storage types of `trade_transactions`.
-#' @return A data frame, one row per `(idf, year)` of `base_financials`, ready
+#' @return A data frame, one row per `(idf, year)` of `baseline_financials`, ready
 #'   for [compute_trade_characteristics()].
 #' @export
 build_trade_indicator_panel <- function(config,
-                                            base_financials,
+                                            baseline_financials,
                                             trade_transactions,
-                                            plants = NULL,
+                                            baseline_plants = NULL,
                                             exchange_rates = NULL,
                                             tl3_typology = NULL,
                                             storage_types = NULL,
                                             trade_storage_types = NULL) {
   panel <- aggregate_trade_flows(config, trade_transactions, storage_types = trade_storage_types)
-  build_accounts_core(config, base_financials,
-    plants = plants, exchange_rates = exchange_rates,
+  build_accounts_core(config, baseline_financials,
+    baseline_plants = baseline_plants, exchange_rates = exchange_rates,
     tl3_typology = tl3_typology, storage_types = storage_types, trade_panel = panel
   )
 }

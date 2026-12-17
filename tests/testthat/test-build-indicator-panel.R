@@ -100,10 +100,10 @@ test_that("build_indicator_panel errors on duplicate (idf, year) pairs", {
 test_that("plants produces a multiplant indicator", {
   cfg <- config_scaleup(nace_revision = "2", country = "FRA", input_dir = tempdir(), output_dir = tempdir())
   bf <- make_base_financials()
-  plants <- data.frame(
+  baseline_plants <- data.frame(
     idf = c(1, 1, 1, 2), idp = c(1, 2, 1, 1), year = c(2010, 2010, 2011, 2010)
   )
-  out <- build_indicator_panel(cfg, bf, plants = plants)
+  out <- build_indicator_panel(cfg, bf, baseline_plants = baseline_plants)
   expect_true("multiplant" %in% names(out))
   expect_equal(out$multiplant[out$idf == 1 & out$year == 2010], 1) # 2 distinct plants
   expect_equal(out$multiplant[out$idf == 1 & out$year == 2011], 0) # 1 plant

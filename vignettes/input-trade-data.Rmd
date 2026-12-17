@@ -18,7 +18,7 @@ d <- variable_dictionary[variable_dictionary$dataset == "trade_transactions", ]
 
 The trade extension (`run_trade()`) adds firm-level international trade in
 goods to the baseline. It reads the input files of the baseline,
-`base_financials_<CTY>` and, if present, `plants_<CTY>` (see
+`baseline_financials_<CTY>` and, if present, `baseline_plants_<CTY>` (see
 [Baseline input data](input-data.html)), plus one trade file. The same
 information is in the package dataset `variable_dictionary`
 (`?variable_dictionary`). `check_inputs(cfg)` also checks
@@ -68,7 +68,7 @@ variable_table(d)
 
 The trade build (`aggregate_trade_flows()` and
 `build_trade_indicator_panel()`) collapses the transactions to one row per
-firm and year and merges them onto `base_financials`:
+firm and year and merges them onto `baseline_financials`:
 
 * `exp_value`, `imp_value`: total exports and imports (EUR thousand);
   `exporter`, `importer`: 1 for a positive value;

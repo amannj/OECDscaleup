@@ -19,7 +19,7 @@ navbar:
     articles:
       text: Input data
       menu:
-      - text: Baseline input data (base_financials, plants)
+      - text: Baseline input data (baseline_financials, baseline_plants)
         href: articles/input-data.html
       - text: Trade input data (trade_transactions)
         href: articles/input-trade-data.html

@@ -21,7 +21,7 @@
 #'   projects (68.12, in real estate). Both stay in the same broad groups except
 #'   building development (construction in Rev. 2).
 #'
-#' @param data `base_financials` after the column checks.
+#' @param data `baseline_financials` after the column checks.
 #' @param config A `scaleup_config`.
 #' @return `data` with Rev. 2 codes in `sector_1d`, `sector_2d`, `sector_3d`.
 #' @noRd

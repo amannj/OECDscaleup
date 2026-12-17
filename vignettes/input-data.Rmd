@@ -1,10 +1,10 @@
 ---
-title: "Baseline input data: base_financials and plants"
+title: "Baseline input data: baseline_financials and baseline_plants"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 link-citations: true
 vignette: >
-  %\VignetteIndexEntry{Baseline input data: base_financials and plants}
+  %\VignetteIndexEntry{Baseline input data: baseline_financials and baseline_plants}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -42,11 +42,11 @@ country code.
 
 | File | Content | Needed |
 |---|---|---|
-| `base_financials_<CTY>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
-| `plants_<CTY>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
+| `baseline_financials_<CTY>.dta` or `.csv` | Firm-level panel: one row per firm and year, basic variables with a standard naming structure and no derived indices (growth rates and the like) | always |
+| `baseline_plants_<CTY>.dta` or `.csv` | Establishment-level data: one row per plant and year | optional (gives `multiplant`) |
 
-The baseline writes the indicator panel `indicator_panel_<CTY>` back to the
-input folder, in the format of `base_financials`.
+The baseline writes the indicator panel `baseline_indicator_panel_<CTY>` back to the
+input folder, in the format of `baseline_financials`.
 
 ### Reference tables
 
@@ -69,7 +69,7 @@ example.
 
 A file in both formats stops the run: keep one. A CSV file comes with a
 **schema**, a small CSV file next to it named `<file>_schema.csv` (for
-example `base_financials_FRA_schema.csv`), with one row per column of the
+example `baseline_financials_FRA_schema.csv`), with one row per column of the
 data file and two columns:
 
 | variable | type |
@@ -173,35 +173,35 @@ affiliates statistics; BACH and ERICA = the harmonised company accounts of
 the central balance-sheet data offices [@bach2015; @erica2018]. The full
 references are listed under [References](#references).
 
-### base_financials
+### baseline_financials
 
 ```{r}
-variable_table(dict[dict$dataset == "base_financials", ])
+variable_table(dict[dict$dataset == "baseline_financials", ])
 ```
 
 #### Other columns the package reads {.unnumbered}
 
-These are not part of the dictionary, but `base_financials` may carry them:
+These are not part of the dictionary, but `baseline_financials` may carry them:
 
 * `age_cat`: the age class instead of `birth_year`, coded 0 (0-5 years),
   6 (6-10 years) and 11 (11 years or more). With both supplied,
   `birth_year` is used for age and entry and the supplied `age_cat` is
   kept as the age class.
-* `number_plants`, `multiplant`: if already present in `base_financials`
+* `number_plants`, `multiplant`: if already present in `baseline_financials`
   (from an earlier run), they are kept for the firm-years without records
-  in `plants`.
+  in `baseline_plants`.
 * `consolidation_code`: the type of accounts (codes as in Orbis). Where
   present, the high-growth scalers (`run_high_growth_scalers()`) give a
   mid-cap status only to unconsolidated accounts (`U1`, `U2`).
 * `country`: dropped.
 
-### plants
+### baseline_plants
 
 The plant file is optional. Without it there is no `multiplant` indicator
 and the tables have no breakdown by single- and multi-plant firms.
 
 ```{r}
-variable_table(dict[dict$dataset == "plants", ])
+variable_table(dict[dict$dataset == "baseline_plants", ])
 ```
 
 ## Reference data

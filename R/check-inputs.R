@@ -9,9 +9,9 @@
 #' The report holds counts, shares and years only, never firm records or
 #' values, so it can be shared, e.g. with the OECD team.
 #'
-#' With `base_financials = NULL` (the default) the files are read from
-#' `config$input_dir`, as the pipelines read them: `base_financials_<CTY>`
-#' and, where they exist, `plants_<CTY>` and `trade_transactions_<CTY>`, each a
+#' With `baseline_financials = NULL` (the default) the files are read from
+#' `config$input_dir`, as the pipelines read them: `baseline_financials_<CTY>`
+#' and, where they exist, `baseline_plants_<CTY>` and `trade_transactions_<CTY>`, each a
 #' `.dta` or a `.csv` file with
 #' its schema (see [write_input_schema()]; only the columns the checks need).
 #' A file in both formats, a CSV file without a schema or with a column not
@@ -25,7 +25,7 @@
 #'   missing; share missing; negative values of the variables the build sets
 #'   to missing; values of the 0/1 indicators and of `trade_type`; the form of
 #'   the country, region and product codes;
-#' * `base_financials`: duplicate firm-years; sector codes (NACE divisions,
+#' * `baseline_financials`: duplicate firm-years; sector codes (NACE divisions,
 #'   groups within their division, section letters against the declared
 #'   `nace_revision`, the sectors the analysis leaves out); `birth_year`
 #'   after `year`; the monetary unit (turnover per employee, after
@@ -40,14 +40,14 @@
 #'   that never changes is probably the owner at the date of the data, copied
 #'   to every year (a warning), and changes bunched in one year point to a
 #'   change of coding or source (a warning);
-#' * `plants` and `trade_transactions`: firms not in `base_financials`; for trade,
+#' * `baseline_plants` and `trade_transactions`: firms not in `baseline_financials`; for trade,
 #'   whether exports fit EUR thousand next to turnover (after
 #'   `trade_monetary_unit`).
 #'
 #' @param config A `scaleup_config` from [config_scaleup()].
-#' @param base_financials,plants,trade_transactions Data frames to check; `NULL`
-#'   reads them from `config$input_dir` (`plants` and `trade_transactions` only
-#'   when `base_financials` is `NULL` too).
+#' @param baseline_financials,baseline_plants,trade_transactions Data frames to check; `NULL`
+#'   reads them from `config$input_dir` (`baseline_plants` and `trade_transactions` only
+#'   when `baseline_financials` is `NULL` too).
 #' @param tl3_typology,exchange_rates Reference data replacing the package's
 #'   [tl3_typology] and [exchange_rates], as in [build_indicator_panel()].
 #'   `NULL` (the default) uses the tables set in [config_scaleup()], else the
@@ -65,7 +65,7 @@
 #'                  birth_year = 2010)
 #' check_inputs(cfg, bf)
 #' @export
-check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_transactions = NULL,
+check_inputs <- function(config, baseline_financials = NULL, baseline_plants = NULL, trade_transactions = NULL,
                          tl3_typology = NULL, exchange_rates = NULL) {
   ct <- config$country
   rep <- new_check_rows()
@@ -74,7 +74,7 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
                                   result = result, detail = detail, stringsAsFactors = FALSE))
   }
 
-  from_files <- is.null(base_financials)
+  from_files <- is.null(baseline_financials)
   if (from_files) {
     dir <- config$input_dir
     # find and read one input file; a problem (both formats, no schema, a column not in the schema,
@@ -86,7 +86,7 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
         return(NULL)
       }
       if (is.null(p)) {
-        if (!is.null(absent)) add(dataset, "", "file", if (dataset == "base_financials") "error" else "note", absent)
+        if (!is.null(absent)) add(dataset, "", "file", if (dataset == "baseline_financials") "error" else "note", absent)
         return(NULL)
       }
       d <- tryCatch(if (columns) read_check_columns(p, dataset) else read_input(p),
@@ -101,16 +101,16 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
         if (length(extra)) add(dataset, "", "schema", "note", sprintf("schema rows without a column in %s: %s.", basename(p),
                                                                       paste(extra, collapse = ", ")))
       }
-      if (dataset %in% c("base_financials", "plants", "trade_transactions")) {
+      if (dataset %in% c("baseline_financials", "baseline_plants", "trade_transactions")) {
         add(dataset, "", "file", "ok", sprintf("%s read (%s).", basename(p), input_format(p)))
       }
       d
     }
-    base_financials <- get("base_financials", paste0("base_financials_", ct),
-                           sprintf("base_financials_%s.dta or .csv not found in input_dir.", ct))
-    if (is.null(base_financials)) return(finish_check(rep, ct))
-    plants <- get("plants", paste0("plants_", ct),
-                      sprintf("plants_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
+    baseline_financials <- get("baseline_financials", paste0("baseline_financials_", ct),
+                           sprintf("baseline_financials_%s.dta or .csv not found in input_dir.", ct))
+    if (is.null(baseline_financials)) return(finish_check(rep, ct))
+    baseline_plants <- get("baseline_plants", paste0("baseline_plants_", ct),
+                      sprintf("baseline_plants_%s.dta or .csv not found: optional, no multiplant indicator.", ct))
     trade_transactions <- get("trade_transactions", paste0("trade_transactions_", ct),
                      sprintf("trade_transactions_%s.dta or .csv not found: needed for the trade extension only.", ct))
   }
@@ -124,19 +124,19 @@ check_inputs <- function(config, base_financials = NULL, plants = NULL, trade_tr
     d
   }
 
-  bf <- plain(base_financials)
-  rep <- rbind(rep, check_variables(bf, "base_financials"))
+  bf <- plain(baseline_financials)
+  rep <- rbind(rep, check_variables(bf, "baseline_financials"))
   check_base_panel(bf, config, add, tl3_typology, exchange_rates, ref_name)
   check_ownership(bf, config, add)
-  if (!is.null(plants)) {
-    pl <- plain(plants)
-    rep <- rbind(rep, check_variables(pl, "plants"))
-    check_linked_firms(pl, bf, "plants", add, "plant records whose firm is not in base_financials (not used)")
+  if (!is.null(baseline_plants)) {
+    pl <- plain(baseline_plants)
+    rep <- rbind(rep, check_variables(pl, "baseline_plants"))
+    check_linked_firms(pl, bf, "baseline_plants", add, "plant records whose firm is not in baseline_financials (not used)")
   }
   if (!is.null(trade_transactions)) {
     tr <- plain(trade_transactions)
     rep <- rbind(rep, check_variables(tr, "trade_transactions"))
-    check_linked_firms(tr, bf, "trade_transactions", add, "trade records whose firm-year is not in base_financials (dropped)",
+    check_linked_firms(tr, bf, "trade_transactions", add, "trade records whose firm-year is not in baseline_financials (dropped)",
                        by_year = TRUE)
     check_trade_unit(tr, bf, config, add)
   }
@@ -174,7 +174,7 @@ print.scaleup_input_check <- function(x, ...) {
 # Read only the columns the checks use (the whole file of a large panel need not be in memory).
 read_check_columns <- function(file, dataset) {
   want <- c(variable_dictionary$variable[variable_dictionary$dataset == dataset],
-            if (dataset == "base_financials") "age_cat")
+            if (dataset == "baseline_financials") "age_cat")
   read_input(file, columns = want)
 }
 
@@ -187,7 +187,7 @@ count_share <- function(k, n) sprintf("%s of %s (%s)", format(k, big.mark = ",")
 
 # Columns the build stops on when their type is wrong (build_accounts_core() step 4, aggregate_trade_flows()).
 type_stops_build <- list(
-  base_financials = c("idf", "year", "sector_3d", "sector_2d", "employment", "turnover", "birth_year",
+  baseline_financials = c("idf", "year", "sector_3d", "sector_2d", "employment", "turnover", "birth_year",
                       "region_2d", "sector_1d"),
   trade_transactions = c("idf", "year", "trade_value", "trade_type", "code_destin", "prod_code")
 )
@@ -303,7 +303,7 @@ code_form <- function(v) {
 }
 
 check_base_panel <- function(bf, config, add, tl3_typology, exchange_rates, ref_name) {
-  B <- "base_financials"
+  B <- "baseline_financials"
   n <- nrow(bf)
   ok_num <- function(v) v %in% names(bf) && is.numeric(bf[[v]])
   if (ok_num("idf") && ok_num("year")) {
@@ -448,20 +448,20 @@ check_ownership <- function(bf, config, add) {
     as_owned <- if (v == "uco") "foreign-owned" else "part of a group"
     s <- ownership_variation(as.double(bf$idf), as.double(bf$year), vars[[v]])
     if (s$firms2 < 30) {
-      add("base_financials", v, "over time", "note",
+      add("baseline_financials", v, "over time", "note",
           sprintf("%s: too few firms with a value in two or more years to check whether it changes over time (%d).",
                   lab, s$firms2), P1)
     } else if (s$changed == 0) {
-      add("base_financials", v, "over time", "warning",
+      add("baseline_financials", v, "over time", "warning",
           sprintf("%s never changes within a firm (%s firms with a value in two or more years): probably the owner at the date of the data, copied to every year. The breakdowns by ownership at t-3 (%s) then show ownership at that date, not at t-3: a firm bought after it grew counts as %s before it grew.",
                   lab, format(s$firms2, big.mark = ","), bd, as_owned), P1)
     } else if (!is.null(s$break_year)) {
-      add("base_financials", v, "over time", "warning",
+      add("baseline_financials", v, "over time", "warning",
           sprintf("%s: %s of the year-on-year changes fall in %d (%s of firms that year, %s in a typical other year): probably a change of coding or source in %d. The breakdowns by ownership at t-3 (%s) are not comparable across it.",
                   lab, pct(s$break_changes, s$changes), s$break_year, pct1(s$break_rate), pct1(s$median_rate),
                   s$break_year, bd), P1)
     } else {
-      add("base_financials", v, "over time", "ok",
+      add("baseline_financials", v, "over time", "ok",
           sprintf("%s changes within %s of the firms with a value in two or more years%s.",
                   lab, pct(s$changed, s$firms2),
                   if (length(s$rates)) sprintf("; year-on-year change rate %s to %s by year", pct1(min(s$rates)), pct1(max(s$rates)))
@@ -519,7 +519,7 @@ check_linked_firms <- function(data, bf, dataset, add, what, by_year = FALSE) {
   bkey <- if (by_year) list(as.double(bf$idf), as.double(bf$year)) else list(as.double(bf$idf))
   k <- sum(is.na(collapse::fmatch(key, bkey)))
   add(dataset, "idf", "link", if (k) "note" else "ok",
-      if (k) sprintf("%s: %s.", what, count_share(k, nrow(data))) else "every record links to base_financials.",
+      if (k) sprintf("%s: %s.", what, count_share(k, nrow(data))) else "every record links to baseline_financials.",
       MUST_PRIORITY)
 }
 

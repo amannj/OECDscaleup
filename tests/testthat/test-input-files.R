@@ -9,7 +9,7 @@ test_that("the pipelines give the same tables from .dta and from .csv files", {
   ex <- example_scaleup_data(n_firms = 700)
   dta <- tempfile("dta"); csv <- tempfile("csv")
   dir.create(dta); dir.create(csv)
-  for (nm in c("base_financials", "plants", "trade_transactions")) {
+  for (nm in c("baseline_financials", "baseline_plants", "trade_transactions")) {
     stem <- sub("_raw$", "_RAW", nm)
     haven::write_dta(ex[[nm]], file.path(dta, paste0(stem, "_FRA.dta")))
     write_csv_input(ex[[nm]], file.path(csv, paste0(stem, "_FRA.csv")))
@@ -22,11 +22,11 @@ test_that("the pipelines give the same tables from .dta and from .csv files", {
     }))
   }
   run_all(dta); run_all(csv)
-  # the intermediate panels follow the format of base_financials
-  expect_true(file.exists(file.path(dta, "indicator_panel_FRA.dta")))
-  expect_true(all(file.exists(file.path(csv, c("indicator_panel_FRA.csv", "indicator_panel_FRA_schema.csv",
+  # the intermediate panels follow the format of baseline_financials
+  expect_true(file.exists(file.path(dta, "baseline_indicator_panel_FRA.dta")))
+  expect_true(all(file.exists(file.path(csv, c("baseline_indicator_panel_FRA.csv", "baseline_indicator_panel_FRA_schema.csv",
                                                "trade_indicator_panel_FRA.csv")))))
-  expect_false(file.exists(file.path(csv, "indicator_panel_FRA.dta")))
+  expect_false(file.exists(file.path(csv, "baseline_indicator_panel_FRA.dta")))
   outs <- list.files(dta, "^(baseline|hgs|trade)_.*\\.csv$")
   expect_gt(length(outs), 10)
   for (f in outs) {
@@ -37,16 +37,16 @@ test_that("the pipelines give the same tables from .dta and from .csv files", {
 test_that("a file in both formats, a missing schema and unknown columns stop the run", {
   dir <- tempfile("both"); dir.create(dir)
   bf <- make_base_financials()
-  haven::write_dta(bf, file.path(dir, "base_financials_FRA.dta"))
-  write_csv_input(bf, file.path(dir, "base_financials_FRA.csv"))
-  expect_error(run_baseline(cfg_files(dir)), "Both base_financials_FRA.dta and base_financials_FRA.csv",
+  haven::write_dta(bf, file.path(dir, "baseline_financials_FRA.dta"))
+  write_csv_input(bf, file.path(dir, "baseline_financials_FRA.csv"))
+  expect_error(run_baseline(cfg_files(dir)), "Both baseline_financials_FRA.dta and baseline_financials_FRA.csv",
                class = "OECDscaleup_data_error")
-  file.remove(file.path(dir, "base_financials_FRA.dta"))
+  file.remove(file.path(dir, "baseline_financials_FRA.dta"))
   expect_error(run_baseline(cfg_files(dir)), "has no schema", class = "OECDscaleup_data_error")
-  write_input_schema(cfg_files(dir), "base_financials")
-  s <- utils::read.csv(file.path(dir, "base_financials_FRA_schema.csv"))
-  utils::write.csv(s[s$variable != "turnover", ], file.path(dir, "base_financials_FRA_schema.csv"), row.names = FALSE)
-  expect_error(read_input(file.path(dir, "base_financials_FRA.csv")), "not in its schema .*: turnover",
+  write_input_schema(cfg_files(dir), "baseline_financials")
+  s <- utils::read.csv(file.path(dir, "baseline_financials_FRA_schema.csv"))
+  utils::write.csv(s[s$variable != "turnover", ], file.path(dir, "baseline_financials_FRA_schema.csv"), row.names = FALSE)
+  expect_error(read_input(file.path(dir, "baseline_financials_FRA.csv")), "not in its schema .*: turnover",
                class = "OECDscaleup_data_error")
 })
 
@@ -72,29 +72,29 @@ test_that("a CSV keeps codes as text and reports values that do not fit, by coun
 test_that("check_inputs() reads CSV inputs and reports file problems as errors", {
   dir <- tempfile("chk"); dir.create(dir)
   bf <- make_base_financials()
-  write_csv_input(bf, file.path(dir, "base_financials_FRA.csv"))
+  write_csv_input(bf, file.path(dir, "baseline_financials_FRA.csv"))
   rep <- NULL
   utils::capture.output(rep <- check_inputs(cfg_files(dir)))
   expect_true(any(rep$result == "error" & grepl("has no schema", rep$detail)))
-  write_input_schema(cfg_files(dir), "base_financials")
+  write_input_schema(cfg_files(dir), "baseline_financials")
   utils::capture.output(rep <- check_inputs(cfg_files(dir)))
-  expect_true(any(rep$check == "file" & rep$result == "ok" & grepl("base_financials_FRA.csv read \\(CSV\\)", rep$detail)))
+  expect_true(any(rep$check == "file" & rep$result == "ok" & grepl("baseline_financials_FRA.csv read \\(CSV\\)", rep$detail)))
   expect_false(any(rep$result == "error"))
 })
 
 test_that("write_input_schema() writes a template and does not overwrite", {
   dir <- tempfile("schema"); dir.create(dir)
-  p <- write_input_schema(cfg_files(dir), "base_financials")
+  p <- write_input_schema(cfg_files(dir), "baseline_financials")
   s <- utils::read.csv(p)
   expect_named(s, c("variable", "type"))
-  dict <- variable_dictionary[variable_dictionary$dataset == "base_financials", ]
+  dict <- variable_dictionary[variable_dictionary$dataset == "baseline_financials", ]
   expect_equal(s$variable, dict$variable)
   expect_equal(s$type[s$variable == "region_2d"], "string")
   expect_equal(s$type[s$variable == "employment"], "numeric")
-  expect_message(out <- write_input_schema(cfg_files(dir), "base_financials"), "not replaced")
+  expect_message(out <- write_input_schema(cfg_files(dir), "baseline_financials"), "not replaced")
   expect_length(out, 0)
   # an existing CSV: its columns, unknown ones as string with a message
-  utils::write.csv(data.frame(idf = 1, year = 2020, my_extra = 3), file.path(dir, "plants_FRA.csv"), row.names = FALSE)
-  expect_message(p2 <- write_input_schema(cfg_files(dir), "plants"), "my_extra")
+  utils::write.csv(data.frame(idf = 1, year = 2020, my_extra = 3), file.path(dir, "baseline_plants_FRA.csv"), row.names = FALSE)
+  expect_message(p2 <- write_input_schema(cfg_files(dir), "baseline_plants"), "my_extra")
   expect_equal(utils::read.csv(p2)$type, c("numeric", "numeric", "string"))
 })

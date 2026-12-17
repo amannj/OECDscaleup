@@ -5,8 +5,8 @@
 #' by the four independent downstream stages ([compute_characteristics()],
 #' [compute_persistence()], [compute_contribution()], [compute_predictors()]),
 #' and writes every output CSV to `config$output_dir` plus the intermediate
-#' panel `indicator_panel_<country>` back to `config$input_dir`, in the
-#' format of `base_financials` (`.dta`, or `.csv` with its schema).
+#' panel `baseline_indicator_panel_<country>` back to `config$input_dir`, in the
+#' format of `baseline_financials` (`.dta`, or `.csv` with its schema).
 #'
 #' This is the only function in the package that performs file I/O; every
 #' `compute_*()`/`build_*()` function is a pure, directly-testable
@@ -28,20 +28,20 @@
 #' @export
 run_baseline <- function(config) {
   dir <- config$input_dir
-  base_financials_path <- require_input(dir, paste0("base_financials_", config$country))
-  base_financials <- read_input(base_financials_path)
-  plants <- read_optional_input(dir, paste0("plants_", config$country))
+  baseline_financials_path <- require_input(dir, paste0("baseline_financials_", config$country))
+  baseline_financials <- read_input(baseline_financials_path)
+  baseline_plants <- read_optional_input(dir, paste0("baseline_plants_", config$country))
 
   indicator_panel <- build_indicator_panel(
-    config, base_financials,
-    plants = plants,
-    storage_types = input_storage_types(base_financials_path)
+    config, baseline_financials,
+    baseline_plants = baseline_plants,
+    storage_types = input_storage_types(baseline_financials_path)
   )
   # R lets garbage grow to a multiple of the live data before it collects, so
   # the raw input, if kept, raises the peak memory of every later stage
-  rm(base_financials, plants)
-  write_panel(indicator_panel, dir, paste0("indicator_panel_", config$country),
-              if (is_csv(base_financials_path)) "csv" else "dta")
+  rm(baseline_financials, baseline_plants)
+  write_panel(indicator_panel, dir, paste0("baseline_indicator_panel_", config$country),
+              if (is_csv(baseline_financials_path)) "csv" else "dta")
 
   characteristics <- compute_characteristics(config, indicator_panel)
   persistence <- compute_persistence(config, indicator_panel)
@@ -64,11 +64,11 @@ run_baseline <- function(config) {
 
 #' Run the trade extension, reading and writing files on disk
 #'
-#' Reads `base_financials_<country>`, `trade_transactions_<country>` and (if
-#' present) `plants_<country>` (`.dta`, or `.csv` with a schema) from
+#' Reads `baseline_financials_<country>`, `trade_transactions_<country>` and (if
+#' present) `baseline_plants_<country>` (`.dta`, or `.csv` with a schema) from
 #' `config$input_dir`; runs [build_trade_indicator_panel()] and
 #' [compute_trade_characteristics()]; writes `trade_indicator_panel_<country>`
-#' (in the format of `base_financials`) to `config$input_dir` and
+#' (in the format of `baseline_financials`) to `config$input_dir` and
 #' `trade_characteristics_<country>.csv` and
 #' `trade_exporting_scalers_<country>.csv` to `config$output_dir`. The
 #' reference tables are those set in [config_scaleup()]. [run_baseline()] is
@@ -80,11 +80,11 @@ run_baseline <- function(config) {
 #' @export
 run_trade <- function(config) {
   dir <- config$input_dir
-  bf_path <- require_input(dir, paste0("base_financials_", config$country))
+  bf_path <- require_input(dir, paste0("baseline_financials_", config$country))
   trade_path <- require_input(dir, paste0("trade_transactions_", config$country))
   trade_ai <- build_trade_indicator_panel(
     config, read_input(bf_path), read_input(trade_path),
-    plants = read_optional_input(dir, paste0("plants_", config$country)),
+    baseline_plants = read_optional_input(dir, paste0("baseline_plants_", config$country)),
     storage_types = input_storage_types(bf_path),
     trade_storage_types = input_storage_types(trade_path)
   )

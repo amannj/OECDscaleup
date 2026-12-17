@@ -6,8 +6,8 @@
 \usage{
 check_inputs(
   config,
-  base_financials = NULL,
-  plants = NULL,
+  baseline_financials = NULL,
+  baseline_plants = NULL,
   trade_transactions = NULL,
   tl3_typology = NULL,
   exchange_rates = NULL
@@ -16,9 +16,9 @@ check_inputs(
 \arguments{
 \item{config}{A \code{scaleup_config} from \code{\link[=config_scaleup]{config_scaleup()}}.}
 
-\item{base_financials, plants, trade_transactions}{Data frames to check; \code{NULL}
-reads them from \code{config$input_dir} (\code{plants} and \code{trade_transactions} only
-when \code{base_financials} is \code{NULL} too).}
+\item{baseline_financials, baseline_plants, trade_transactions}{Data frames to check; \code{NULL}
+reads them from \code{config$input_dir} (\code{baseline_plants} and \code{trade_transactions} only
+when \code{baseline_financials} is \code{NULL} too).}
 
 \item{tl3_typology, exchange_rates}{Reference data replacing the package's
 \link{tl3_typology} and \link{exchange_rates}, as in \code{\link[=build_indicator_panel]{build_indicator_panel()}}.
@@ -43,9 +43,9 @@ The data are not changed.
 The report holds counts, shares and years only, never firm records or
 values, so it can be shared, e.g. with the OECD team.
 
-With \code{base_financials = NULL} (the default) the files are read from
-\code{config$input_dir}, as the pipelines read them: \verb{base_financials_<CTY>}
-and, where they exist, \verb{plants_<CTY>} and \verb{trade_transactions_<CTY>}, each a
+With \code{baseline_financials = NULL} (the default) the files are read from
+\code{config$input_dir}, as the pipelines read them: \verb{baseline_financials_<CTY>}
+and, where they exist, \verb{baseline_plants_<CTY>} and \verb{trade_transactions_<CTY>}, each a
 \code{.dta} or a \code{.csv} file with
 its schema (see \code{\link[=write_input_schema]{write_input_schema()}}; only the columns the checks need).
 A file in both formats, a CSV file without a schema or with a column not
@@ -60,7 +60,7 @@ Checks:
 missing; share missing; negative values of the variables the build sets
 to missing; values of the 0/1 indicators and of \code{trade_type}; the form of
 the country, region and product codes;
-\item \code{base_financials}: duplicate firm-years; sector codes (NACE divisions,
+\item \code{baseline_financials}: duplicate firm-years; sector codes (NACE divisions,
 groups within their division, section letters against the declared
 \code{nace_revision}, the sectors the analysis leaves out); \code{birth_year}
 after \code{year}; the monetary unit (turnover per employee, after
@@ -75,7 +75,7 @@ a firm, and in which years. The breakdowns by ownership at t-3
 that never changes is probably the owner at the date of the data, copied
 to every year (a warning), and changes bunched in one year point to a
 change of coding or source (a warning);
-\item \code{plants} and \code{trade_transactions}: firms not in \code{base_financials}; for trade,
+\item \code{baseline_plants} and \code{trade_transactions}: firms not in \code{baseline_financials}; for trade,
 whether exports fit EUR thousand next to turnover (after
 \code{trade_monetary_unit}).
 }

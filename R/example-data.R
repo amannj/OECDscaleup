@@ -16,17 +16,17 @@
 #' @param seed Random seed; the same seed gives the same data. The global
 #'   random number stream is left as it was.
 #' @return A list of three data frames:
-#'   * `base_financials`: one row per firm and year (`idf`, `year`,
+#'   * `baseline_financials`: one row per firm and year (`idf`, `year`,
 #'     `birth_year`, sector, region, employment and the financial
 #'     variables, `independent`, `uco`, `exit_acq`); money in EUR thousand;
-#'   * `plants`: one row per plant and year (`idf`, `idp`, `year`);
+#'   * `baseline_plants`: one row per plant and year (`idf`, `idp`, `year`);
 #'   * `trade_transactions`: one row per firm, year, flow, destination and product
 #'     (`idf`, `year`, `trade_type`, `trade_value`, `code_destin`,
 #'     `prod_code`).
 #' @examples
 #' ex <- example_scaleup_data(n_firms = 200)
 #' sapply(ex, nrow)
-#' head(ex$base_financials)
+#' head(ex$baseline_financials)
 #' @export
 example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
   stopifnot(n_firms >= 1, length(years) >= 2, all(diff(years) == 1))
@@ -103,17 +103,17 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
     bf[[v]][stats::runif(nrow(bf)) < 0.05] <- NA
   }
   bf$uco[stats::runif(nrow(bf)) < 0.02] <- "."
-  base_financials <- bf[c("idf", "year", "birth_year", "sector_1d", "sector_2d", "sector_3d", "region_2d", "region_3d",
+  baseline_financials <- bf[c("idf", "year", "birth_year", "sector_1d", "sector_2d", "sector_3d", "region_2d", "region_3d",
                           "employment", "turnover", "added_value", "labour_costs", "tangible_fixed_assets", "depr_amort",
                           "cash_flow", "current_assets", "total_assets", "total_liabilities", "interest_costs",
                           "independent", "uco", "exit_acq")]
-  rownames(base_financials) <- NULL
+  rownames(baseline_financials) <- NULL
 
   # ---- plants -------------------------------------------------------------------------
   pl <- bf[rep(seq_len(nrow(bf)), bf$plants), c("idf", "year")]
   pl$idp <- pl$idf * 10 + stats::ave(pl$idf, pl$idf, pl$year, FUN = seq_along)
-  plants <- pl[c("idf", "idp", "year")]
-  rownames(plants) <- NULL
+  baseline_plants <- pl[c("idf", "idp", "year")]
+  rownames(baseline_plants) <- NULL
 
   # ---- trade ------------------------------------------------------------------------
   manuf <- firms$sector_2d < 35
@@ -136,5 +136,6 @@ example_scaleup_data <- function(n_firms = 3000, years = 2010:2022, seed = 1) {
   trade_transactions <- trade_transactions[order(trade_transactions$idf, trade_transactions$year, trade_transactions$trade_type), ]
   rownames(trade_transactions) <- NULL
 
-  list(base_financials = base_financials, plants = plants, trade_transactions = trade_transactions)
+  list(baseline_financials = baseline_financials, baseline_plants = baseline_plants,
+       trade_transactions = trade_transactions)
 }

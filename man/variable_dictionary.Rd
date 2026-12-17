@@ -7,7 +7,7 @@
 \format{
 A data frame with one row per dataset and variable:
 \describe{
-\item{dataset}{\code{"base_financials"}, \code{"plants"} or \code{"trade_transactions"}.}
+\item{dataset}{\code{"baseline_financials"}, \code{"baseline_plants"} or \code{"trade_transactions"}.}
 \item{file}{File name the pipeline reads from \code{input_dir}; \verb{<CTY>} is
 the ISO3 country code of \code{\link[=config_scaleup]{config_scaleup()}}.}
 \item{variable}{Variable name, as the pipeline expects it.}
@@ -42,8 +42,8 @@ variable_dictionary
 }
 \description{
 The input variables the OECD Scale Up project asks for, one row per
-variable of each input file: the firm-level panel \code{base_financials}, the
-optional establishment file \code{plants} and, for the trade extension, the
+variable of each input file: the firm-level panel \code{baseline_financials}, the
+optional establishment file \code{baseline_plants} and, for the trade extension, the
 transaction-level \code{trade_transactions}. It carries the OECD variable dictionary
 (definitions, formats, codings, sources, priorities and notes) and adds
 what this package does with each variable. \code{vignette("input-data")} and

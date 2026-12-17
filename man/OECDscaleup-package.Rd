@@ -6,6 +6,8 @@
 \alias{OECDscaleup-package}
 \title{OECDscaleup: Measuring the Scale-Up of SMEs}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 Builds the firm-level high-growth-firm (HGF) / scale-up indicators used in the OECD Scale Up project from confidential national firm microdata, and produces the aggregate tables (characteristics, transitions/evolutions, contribution, predictors, trade) shared back with the OECD, with the statistics needed for confidentiality checks. Also analyses the fastest-growing scalers and scalers growing into mid-caps. Builds on previous OECD routines written in Stata.
 }
 \seealso{

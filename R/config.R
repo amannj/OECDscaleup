@@ -6,8 +6,8 @@
 #' @param country ISO 3166-1 alpha-3 country code (three letters, e.g.
 #'   `"FRA"`). It names the input and output files and selects the
 #'   country-specific defaults of [country_settings].
-#' @param input_dir Folder holding `base_financials_<country>` (and
-#'   `plants_<country>` if available), as `.dta` files or `.csv` files
+#' @param input_dir Folder holding `baseline_financials_<country>` (and
+#'   `baseline_plants_<country>` if available), as `.dta` files or `.csv` files
 #'   with a schema ([write_input_schema()]). Must already exist.
 #' @param output_dir Folder the final CSV outputs and logs are written to.
 #'   Must already exist.
@@ -20,7 +20,7 @@
 #' @param dominance_n Number of top units defining the dominance ratio (e.g. `2`
 #'   means "share held by the 2 largest firms"). Default `2`.
 #' @param nace_revision Required. The NACE revision of the sector codes
-#'   (`sector_1d`, `sector_2d`, `sector_3d`) in `base_financials`: `"2"` (NACE
+#'   (`sector_1d`, `sector_2d`, `sector_3d`) in `baseline_financials`: `"2"` (NACE
 #'   Rev. 2) or `"2.1"` (NACE Rev. 2.1, used for statistics from reference
 #'   year 2025). The pipeline's sector rules are written for Rev. 2; Rev. 2.1
 #'   codes are converted to Rev. 2 first. The build stops if the codes do not
@@ -30,7 +30,7 @@
 #'   Rev. 2.1 after: the first year in Rev. 2.1 (with `nace_revision = "2"`).
 #'   `NULL` (the default): one revision for every year.
 #' @param monetary_unit The monetary unit of the money variables of the
-#'   baseline (`base_financials`): `"EUR thousand"` (as the variable
+#'   baseline (`baseline_financials`): `"EUR thousand"` (as the variable
 #'   dictionary asks) or `"EUR"` (divided by 1000 on input). `NULL` (the
 #'   default): EUR for the countries in `country_settings$rescale_to_thousands`,
 #'   EUR thousand otherwise. The build stops when turnover per employee does

@@ -19,8 +19,8 @@ inputs from \code{config$input_dir}, runs \code{\link[=build_indicator_panel]{bu
 by the four independent downstream stages (\code{\link[=compute_characteristics]{compute_characteristics()}},
 \code{\link[=compute_persistence]{compute_persistence()}}, \code{\link[=compute_contribution]{compute_contribution()}}, \code{\link[=compute_predictors]{compute_predictors()}}),
 and writes every output CSV to \code{config$output_dir} plus the intermediate
-panel \verb{indicator_panel_<country>} back to \code{config$input_dir}, in the
-format of \code{base_financials} (\code{.dta}, or \code{.csv} with its schema).
+panel \verb{baseline_indicator_panel_<country>} back to \code{config$input_dir}, in the
+format of \code{baseline_financials} (\code{.dta}, or \code{.csv} with its schema).
 }
 \details{
 This is the only function in the package that performs file I/O; every

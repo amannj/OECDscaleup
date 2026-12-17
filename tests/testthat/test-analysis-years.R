@@ -29,7 +29,7 @@ test_that("table_years() gives every feasible year, the original years, or the y
 test_that("with all years, the rows of the original years equal the original tables", {
   skip_on_cran()
   ex <- example_scaleup_data(n_firms = 1500) # enough firms per division and year for the quartiles
-  ai <- build_indicator_panel(cfg_years(), ex$base_financials, plants = ex$plants)
+  ai <- build_indicator_panel(cfg_years(), ex$baseline_financials, baseline_plants = ex$baseline_plants)
   same_rows <- function(new, old, label) {
     expect_gt(nrow(old), 0)
     new <- as.data.frame(new); old <- as.data.frame(old)

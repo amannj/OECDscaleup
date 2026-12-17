@@ -3,7 +3,7 @@
 #' After [run_baseline()] (or [run_trade()]):
 #' reads the indicator panel those write to `config$input_dir`, preferring
 #' `trade_indicator_panel_<country>` (it adds exporter status as a
-#' breakdown) over `indicator_panel_<country>`, `.dta` or `.csv`, runs
+#' breakdown) over `baseline_indicator_panel_<country>`, `.dta` or `.csv`, runs
 #' [compute_top_scalers()] twice (without and with `joint_growth`) and
 #' [compute_midcap_crossings()], and writes to `config$output_dir`:
 #' * `hgs_top_scalers_<country>.csv` (both versions, column `joint_growth`);
@@ -21,7 +21,7 @@
 #' @export
 run_high_growth_scalers <- function(config) {
   found <- NULL
-  for (stem in paste0(c("trade_indicator_panel_", "indicator_panel_"), config$country)) {
+  for (stem in paste0(c("trade_indicator_panel_", "baseline_indicator_panel_"), config$country)) {
     found <- find_input(config$input_dir, stem)
     if (!is.null(found)) break
   }

@@ -34,12 +34,11 @@ COLUMN_WORDS <- c(
 #   (for output tables, where the reader needs the column name); FALSE keeps the names as given.
 # * code: columns whose values are code (shown in monospace); md: columns holding markdown.
 # * note: a sentence under the table; full_width: the table spans the page (long text tables).
-# * page: the table may use the width of the page (text column and the table of contents beside
-#   it, see .column-page in pkgdown/extra.css); by default for full-width tables and tables with
-#   more than five columns.
+# * wide: a wide table; it stays in the text column and gets a button that opens it as a floating
+#   panel (see wide_block() and .wide-block in pkgdown/extra.css).
 # * group_col: a column whose values become row groups (bold rows spanning the table).
 article_table <- function(x, words = TRUE, code = character(), md = character(), note = NULL,
-                          decimals = 2, full_width = FALSE, page = full_width || ncol(x) > 5,
+                          decimals = 2, full_width = FALSE, wide = FALSE,
                           group_col = NULL) {
   x <- as.data.frame(x)
   rownames(x) <- NULL
@@ -87,10 +86,10 @@ article_table <- function(x, words = TRUE, code = character(), md = character(),
     column_labels.border.bottom.color = "#7a7a7a", data_row.padding = gt::px(4),
     source_notes.font.size = "85%"
   )
-  if (isTRUE(page)) htmltools::div(class = "column-page", tab) else tab
+  if (isTRUE(wide)) wide_block(tab) else tab
 }
 
-# Markdown text with placeholders such as <CT> or <var> outside code spans: escape the "<" so
+# Markdown text with placeholders such as <CTY> or <var> outside code spans: escape the "<" so
 # that markdown does not read them as HTML tags.
 md_escape <- function(x) {
   vapply(as.character(x), function(s) {
@@ -111,13 +110,13 @@ render_tables <- function(x, options, ...) {
   else knitr::knit_print(x, options = options, ...)
 }
 
-# Printed output: chunk option `fold = "summary text"` puts it in a <details> block; `page = TRUE`
-# lets it use the width of the page (wide printed reports).
+# Printed output: chunk option `fold = "summary text"` puts it in a <details> block; `wide = TRUE`
+# puts it in a wide block (a button opens it as a floating panel).
 fold_output <- function() {
   default <- knitr::knit_hooks$get("output")
   knitr::knit_hooks$set(output = function(x, options) {
     out <- default(x, options)
-    if (isTRUE(options$page)) out <- paste0("\n<div class=\"column-page\">\n", out, "\n</div>\n")
+    if (isTRUE(options$wide)) out <- paste0("\n<div class=\"wide-block\"><button class=\"wide-toggle\" type=\"button\">Full-width view</button><div class=\"wide-body\">\n", out, "\n</div></div>\n")
     if (is.null(options$fold)) return(out)
     paste0("\n<details><summary>", options$fold, "</summary>\n\n", out, "\n</details>\n")
   })
@@ -144,10 +143,18 @@ variable_table <- function(d) {
   x <- data.frame(paste0("`", d$variable, "`"), d$priority, d$definition, coding, src, blank(d$notes),
                   d$package_requirement, d$package_use, flags, stringsAsFactors = FALSE)
   names(x) <- c("Variable", supply, work)
-  tab <- article_table(x, words = FALSE, md = names(x), full_width = TRUE, page = FALSE)
+  tab <- article_table(x, words = FALSE, md = names(x), full_width = TRUE)
   tab <- gt::tab_spanner(tab, "The data: what to supply", columns = supply)
   tab <- gt::tab_spanner(tab, "Our work on them: what the package does", columns = work)
   tab <- gt::tab_style(tab, gt::cell_text(weight = "bold"), locations = gt::cells_column_spanners())
   tab <- gt::tab_options(tab, table.font.size = "82%")
-  htmltools::div(class = "column-page", tab)
+  wide_block(tab)
+}
+
+# A wide table or output: kept in the text column (scrolling sideways), with a button that opens it
+# as a floating panel over the page (pkgdown/extra.js).
+wide_block <- function(x) {
+  htmltools::div(class = "wide-block",
+                 htmltools::tags$button(class = "wide-toggle", type = "button", "Full-width view"),
+                 htmltools::div(class = "wide-body", x))
 }

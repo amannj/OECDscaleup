@@ -14,11 +14,11 @@ Invisibly, a list with the tables \code{trade_characteristics} and
 \code{trade_exporting_scalers}.
 }
 \description{
-Reads \verb{base_financials_<country>}, \verb{trade_transactions_<country>} and (if
-present) \verb{plants_<country>} (\code{.dta}, or \code{.csv} with a schema) from
+Reads \verb{baseline_financials_<country>}, \verb{trade_transactions_<country>} and (if
+present) \verb{baseline_plants_<country>} (\code{.dta}, or \code{.csv} with a schema) from
 \code{config$input_dir}; runs \code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}} and
 \code{\link[=compute_trade_characteristics]{compute_trade_characteristics()}}; writes \verb{trade_indicator_panel_<country>}
-(in the format of \code{base_financials}) to \code{config$input_dir} and
+(in the format of \code{baseline_financials}) to \code{config$input_dir} and
 \verb{trade_characteristics_<country>.csv} and
 \verb{trade_exporting_scalers_<country>.csv} to \code{config$output_dir}. The
 reference tables are those set in \code{\link[=config_scaleup]{config_scaleup()}}. \code{\link[=run_baseline]{run_baseline()}} is

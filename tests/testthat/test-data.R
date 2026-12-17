@@ -52,11 +52,11 @@ test_that("build_indicator_panel works with the real bundled exchange_rates data
 
 test_that("variable_dictionary matches what the build does", {
   d <- variable_dictionary
-  expect_setequal(unique(d$dataset), c("base_financials", "plants", "trade_transactions"))
+  expect_setequal(unique(d$dataset), c("baseline_financials", "baseline_plants", "trade_transactions"))
   expect_equal(anyDuplicated(d[c("dataset", "variable")]), 0)
   expect_true(all(d$priority %in% c("must-have", "nice-to-have, first order", "nice-to-have, second order")))
   expect_true(all(d$format %in% c("numeric", "string", "string (letter)")))
-  bf <- d[d$dataset == "base_financials", ]
+  bf <- d[d$dataset == "baseline_financials", ]
   expect_setequal(bf$variable[bf$package_requirement == "required"], base_required_vars)
   expect_setequal(bf$variable[bf$money], base_money_vars)
   expect_setequal(bf$variable[bf$negatives_missing], base_negatives_missing)
