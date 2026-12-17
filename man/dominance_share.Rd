@@ -4,22 +4,21 @@
 \alias{dominance_share}
 \title{Dominance-rule concentration share (disclosure-control statistic)}
 \usage{
-dominance_share(x, top_n)
+dominance_share(x, n)
 }
 \arguments{
 \item{x}{A numeric vector (the values within one group, e.g. \code{employment}
 or \code{turnover}).}
 
-\item{top_n}{Number of top units defining the dominance ratio (
-\code{dominance$dominance_n} from \code{\link[=config_scaleup]{config_scaleup()}}).}
+\item{n}{Number of largest units (\code{dominance_n} in \code{\link[=config_scaleup]{config_scaleup()}}).}
 }
 \value{
 A single numeric value in \verb{[0, 1]}, or \code{NA}.
 }
 \description{
-The share of the total held by the \code{top_n} largest units — a standard
-"(n,k)-dominance rule" statistic. Missing values are treated as \code{0} when
-accumulating and sort
-last (never among the "top" units). Returns \code{NA}
-if the group has fewer than \code{top_n} units, or if the group's total is \code{0}.
+The share of the total held by the \code{n} largest units — the statistic of
+the (n, k) dominance rule of statistical disclosure control. Missing values
+are treated as \code{0} when accumulating and sort last (never among the "top"
+units). Returns \code{NA} if the group has fewer than \code{n} units, or if the
+group's total is \code{0}.
 }

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-labelledby="oh-title oh-desc" font-family="Helvetica, Arial, sans-serif">
+<title id="oh-title">The hierarchy of the outputs</title>
+<desc id="oh-desc">The outputs come in three parts: the baseline, written by run_baseline(), with eight tables; the high-growth scalers, written by run_high_growth_scalers(), with six tables; and the optional trade extension, written by run_trade(), with two tables. Each table is a CSV file named after its part, the table and the ISO3 country code. Each row of a table is a cell, described by its columns; some columns hold codes, listed in the Codes section.</desc>
+<style>
+.t { font-size: 15px; font-weight: bold; fill: #333333; }
+.f { font-size: 12px; font-family: Consolas, Menlo, monospace; fill: #333333; }
+.s { font-size: 12px; fill: #555555; }
+.h { font-size: 12px; fill: #7a7a7a; }
+</style>
+<defs>
+<marker id="oh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#7a7a7a"/>
+</marker>
+</defs>
+<text class="h" x="6" y="16">part and function</text>
+<rect x="10" y="24" width="226" height="56" rx="6" fill="#e8f3ec" stroke="#2e7d46" stroke-width="1.5"/>
+<text class="t" x="123" y="47" text-anchor="middle">Baseline</text>
+<text class="f" x="123" y="68" text-anchor="middle">run_baseline()</text>
+<rect x="247" y="24" width="226" height="56" rx="6" fill="#e8f3ec" stroke="#2e7d46" stroke-width="1.5"/>
+<text class="t" x="360" y="47" text-anchor="middle">High-growth scalers</text>
+<text class="f" x="360" y="68" text-anchor="middle">run_high_growth_scalers()</text>
+<rect x="484" y="24" width="226" height="56" rx="6" fill="#eef2f8" stroke="#2f5c9a" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text class="t" x="597" y="47" text-anchor="middle">Trade extension</text>
+<text class="f" x="597" y="68" text-anchor="middle">run_trade()</text>
+<line x1="123" y1="80" x2="123" y2="106" stroke="#7a7a7a" stroke-width="1.5" marker-end="url(#oh-arrow)"/>
+<line x1="360" y1="80" x2="360" y2="106" stroke="#7a7a7a" stroke-width="1.5" marker-end="url(#oh-arrow)"/>
+<line x1="597" y1="80" x2="597" y2="106" stroke="#7a7a7a" stroke-width="1.5" marker-end="url(#oh-arrow)"/>
+<text class="h" x="6" y="104">files: &lt;table&gt;_&lt;CTY&gt;.csv</text>
+<rect x="10" y="110" width="226" height="176" rx="6" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.2"/>
+<text class="f" x="22" y="134">baseline_characteristics</text>
+<text class="f" x="22" y="153">baseline_transitions</text>
+<text class="f" x="22" y="172">baseline_evolutions</text>
+<text class="f" x="22" y="191">baseline_evolutions_by_entry</text>
+<text class="f" x="22" y="210">baseline_contribution</text>
+<text class="f" x="22" y="229">baseline_contribution_totals</text>
+<text class="f" x="22" y="248">baseline_predictor_types</text>
+<text class="f" x="22" y="267">baseline_predictor_regressions</text>
+<rect x="247" y="110" width="226" height="176" rx="6" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.2"/>
+<text class="f" x="259" y="134">hgs_top_scalers</text>
+<text class="f" x="259" y="153">hgs_midcap_incidence</text>
+<text class="f" x="259" y="172">hgs_midcap_entry</text>
+<text class="f" x="259" y="191">hgs_midcap_by_year</text>
+<text class="f" x="259" y="210">hgs_midcap_coverage</text>
+<text class="f" x="259" y="229">hgs_midcap_hazard</text>
+<rect x="484" y="110" width="226" height="176" rx="6" fill="#ffffff" stroke="#7a7a7a" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text class="f" x="496" y="134">trade_characteristics</text>
+<text class="f" x="496" y="153">trade_exporting_scalers</text>
+<line x1="360" y1="286" x2="360" y2="312" stroke="#7a7a7a" stroke-width="1.5" marker-end="url(#oh-arrow)"/>
+<text class="h" x="6" y="310">in each file</text>
+<rect x="10" y="318" width="345" height="92" rx="6" fill="#f4f4f4" stroke="#7a7a7a" stroke-width="1.2"/>
+<text class="t" x="182" y="342" text-anchor="middle">Columns</text>
+<text class="s" x="182" y="364" text-anchor="middle">one row per cell: a group of firms</text>
+<text class="s" x="182" y="382" text-anchor="middle">(sample, year, category, group, ...)</text>
+<text class="s" x="182" y="400" text-anchor="middle">and its statistics, table by table below</text>
+<rect x="365" y="318" width="345" height="92" rx="6" fill="#f4f4f4" stroke="#7a7a7a" stroke-width="1.2"/>
+<text class="t" x="537" y="342" text-anchor="middle">Codes</text>
+<text class="s" x="537" y="364" text-anchor="middle">the values some columns take:</text>
+<text class="s" x="537" y="382" text-anchor="middle">samples, breakdowns, classes, types,</text>
+<text class="s" x="537" y="400" text-anchor="middle">model terms, mid-cap definitions</text>
+</svg>

@@ -1,6 +1,7 @@
 url: https://amannj.github.io/OECDscaleup/
 template:
   bootstrap: 5
+  math-rendering: mathjax
 
 # Released versions (x.y.z) are built at the site root
 development:
@@ -18,20 +19,23 @@ navbar:
     articles:
       text: Input data
       menu:
-      - text: Firm-level input data (base_financials, plants)
+      - text: Baseline input data (base_financials, plants)
         href: articles/input-data.html
       - text: Trade input data (trade_transactions)
         href: articles/input-trade-data.html
     outputs:
       text: Output tables
       href: articles/output-tables.html
+    news:
+      text: News
+      href: news/index.html
 
 articles:
-- title: Getting started
+- title: Get started
   contents:
   - OECDscaleup
 - title: Input data
-  desc: What each input variable should contain and what the package does with it.
+  desc: What each input variable should contain and what the package does with it, for the baseline and the trade extension.
   contents:
   - input-data
   - input-trade-data

@@ -180,33 +180,31 @@ approx_median <- function(x) {
 
 #' Dominance-rule concentration share (disclosure-control statistic)
 #'
-#' The share of the total held by the `top_n` largest units — a standard
-#' "(n,k)-dominance rule" statistic. Missing values are treated as `0` when
-#' accumulating and sort
-#' last (never among the "top" units). Returns `NA`
-#' if the group has fewer than `top_n` units, or if the group's total is `0`.
+#' The share of the total held by the `n` largest units — the statistic of
+#' the (n, k) dominance rule of statistical disclosure control. Missing values
+#' are treated as `0` when accumulating and sort last (never among the "top"
+#' units). Returns `NA` if the group has fewer than `n` units, or if the
+#' group's total is `0`.
 #'
 #' @param x A numeric vector (the values within one group, e.g. `employment`
 #'   or `turnover`).
-#' @param top_n Number of top units defining the dominance ratio (
-#'   `dominance$dominance_n` from [config_scaleup()]).
+#' @param n Number of largest units (`dominance_n` in [config_scaleup()]).
 #' @return A single numeric value in `[0, 1]`, or `NA`.
 #' @export
-dominance_share <- function(x, top_n) {
-  n <- length(x)
-  if (top_n > n) {
+dominance_share <- function(x, n) {
+  if (n > length(x)) {
     return(NA_real_)
   }
   total <- sum(x, na.rm = TRUE)
   if (is.na(total) || total == 0) {
     return(NA_real_)
   }
-  # the top_n largest values in decreasing order (a partial sort finds them
+  # the n largest values in decreasing order (a partial sort finds them
   # exactly); missing values sort last and count as 0
   v <- as.double(x[!is.na(x)])
-  k <- min(top_n, length(v))
+  k <- min(n, length(v))
   top <- if (k > 0) -sort.int(-v, partial = seq_len(k))[seq_len(k)] else numeric(0)
-  sum(c(top, rep(0, top_n - k))) / total
+  sum(c(top, rep(0, n - k))) / total
 }
 
 #' Flag a firm's chronologically first occurrence of a 0/1 event

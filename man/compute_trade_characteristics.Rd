@@ -13,22 +13,24 @@ compute_trade_characteristics(config, trade_indicator_panel)
 \code{\link[=build_trade_indicator_panel]{build_trade_indicator_panel()}}.}
 }
 \value{
-A list with data frames \code{p1} and \code{p2}, matching
-\verb{trade_characteristics_p1_<country>.csv} and \code{..._p2_...}.
+A list with the data frames \code{trade_characteristics} and
+\code{trade_exporting_scalers}, written as \verb{trade_characteristics_<country>.csv}
+and \verb{trade_exporting_scalers_<country>.csv}.
 }
 \description{
 A variant of \code{\link[=compute_characteristics]{compute_characteristics()}}:
 }
 \details{
 \itemize{
-\item \strong{p1}: scalers, non-scalers and heavy/light exporting turnover scalers
-(\code{HGX}/\code{HGNX}) by exporter status, size-age group, sector group x
-exporter and digital intensity (all at t-3). The statistics of
-\code{\link[=compute_characteristics]{compute_characteristics()}} plus medians of export value, products and partners, the mean
-share of the core product, and the shares of first-time exporters and
-importers. \code{HGX}/\code{HGNX} samples are not broken down by size-age or
-digital intensity.
-\item \strong{p2}: exporting scalers only (exporter at t), by the breakdowns of
-\code{\link[=compute_characteristics]{compute_characteristics()}}, trade statistics only plus the share of heavy exporters.
+\item \strong{trade_characteristics}: scalers, non-scalers and heavy/light
+exporting turnover scalers (\code{HGX}/\code{HGNX}) by exporter status, size-age
+group, sector group x exporter and digital intensity (all at t-3). The
+statistics of \code{\link[=compute_characteristics]{compute_characteristics()}} plus medians of export value,
+products and partners, the mean share of the core product, and the
+shares of first-time exporters and importers. \code{HGX}/\code{HGNX} samples are
+not broken down by size-age or digital intensity.
+\item \strong{trade_exporting_scalers}: exporting scalers only (exporter at t), by
+the breakdowns of \code{\link[=compute_characteristics]{compute_characteristics()}}, trade statistics only
+plus the share of heavy exporters.
 }
 }

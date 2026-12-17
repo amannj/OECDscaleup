@@ -72,7 +72,7 @@ test_that("approx_median is not simply the true median", {
 test_that("dominance_share computes top-N concentration and handles edge cases", {
   emp <- c(10, 50, 5, 100, 20, NA)
   expect_equal(dominance_share(emp, 2), 150 / 185)
-  expect_true(is.na(dominance_share(c(1, 2), 5))) # top_n > n
+  expect_true(is.na(dominance_share(c(1, 2), 5))) # n > number of units
   expect_true(is.na(dominance_share(c(NA, NA), 1))) # total is 0/NA
   expect_true(is.na(dominance_share(c(0, 0), 1))) # total is exactly 0
 })

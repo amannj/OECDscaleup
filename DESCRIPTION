@@ -28,6 +28,7 @@ Imports:
 Suggests:
     testthat (>= 3.0.0),
     gt,
+    htmltools,
     knitr,
     rmarkdown
 Config/testthat/edition: 3

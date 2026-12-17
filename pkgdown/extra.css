@@ -19,3 +19,20 @@ main details[open] > summary { margin-bottom: 0.5rem; }
 
 /* Figures and diagrams: never wider than the text */
 main img { max-width: 100%; height: auto; }
+
+/* Full-page blocks (like Quarto's column-page): wide tables and outputs use the width of the
+   page, the text column plus the table of contents beside it, and scroll sideways if still wider */
+.column-page {
+  overflow-x: auto;
+  position: relative;
+  z-index: 2;
+  background: var(--bs-body-bg, #fff);
+  margin: 1rem 0;
+}
+@media (min-width: 768px) {
+  main .column-page { width: min(calc(100vw - 5rem), 1290px); }
+}
+.column-page pre { white-space: pre; }
+
+/* Footnotes on the home page */
+.footnotes { font-size: 0.9em; color: #555; }
